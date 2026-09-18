@@ -23,6 +23,10 @@ class SituationUniteRegle(models.Model):
     def __str__(self):
         return f"{self.espece} - {self.type_lieu}"
 
+    @property
+    def full_name(self):
+        return f"{self.type_lieu} / {self.mode_elevage} / {self.type_production} / {self.type_elevage}"
+
     def get_revision_list_display(self):
         return "\n".join(
             f"{self._meta.get_field(field_name).verbose_name} : {getattr(self, field_name)}"
