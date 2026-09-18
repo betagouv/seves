@@ -759,6 +759,14 @@ class EvenementAnimal(
         return self.maladie.intitule_typage_niveau_3
 
     @property
+    def latitude(self):
+        return self.coordinates.y if self.coordinates else None
+
+    @property
+    def longitude(self):
+        return self.coordinates.x if self.coordinates else None
+
+    @property
     def displayed_commune(self):
         if not self.commune:
             return None
