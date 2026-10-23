@@ -19,6 +19,7 @@ from core.models import Contact, Document, Message, Structure
 from core.pages import CreateMessagePage
 from core.tests.generic_tests.fin_suivi import generic_test_notify_fin_de_suivi_exclude_inactive_users
 from core.tests.generic_tests.messages import (
+    generic_test_can_add_all_structures_of_a_region_at_once,
     generic_test_can_add_and_see_demande_intervention_in_new_tab_without_document,
     generic_test_can_add_and_see_message_in_new_tab_without_document,
     generic_test_can_add_and_see_message_with_rich_text_editor,
@@ -64,6 +65,11 @@ User = get_user_model()
 def test_can_add_and_see_message_without_document(live_server, page: Page, choice_js_fill):
     evenement = EvenementFactory()
     generic_test_can_add_and_see_message_without_document(live_server, page, choice_js_fill, evenement)
+
+
+def test_can_add_all_structures_of_a_region_at_once(live_server, page: Page):
+    evenement = EvenementFactory()
+    generic_test_can_add_all_structures_of_a_region_at_once(live_server, page, evenement)
 
 
 def test_can_add_and_see_message_with_rich_text_editor(live_server, page: Page, choice_js_fill):

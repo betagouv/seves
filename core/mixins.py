@@ -30,9 +30,12 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import UpdateView
 from docxtpl import DocxTemplate, RichText
 from queryset_sequence import QuerySetSequence
+import waffle
 
 from core.forms import (
     AgentAddForm,
+    BasicMessageForm,
+    BasicMessageTreeselectForm,
     DocumentEditForm,
     StructureAddForm,
 )
@@ -49,7 +52,7 @@ from core.models import (
 )
 
 from .authorization import has_needed_group
-from .constants import BSV_STRUCTURE, MUS_STRUCTURE, Visibilite
+from .constants import BSV_STRUCTURE, MUS_STRUCTURE, RECIPIENTS_TREESELECT_FLAG, Visibilite
 from .filters import DocumentFilter, MessageFilter
 from .formsets import FicheDocumentUploadFormSet, MessageDocumentUploadFormSet
 from .html import html_to_simple_text
@@ -735,6 +738,12 @@ class AbstractMessageHandlingView(
 
     def get_redirect_url_after_upload(self, related_to) -> str | None:
         return None
+
+    @property
+    def basic_message_form_class(self):
+        if waffle.flag_is_active(self.request, RECIPIENTS_TREESELECT_FLAG):
+            return BasicMessageTreeselectForm
+        return BasicMessageForm
 
     def _is_internal_communication(self, structures):
         """
