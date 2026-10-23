@@ -8,7 +8,7 @@ from playwright.sync_api import Locator, Page, expect
 import pytest
 
 from core.models import Agent, Structure
-from core.tests.pages import playwright_repeatable
+from core.tests.pages import TreeselectPage, playwright_repeatable
 
 
 class BaseDocumentPage(ABC):
@@ -183,6 +183,10 @@ class BaseMessagePage(BaseDocumentPage, ListOfMessagesPage, ABC):
     @property
     def recipients_locator(self):
         return f'{self.container_id} label[for="id_recipients"] ~ div.choices'
+
+    @property
+    def recipients_treeselect(self):
+        return TreeselectPage(self.page, self.page.locator("#fr-treeselect-id_recipients"))
 
     def new_message(self):
         self.page.get_by_test_id("element-actions").click()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 import itertools
+import json
 import typing
 
 from django.forms import Media, widgets
@@ -29,6 +30,7 @@ class TreeselectItem(Promise):
     label: str
     categorised_label: str | None
     html_name_prefix: str | None = None
+    selects: Iterable[Any] = ()
 
 
 @dataclasses.dataclass(kw_only=True)
@@ -38,6 +40,7 @@ class TreeselectGroup(BaseChoiceIterator, Promise):
     choices: _Choices
     categorised_label: str | None
     can_expand: bool = True
+    html_name_prefix: str | None = None
 
     def __post_init__(self):
         self._choices_list = list(self.choices)
@@ -96,8 +99,9 @@ class TreeselectGroupWidget(widgets.ChoiceWidget):
         if isinstance(self.item, TreeselectGroup):
             context["can_expand"] = self.item.can_expand
             if self.item.value:
+                group_name = f"{self.item.html_name_prefix}-{name}" if self.item.html_name_prefix else name
                 context["group_option"] = self.create_option(
-                    name,
+                    group_name,
                     self.item.value,
                     self.group_label,
                     self.get_selected(self.item.value, value),
@@ -117,7 +121,13 @@ class TreeselectGroupWidget(widgets.ChoiceWidget):
                 if not isinstance(choice, TreeselectItem):
                     choice = TreeselectItem(value=choice[0], label=choice[1], categorised_label=None)
                 option_name = name
-                if choice.html_name_prefix:
+
+                option_attrs = attrs
+                if choice.selects:
+                    option_name = ""
+                    option_attrs = {**attrs, "data-selects": json.dumps([str(it) for it in choice.selects])}
+                    selected = False
+                elif choice.html_name_prefix:
                     option_name = f"{choice.html_name_prefix}-{name}"
                     selected = str(choice.value) in value
                 else:
@@ -130,7 +140,7 @@ class TreeselectGroupWidget(widgets.ChoiceWidget):
                     selected,
                     self.parent.get_next_id(),
                     subindex=None,
-                    attrs=self._attrs_with_categorised_label(attrs, choice.categorised_label),
+                    attrs=self._attrs_with_categorised_label(option_attrs, choice.categorised_label),
                 )
 
     @staticmethod

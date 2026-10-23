@@ -28,7 +28,6 @@ from core.diffs import CompareMixin, Diff, get_diff_from_comment_version
 from .filters import DocumentFilter
 from .forms import (
     AgentAddForm,
-    BasicMessageForm,
     DemandeInterventionForm,
     DocumentEditForm,
     DocumentUploadForm,
@@ -200,7 +199,7 @@ class MessageCreateView(PreventActionIfVisibiliteBrouillonMixin, UserPassesTestM
 
     def get_form_class(self):
         mapping = {
-            "message": BasicMessageForm,
+            "message": self.basic_message_form_class,
             "note": NoteForm,
             "point_situation": PointDeSituationForm,
             "demande_intervention": DemandeInterventionForm,
@@ -208,7 +207,7 @@ class MessageCreateView(PreventActionIfVisibiliteBrouillonMixin, UserPassesTestM
         }
         self.reply_id = self.request.GET.get("reply_id")
         if self.reply_id:
-            return BasicMessageForm
+            return self.basic_message_form_class
         message_form = mapping.get(self.request.GET.get("type"))
 
         is_ac = self.request.user.agent.structure.is_ac
@@ -267,7 +266,7 @@ class MessageUpdateView(PreventActionIfVisibiliteBrouillonMixin, UserPassesTestM
 
     def get_form_class(self):
         mapping = {
-            Message.MESSAGE: BasicMessageForm,
+            Message.MESSAGE: self.basic_message_form_class,
             Message.NOTE: NoteForm,
             Message.POINT_DE_SITUATION: PointDeSituationForm,
             Message.DEMANDE_INTERVENTION: DemandeInterventionForm,

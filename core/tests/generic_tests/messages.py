@@ -8,9 +8,16 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from playwright.sync_api import Page, expect
+from waffle.testutils import override_flag
 
-from core.constants import AC_STRUCTURE, MUS_STRUCTURE
-from core.factories import ContactAgentFactory, ContactStructureFactory, DocumentFactory, MessageFactory
+from core.constants import AC_STRUCTURE, MUS_STRUCTURE, RECIPIENTS_TREESELECT_FLAG
+from core.factories import (
+    ContactAgentFactory,
+    ContactStructureFactory,
+    DocumentFactory,
+    MessageFactory,
+    RegionFactory,
+)
 from core.models import Contact, Document, FinSuiviContact, Message, Structure
 from core.pages import CreateMessagePage, ListOfMessagesPage, UpdateMessagePage
 
@@ -1165,3 +1172,44 @@ def generic_test_can_download_zip_attachments_of_message(live_server, page: Page
         expected = [expected_1.file.name, expected_2.file.name]
         expected = sorted([e.replace("documents/", "") for e in expected])
         assert sorted(files) == expected, f"Expected {expected} and got {files}"
+
+
+def generic_test_can_add_all_structures_of_a_region_at_once(live_server, page: Page, object):
+    app_groups = (settings.SSA_GROUP, settings.SV_GROUP, settings.SA_GROUP)
+    region = RegionFactory(nom="Normandie")
+    other_region = RegionFactory(nom="Bretagne")
+    in_region = [
+        ContactStructureFactory(
+            structure__libelle=libelle,
+            structure__region=region,
+            structure__departement=None,
+            with_one_active_agent__with_groups=app_groups,
+        )
+        for libelle in ("DDPP du Calvados", "DDPP de l'Orne", "DRAAF Normandie")
+    ]
+    out_of_region = ContactStructureFactory(
+        structure__libelle="DDPP du Finistère",
+        structure__region=other_region,
+        structure__departement=None,
+        with_one_active_agent__with_groups=app_groups,
+    )
+
+    with override_flag(RECIPIENTS_TREESELECT_FLAG, active=True):
+        page.goto(f"{live_server.url}{object.get_absolute_url()}")
+        message_page = CreateMessagePage(page)
+        message_page.new_message()
+
+        treeselect = message_page.recipients_treeselect
+        treeselect.check_option("Services déconcentrés", region.nom, close_after=False)
+        for contact in in_region:
+            expect(treeselect.selected_tags.filter(has_text=contact.display_with_agent_unit)).to_have_count(1)
+        expect(treeselect.selected_tags.filter(has_text=out_of_region.display_with_agent_unit)).to_have_count(0)
+        treeselect.close_treeselect()
+
+        message_page.add_basic_message_content()
+        message_page.submit_message()
+
+        page.wait_for_url(f"**{object.get_absolute_url()}#tabpanel-messages-panel")
+
+    message = object.messages.get()
+    assert set(message.recipients.all()) == set(in_region)

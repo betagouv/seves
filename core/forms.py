@@ -1,4 +1,4 @@
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 
 from bs4 import BeautifulSoup
 from django import forms
@@ -26,6 +26,7 @@ from core.form_mixins import DSFRForm
 from core.html import filter_tags_and_attributes, replace_ol_elements_with_ul
 from core.models import Contact, Departement, Document, Message, Structure
 from core.validators import MAX_UPLOAD_SIZE_BYTES, MAX_UPLOAD_SIZE_MEGABYTES
+from core.widgets import TreeselectCheckbox, TreeselectGroup, TreeselectItem
 
 User = get_user_model()
 
@@ -299,7 +300,11 @@ class BasicMessageForm(CommonMessageForm, DsfrBaseForm):
     def __init__(self, *args, sender, obj, **kwargs):
         super().__init__(*args, sender=sender, obj=obj, **kwargs)
         self._add_object_field(obj, Message.MESSAGE)
-        queryset = Contact.objects.with_structure_and_agent().can_be_emailed().select_related("agent__structure")
+        queryset = (
+            Contact.objects.with_structure_and_agent()
+            .can_be_emailed()
+            .select_related("agent__structure", "structure__departement", "structure__departement__region")
+        )
 
         if hasattr(obj, "limit_contacts_to_user_from_app"):
             queryset = queryset.for_apps(obj.limit_contacts_to_user_from_app).distinct()
@@ -327,6 +332,82 @@ class BasicMessageForm(CommonMessageForm, DsfrBaseForm):
             "title",
             "content",
         ]
+
+
+class BasicMessageTreeselectForm(BasicMessageForm):
+    region_html_name_prefix = "region"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["recipients"].widget = TreeselectCheckbox(
+            choices=self._recipients_treeselect_choices(self.fields["recipients"].queryset),
+            attrs={"placeholder": "Rechercher", "required": True},
+        )
+        self.fields["recipients_copy"].widget = TreeselectCheckbox(
+            choices=self._recipients_treeselect_choices(self.fields["recipients_copy"].queryset),
+            attrs={"placeholder": "Rechercher", "required": False},
+        )
+
+    def _recipients_treeselect_choices(self, queryset):
+        ac_items, by_region, others = [], defaultdict(list), []
+
+        for contact in queryset:
+            if not contact.structure:
+                continue
+            item = TreeselectItem(
+                value=contact.pk,
+                label=contact.display_with_agent_unit,
+                categorised_label=contact.display_with_agent_unit,
+            )
+            structure = contact.structure
+            if structure.is_ac:
+                ac_items.append(item)
+            elif structure.region_id:
+                by_region[structure.region].append(item)
+            elif structure.departement_id:
+                by_region[structure.departement.region].append(item)
+            else:
+                others.append(item)
+
+        regions = [
+            TreeselectGroup(
+                value=f"region-{region.pk}",
+                label=region.nom,
+                categorised_label=region.nom,
+                html_name_prefix=self.region_html_name_prefix,
+                choices=items,
+            )
+            for region, items in sorted(by_region.items(), key=lambda kv: kv[0].nom)
+        ]
+
+        if others:
+            regions.append(TreeselectGroup(label="Autres", categorised_label=None, choices=others))
+
+        structures = TreeselectGroup(
+            label="Structures",
+            categorised_label=None,
+            can_expand=False,
+            choices=[
+                TreeselectGroup(label="Administration centrale", categorised_label=None, choices=ac_items),
+                TreeselectGroup(label="Services déconcentrés", categorised_label=None, choices=regions),
+            ],
+        )
+
+        agents = TreeselectGroup(
+            label="Agents",
+            categorised_label=None,
+            can_expand=False,
+            choices=[
+                TreeselectItem(
+                    value=contact.pk,
+                    label=contact.display_with_agent_unit,
+                    categorised_label=contact.display_with_agent_unit,
+                )
+                for contact in queryset
+                if contact.agent
+            ],
+        )
+        return structures, agents
 
 
 class NoteForm(CommonMessageForm, DsfrBaseForm):
