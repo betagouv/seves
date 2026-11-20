@@ -23,6 +23,7 @@ MALADIE_COLUMN = "Maladie"
 DATE_COLUMN = "Date de confirmation"
 INSEE_COLUMN = "Code INSEE commune"
 EDE_COLUMN = "N° EDE"
+SEROTYPE_COLUMN = "Sérotype"
 MANDATORY_COLUMNS = (
     ID_COLUMN,
     ESPECE_COLUMN,
@@ -31,6 +32,7 @@ MANDATORY_COLUMNS = (
     INSEE_COLUMN,
     EDE_COLUMN,
 )
+COLUMNS = (*MANDATORY_COLUMNS, SEROTYPE_COLUMN)
 CODE_INSEE_RE = re.compile(settings.RE_INSEE_CODE)
 
 
@@ -105,8 +107,16 @@ def _get_geo_data_from_insee_code(insee_code):
     return data
 
 
-def _parse_row(row, especes, maladies, user, line_number):
+def _get_typages():
+    typages = {}
+    for maladie in Maladie.objects.filter(acronym__in=IMPORTABLE_MALADIE_ACRONYMS).prefetch_related("typages"):
+        typages[maladie.pk] = {t.valeur_niveau_2: t.id for t in maladie.typages.all()}
+    return typages
+
+
+def _parse_row(row, especes, maladies, user, line_number, typages):
     errors = []
+
     if not all(row[column] for column in MANDATORY_COLUMNS):
         for column in MANDATORY_COLUMNS:
             if not row[column]:
@@ -184,6 +194,22 @@ def _parse_row(row, especes, maladies, user, line_number):
             )
         )
 
+    serotype = _clean(row.get(SEROTYPE_COLUMN, ""))
+    typage = None
+    if serotype:
+        try:
+            typage = typages[maladie.pk][serotype]
+        except KeyError:
+            errors.append(
+                CSVImportError(
+                    line=line_number,
+                    id=row.get(ID_COLUMN),
+                    field=SEROTYPE_COLUMN,
+                    value=row[SEROTYPE_COLUMN],
+                    message="Sérotype non reconnu",
+                )
+            )
+
     if len(errors):
         return None, [e.__dict__ for e in errors]
 
@@ -192,6 +218,7 @@ def _parse_row(row, especes, maladies, user, line_number):
         "import_id": row[ID_COLUMN],
         "espece": espece,
         "maladie": maladie,
+        "typage_id": typage,
         "statut_animal": StatutAnimal.DETENU,
         "numero_identifiant_etablissement": row[EDE_COLUMN],
         "date_statut_changed": date_confirmation,
@@ -219,14 +246,17 @@ def parse_csv(file, user):
     especes = _especes_by_name()
     maladies = _maladies_by_name()
     evenements, seen_identifiants, ignored, read = [], set(), 0, 0
+
+    typages = _get_typages()
     errors_list = []
 
     for raw_row in reader:
         read += 1
-        cleaned_row = {column: raw_row[column].strip() for column in MANDATORY_COLUMNS}
-        evenement, errors = _parse_row(cleaned_row, especes, maladies, user, read)
+        cleaned_row = {column: (raw_row.get(column) or "").strip() for column in COLUMNS}
+        evenement, errors = _parse_row(cleaned_row, especes, maladies, user, read, typages)
         if errors:
             errors_list.extend(errors)
+
         if not evenement or evenement.import_id.lower() in seen_identifiants:
             ignored += 1
             continue
