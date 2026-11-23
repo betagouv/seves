@@ -26,6 +26,8 @@ class ImportController extends Controller {
         "errorText",
         "description",
         "read",
+        "errorDetails",
+        "errorDetailsContent",
     ]
     static values = {url: String}
 
@@ -73,6 +75,19 @@ class ImportController extends Controller {
         this.errorTarget.classList.remove("fr-hidden")
     }
 
+    showErrorTable(errors) {
+        if (!errors) return
+        this.errorDetailsTarget.classList.remove("fr-hidden")
+
+        for (const error of errors) {
+            const row = this.errorDetailsContentTarget.insertRow()
+
+            for (const key of ["line", "id", "field", "value", "message"]) {
+                row.insertCell().textContent = error[key] ?? ""
+            }
+        }
+    }
+
     async onSubmit() {
         const body = new FormData()
         body.append("file", this.fileTarget.files[0])
@@ -97,6 +112,7 @@ class ImportController extends Controller {
         this.submitTarget.classList.add("fr-hidden")
         this.dropZoneTarget.classList.add("fr-hidden")
         this.descriptionTarget.classList.remove("fr-hidden")
+        this.showErrorTable(data.errors)
     }
 
     async onSubmitForCreation() {
