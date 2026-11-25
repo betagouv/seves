@@ -1,13 +1,15 @@
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
-from functools import cache
+from functools import cache, partial
 import io
+import logging
 import re
 
 from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
+from django.db import transaction
 import requests
 from requests import ReadTimeout
 
@@ -34,6 +36,10 @@ MANDATORY_COLUMNS = (
 )
 COLUMNS = (*MANDATORY_COLUMNS, SEROTYPE_COLUMN)
 CODE_INSEE_RE = re.compile(settings.RE_INSEE_CODE)
+UPDATABLE_FIELDS = ("espece_id", "typage_id", "numero_identifiant_etablissement", "date_statut_changed")
+LOCATION_FIELDS = ("commune", "code_insee", "departement_id", "coordinates")
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -46,6 +52,10 @@ class CSVImportError:
 
 
 class MissingColumnsError(Exception):
+    pass
+
+
+class EmptyFileError(Exception):
     pass
 
 
@@ -114,7 +124,7 @@ def _get_typages():
     return typages
 
 
-def _parse_row(row, especes, maladies, user, line_number, typages):
+def _parse_row(row, especes, maladies, user, line_number, typages, previous):
     errors = []
 
     if not all(row[column] for column in MANDATORY_COLUMNS):
@@ -133,18 +143,22 @@ def _parse_row(row, especes, maladies, user, line_number, typages):
     code_insee = row[INSEE_COLUMN].upper()
     geo_data = {}
     if CODE_INSEE_RE.match(code_insee):
-        try:
-            geo_data = _get_geo_data_from_insee_code(code_insee)
-        except UnableToLocateException:
-            errors.append(
-                CSVImportError(
-                    line=line_number,
-                    id=row.get(ID_COLUMN),
-                    field=INSEE_COLUMN,
-                    value=code_insee,
-                    message="Le code insee n'est pas valable ou le service de géolocalisation n'est pas joignable",
+        # The existing location, possibly corrected by hand, is kept as long as the commune does not change
+        if previous and previous.code_insee == code_insee:
+            geo_data = {"code_insee": code_insee}
+        else:
+            try:
+                geo_data = _get_geo_data_from_insee_code(code_insee)
+            except UnableToLocateException:
+                errors.append(
+                    CSVImportError(
+                        line=line_number,
+                        id=row.get(ID_COLUMN),
+                        field=INSEE_COLUMN,
+                        value=code_insee,
+                        message="Le code insee n'est pas valable ou le service de géolocalisation n'est pas joignable",
+                    )
                 )
-            )
     else:
         errors.append(
             CSVImportError(
@@ -193,6 +207,17 @@ def _parse_row(row, especes, maladies, user, line_number, typages):
                 message="Maladie non reconnue ou non compatible avec l'import CSV (Seules FCO et MHE sont acceptées)",
             )
         )
+    # As the event number depends on the maladie, it cannot change once the event exists
+    elif maladie and previous and previous.maladie_id != maladie.pk:
+        errors.append(
+            CSVImportError(
+                line=line_number,
+                id=row.get(ID_COLUMN),
+                field=MALADIE_COLUMN,
+                value=row[MALADIE_COLUMN],
+                message="La maladie d'un événement déjà importé ne peut pas être modifiée",
+            )
+        )
 
     serotype = _clean(row.get(SEROTYPE_COLUMN, ""))
     typage = None
@@ -237,29 +262,119 @@ def _parse_row(row, especes, maladies, user, line_number, typages):
     return evenement, []
 
 
+def _apply_changes(evenement, parsed):
+    fields = UPDATABLE_FIELDS
+    if parsed.code_insee != evenement.code_insee:
+        fields = (*UPDATABLE_FIELDS, *LOCATION_FIELDS)
+    changed_fields = [f for f in fields if getattr(evenement, f) != getattr(parsed, f)]
+    for f in changed_fields:
+        setattr(evenement, f, getattr(parsed, f))
+    return changed_fields
+
+
+def _create(evenement, add_contacts):
+    evenement.save()
+    add_contacts(evenement)
+
+
+def _run(operation, evenement):
+    try:
+        with transaction.atomic():
+            operation()
+    except Exception as e:
+        logger.warning(f"Could not import row {evenement.import_id}: {e}")
+        return False
+    return True
+
+
+@dataclass
+class ImportPlan:
+    read: int = 0
+    invalid: int = 0
+    duplicates: int = 0
+    unchanged: int = 0
+    skipped_deletions: int = 0
+    to_create: list = field(default_factory=list)
+    to_update: list = field(default_factory=list)
+    to_delete: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+
+    def summary(self):
+        return {
+            "read": self.read,
+            "to_create": len(self.to_create),
+            "to_update": len(self.to_update),
+            "unchanged": self.unchanged,
+            "to_delete": len(self.to_delete),
+            "ignored": self.invalid + self.duplicates,
+            "skipped_deletions": self.skipped_deletions,
+            "errors": self.errors,
+        }
+
+    def apply(self, csv_import, user, add_contacts):
+        result = {"created": 0, "updated": 0, "unchanged": self.unchanged, "deleted": 0, "failed": 0}
+        for evenement in self.to_create:
+            evenement.csv_import = csv_import
+            result["created" if _run(partial(_create, evenement, add_contacts), evenement) else "failed"] += 1
+        for evenement, changed_fields in self.to_update:
+            done = _run(partial(evenement.save, update_fields=changed_fields), evenement)
+            result["updated" if done else "failed"] += 1
+        for evenement in self.to_delete:
+            result["deleted" if _run(partial(evenement.soft_delete, user), evenement) else "failed"] += 1
+        return result
+
+
+def _get_previously_imported_evenements(structure, file_name):
+    evenements = EvenementAnimal.objects.filter(csv_import__createur=structure, csv_import__nom_fichier=file_name)
+    return {evenement.import_id.lower(): evenement for evenement in evenements}
+
+
 def parse_csv(file, user):
     content = file.read().decode(encoding="utf-8-sig")
     reader = csv.DictReader(io.StringIO(content), delimiter=";")
+    if not reader.fieldnames:
+        raise EmptyFileError
     if missing := [column for column in MANDATORY_COLUMNS if column not in reader.fieldnames]:
         raise MissingColumnsError(", ".join(missing))
 
+    previously_imported = _get_previously_imported_evenements(user.agent.structure, file.name)
     especes = _especes_by_name()
     maladies = _maladies_by_name()
-    evenements, seen_identifiants, ignored, read = [], set(), 0, 0
-
     typages = _get_typages()
-    errors_list = []
+    plan, seen_identifiants = ImportPlan(), set()
 
     for raw_row in reader:
-        read += 1
+        plan.read += 1
         cleaned_row = {column: (raw_row.get(column) or "").strip() for column in COLUMNS}
-        evenement, errors = _parse_row(cleaned_row, especes, maladies, user, read, typages)
-        if errors:
-            errors_list.extend(errors)
-
-        if not evenement or evenement.import_id.lower() in seen_identifiants:
-            ignored += 1
+        identifiant = cleaned_row[ID_COLUMN].lower()
+        if identifiant in seen_identifiants:
+            plan.duplicates += 1
             continue
-        seen_identifiants.add(evenement.import_id.lower())
-        evenements.append(evenement)
-    return evenements, ignored, read, errors_list
+
+        previous = previously_imported.get(identifiant)
+        evenement, errors = _parse_row(cleaned_row, especes, maladies, user, plan.read, typages, previous)
+        plan.errors.extend(errors)
+        if not evenement:
+            plan.invalid += 1
+            continue
+        seen_identifiants.add(identifiant)
+
+        if not previous:
+            plan.to_create.append(evenement)
+        elif changed_fields := _apply_changes(previous, evenement):
+            plan.to_update.append((previous, changed_fields))
+        else:
+            plan.unchanged += 1
+
+    if not plan.read:
+        raise EmptyFileError
+
+    absent = [
+        evenement for identifiant, evenement in previously_imported.items() if identifiant not in seen_identifiants
+    ]
+    # An invalid row may belong to an evenement that is still followed, so nothing is deleted in that case
+    if plan.invalid:
+        plan.skipped_deletions = len(absent)
+    else:
+        plan.to_delete = absent
+    return plan
