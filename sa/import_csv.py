@@ -1,13 +1,15 @@
 import csv
 from dataclasses import dataclass, field
 from datetime import datetime
-from functools import cache, partial
+import functools
+from functools import partial
 import io
 import logging
 import re
 
 from django.conf import settings
 from django.contrib.gis.geos import Point
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 import requests
@@ -38,6 +40,7 @@ COLUMNS = (*MANDATORY_COLUMNS, SEROTYPE_COLUMN)
 CODE_INSEE_RE = re.compile(settings.RE_INSEE_CODE)
 UPDATABLE_FIELDS = ("espece_id", "typage_id", "numero_identifiant_etablissement", "date_statut_changed")
 LOCATION_FIELDS = ("commune", "code_insee", "departement_id", "coordinates")
+GEO_DATA_CACHE_TIMEOUT = 30 * 24 * 60 * 60
 
 logger = logging.getLogger(__name__)
 
@@ -83,13 +86,12 @@ def _maladies_by_name():
     return maladies
 
 
-@cache
+@functools.cache
 def _get_departements():
     return {str(d.numero): d.pk for d in Departement.objects.all()}
 
 
-@cache
-def _get_geo_data_from_insee_code(insee_code):
+def _fetch_geo_data_from_insee_code(insee_code):
     try:
         response = requests.get(f"{settings.GEO_API_ROOT}/communes/{insee_code}?fields=centre,departement", timeout=8)
     except ReadTimeout:
@@ -115,6 +117,14 @@ def _get_geo_data_from_insee_code(insee_code):
         raise UnableToLocateException
 
     return data
+
+
+def _get_geo_data_from_insee_code(insee_code):
+    return cache.get_or_set(
+        f"sa_import_geo_data_{insee_code}",
+        lambda: _fetch_geo_data_from_insee_code(insee_code),
+        GEO_DATA_CACHE_TIMEOUT,
+    )
 
 
 def _get_typages():

@@ -3,6 +3,7 @@ from datetime import date
 from unittest import mock
 
 from django.contrib.gis.geos import Point
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from playwright.sync_api import Page, expect
@@ -12,7 +13,7 @@ from reversion.models import Version
 
 from core.mixins import WithEtatMixin
 from core.models import Departement
-from sa.import_csv import _get_departements, _get_geo_data_from_insee_code
+from sa.import_csv import _get_departements
 from sa.models import EvenementAnimal, Import
 from sa.models.evenement import StatutEvenement, TypeLieu
 from sa.tests.factories import EspeceFactory, EvenementAnimalFactory, FCOFactory, MaladieFactory, TypageFactory
@@ -37,12 +38,13 @@ COMMUNES = {
 
 
 @pytest.fixture(autouse=True)
-def clear_geo_api_caches():
-    for cached in (_get_geo_data_from_insee_code, _get_departements):
-        cached.cache_clear()
+def geo_api_caches(settings):
+    settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    _get_departements.cache_clear()
+    cache.clear()
     yield
-    for cached in (_get_geo_data_from_insee_code, _get_departements):
-        cached.cache_clear()
+    _get_departements.cache_clear()
+    cache.clear()
 
 
 @pytest.fixture(autouse=True)
@@ -397,7 +399,7 @@ def test_reimport_overwrites_manual_changes_on_imported_fields_only(client, bovi
         evenement.commentaire = "Commentaire saisi dans Sèves"
         evenement.coordinates = Point(7.7, 48.5, srid=4326)
         evenement.save()
-        _get_geo_data_from_insee_code.cache_clear()
+        cache.clear()
         mocked_get.reset_mock()
 
         assert _post_import(client, ROW_1) == _import_result(updated=1)
