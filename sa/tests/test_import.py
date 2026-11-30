@@ -117,6 +117,11 @@ def test_import_analyses_then_creates_evenements_with_one_row_in_error(
     assert (round(evenement.coordinates.x, 4), round(evenement.coordinates.y, 4)) == (7.7521, 48.5734)
     assert mocked_get.call_count == 2
 
+    contact_agent = mocked_authentification_user.agent.contact_set.get()
+    contact_structure = mocked_authentification_user.agent.structure.contact_set.get()
+    for evenement in EvenementAnimal.objects.all():
+        assert set(evenement.contacts.all()) == {contact_agent, contact_structure}
+
     csv_import = Import.objects.get()
     assert csv_import.createur == mocked_authentification_user.agent.structure
 

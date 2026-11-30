@@ -4,13 +4,14 @@ from django.db import transaction
 from django.http import JsonResponse
 from django.views.generic import TemplateView
 
+from core.mixins import WithAddUserContactsMixin
 from sa.forms.imports import ImportForm
 from sa.import_csv import MissingColumnsError, parse_csv
 
 logger = logging.getLogger(__name__)
 
 
-class ImportView(TemplateView):
+class ImportView(WithAddUserContactsMixin, TemplateView):
     template_name = "sa/import.html"
 
     def get_context_data(self, **kwargs):
@@ -38,6 +39,7 @@ class ImportView(TemplateView):
                 try:
                     with transaction.atomic():
                         evenement.save()
+                        self.add_user_contacts(evenement)
                     done += 1
                 except Exception as e:
                     logger.warning(f"Could not import row {evenement.import_id}: {e}")
