@@ -6,7 +6,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("sa", "0051_evenementanimal_import_id"),
+        ("sa", "0052_update_origine_infection_values"),
     ]
 
     operations = [
