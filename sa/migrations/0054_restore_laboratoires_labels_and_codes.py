@@ -84,7 +84,7 @@ def reverse_restore_laboratoires_labels_and_codes(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("sa", "0051_evenementanimal_import_id"),
+        ("sa", "0053_update_mesures_controle_labels"),
     ]
 
     operations = [
