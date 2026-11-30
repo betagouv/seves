@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from playwright.sync_api import Page, expect
 
@@ -6,6 +7,9 @@ from core.constants import AC_STRUCTURE, MUS_STRUCTURE
 from core.factories import ContactAgentFactory
 from core.mixins import WithEtatMixin
 from core.models import FinSuiviContact, Structure
+from core.notifications import notify_fin_de_suivi
+
+User = get_user_model()
 
 
 def generic_test_can_add_fin_de_suivi(live_server, page: Page, object, mailoutbox, mocked_authentification_user):
@@ -67,3 +71,11 @@ def generic_test_can_filter_by_fin_de_suivi(live_server, page: Page, factory, ur
     expect(page.get_by_role("cell", name=str(obj_4.numero), exact=True)).to_be_visible()
     expect(page.get_by_role("cell", name=str(obj_5.numero), exact=True)).to_be_visible()
     expect(page.get_by_role("cell", name=str(obj_6.numero), exact=True)).to_be_visible()
+
+
+def generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, object):
+    contact = ContactAgentFactory(agent__structure__niveau2=MUS_STRUCTURE)
+    object.contacts.add(contact)
+    User.objects.filter(pk=contact.agent.user.pk).update(is_active=False)
+    notify_fin_de_suivi(object, contact.agent.structure)
+    assert len(mailoutbox) == 0

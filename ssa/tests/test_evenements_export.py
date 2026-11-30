@@ -19,7 +19,7 @@ def test_export_evenement_produit_simple_case(mailoutbox, force_utc):
     other_evenement = EvenementProduitFactory(numero_annee=2024, numero_evenement=22)
     LienLibre.objects.create(related_object_1=other_evenement, related_object_2=evenement)
     data = [{"model": "ssa.evenementproduit", "ids": [evenement.id]}]
-    contact = ContactAgentFactory()
+    contact = ContactAgentFactory(with_active_agent=True)
     ContactStructureFactory(structure=contact.agent.structure)
     task = Export.objects.create(user=contact.agent.user, queryset_sequence=data)
 
@@ -247,7 +247,7 @@ def test_export_investigation_cas_humain_simple_case(mailoutbox, force_utc):
     other_evenement = InvestigationCasHumainFactory(numero_annee=2024, numero_evenement=22)
     LienLibre.objects.create(related_object_1=other_evenement, related_object_2=evenement)
     data = [{"model": "ssa.evenementinvestigationcashumain", "ids": [evenement.id]}]
-    contact = ContactAgentFactory()
+    contact = ContactAgentFactory(with_active_agent=True)
     ContactStructureFactory(structure=contact.agent.structure)
     task = Export.objects.create(user=contact.agent.user, queryset_sequence=data)
 
