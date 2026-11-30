@@ -90,6 +90,7 @@ class EvenementAnimalFilter(
         widget=TreeselectCheckbox(
             choices=Maladie.treeselect_choices_with_typages,
             attrs={"placeholder": "Rechercher", "min_search_length": 2},
+            auto_select_children=False,
         ),
     )
     espece = django_filters.ModelChoiceFilter(
