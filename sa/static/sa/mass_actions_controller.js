@@ -169,7 +169,8 @@ class MassActionController extends Controller {
     async onFinDeSuivi() {
         const selected = this.selectedPks.length
         const {can_be_done: nbEligibles} = await this.fetchStatus("fin_suivi")
-        const rule = "Seuls les événements en cours peuvent faire l'objet d'une fin de suivi."
+        const rule =
+            "Pour signaler une fin de suivi, l'événement doit être en cours et votre structure doit figurer parmi les contacts de la fiche."
 
         if (nbEligibles === 0) {
             const subject =

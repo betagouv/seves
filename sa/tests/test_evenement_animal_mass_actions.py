@@ -99,7 +99,8 @@ def test_mass_fin_de_suivi_when_no_evenement_is_ok(live_server, page: Page, mock
 
     expect(list_page.fin_de_suivi_modal_content).to_have_text(
         "Action impossible : aucun des 3 événements sélectionnés n'est éligible. "
-        "Seuls les événements en cours peuvent faire l'objet d'une fin de suivi."
+        "Pour signaler une fin de suivi, l'événement doit être en cours "
+        "et votre structure doit figurer parmi les contacts de la fiche."
     )
     expect(list_page.fin_de_suivi_submit_button).to_be_hidden()
     expect(list_page.fin_de_suivi_close_button).to_be_visible()
@@ -118,7 +119,9 @@ def test_mass_fin_de_suivi_when_only_some_evenements_are_ok(live_server, page: P
     list_page.open_fin_de_suivi_modal()
 
     expect(list_page.fin_de_suivi_modal_content).to_contain_text(
-        "2 des 5 événements sélectionnés sont éligibles à la fin de suivi. 3 seront ignorés."
+        "2 des 5 événements sélectionnés sont éligibles à la fin de suivi. 3 seront ignorés. "
+        "Pour signaler une fin de suivi, l'événement doit être en cours "
+        "et votre structure doit figurer parmi les contacts de la fiche."
     )
     expect(list_page.fin_de_suivi_submit_button).to_be_visible()
 
