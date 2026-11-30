@@ -126,7 +126,7 @@ def test_edit_investigation_tiac_with_conclusion_notification(live_server, page:
     investigation = InvestigationTiacFactory(
         etat=InvestigationTiac.Etat.CONCLU, suspicion_conclusion=None, with_repas=1
     )
-    contact_1, contact_2, contact_3 = ContactAgentFactory.create_batch(3)
+    contact_1, contact_2, contact_3 = ContactAgentFactory.create_batch(3, with_active_agent=True)
     investigation.contacts.add(contact_1, contact_2, contact_3)
     creation_page = InvestigationTiacDetailsPage(page, live_server.url)
     creation_page.navigate(investigation)

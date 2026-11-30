@@ -17,6 +17,7 @@ from core.factories import (
 )
 from core.models import Contact, Document, Message, Structure
 from core.pages import CreateMessagePage
+from core.tests.generic_tests.fin_suivi import generic_test_notify_fin_de_suivi_exclude_inactive_users
 from core.tests.generic_tests.messages import (
     generic_test_can_add_and_see_demande_intervention_in_new_tab_without_document,
     generic_test_can_add_and_see_message_in_new_tab_without_document,
@@ -1094,3 +1095,9 @@ def test_choices_js_threshold(live_server, page: Page, choice_js_get_all_values)
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Structure 11" in results
     assert "Structure 21" not in results
+
+
+@pytest.mark.django_db
+def test_notify_fin_de_suivi(mailoutbox):
+    evenement = EvenementFactory()
+    generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)

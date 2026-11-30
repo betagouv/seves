@@ -27,6 +27,7 @@ from core.tests.generic_tests.documents import (
     generic_test_document_modal_front_behavior,
     generic_test_document_modal_xss_mitigated,
 )
+from core.tests.generic_tests.fin_suivi import generic_test_notify_fin_de_suivi_exclude_inactive_users
 from core.tests.generic_tests.messages import (
     generic_test_can_add_and_see_demande_intervention_in_new_tab_without_document,
     generic_test_can_add_and_see_message_in_new_tab_without_document,
@@ -378,3 +379,9 @@ def test_can_download_zip_attachments_of_message(live_server, page):
 def test_contact_agent_disabled_has_no_message_link(live_server, page):
     evenement = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
     generic_test_contact_agent_disabled_has_no_message_link(live_server, page, evenement)
+
+
+@pytest.mark.django_db
+def test_notify_fin_de_suivi(mailoutbox):
+    evenement = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
+    generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)

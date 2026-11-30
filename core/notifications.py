@@ -84,6 +84,7 @@ def send_as_seves(
 ):
     if settings.SEND_NOTIFICATIONS is False:
         return
+    recipients = [r for r in recipients if r.agent is None or r.agent.user.is_active]
     recipients = [r.get_email_for_object(object) for r in recipients]
     recipients = [r for r in recipients if r != ""]
     if filter_fin_suivi:

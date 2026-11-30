@@ -81,7 +81,7 @@ def generic_test_add_contact_structure_to_an_evenement_with_dedicated_email(
 
 
 def generic_test_remove_contact_agent_from_an_evenement(live_server, page, object, mailoutbox):
-    contact = ContactAgentFactory()
+    contact = ContactAgentFactory(with_active_agent=True)
     object.contacts.set([contact])
 
     page.goto(f"{live_server.url}{object.get_absolute_url()}")

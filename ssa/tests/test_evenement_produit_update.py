@@ -296,7 +296,7 @@ def test_update_reference_souches_will_trigger_email(live_server, page, mailoutb
     evenement: EvenementProduit = EvenementProduitFactory(
         not_bacterie=True, reference_souches="Test", etat=WithEtatMixin.Etat.EN_COURS
     )
-    other_agent_contact = ContactAgentFactory()
+    other_agent_contact = ContactAgentFactory(with_active_agent=True)
     evenement.contacts.add(other_agent_contact)
     update_page = EvenementProduitFormPage(page, live_server.url)
     update_page.navigate_update_page(evenement)
@@ -319,7 +319,7 @@ def test_update_reference_clusters_will_trigger_email(live_server, page, mailout
     evenement: EvenementProduit = EvenementProduitFactory(
         not_bacterie=True, reference_clusters="Test", etat=WithEtatMixin.Etat.EN_COURS
     )
-    other_agent_contact = ContactAgentFactory()
+    other_agent_contact = ContactAgentFactory(with_active_agent=True)
     evenement.contacts.add(other_agent_contact)
     update_page = EvenementProduitFormPage(page, live_server.url)
     update_page.navigate_update_page(evenement)

@@ -13,8 +13,8 @@ def test_notifications_are_filtered_with_fin_de_suivi(mailoutbox):
     object = RegionFactory()
     object.get_absolute_url = lambda: "foo"
 
-    contact = ContactAgentFactory()
-    contact_in_fin_suivi = ContactAgentFactory()
+    contact = ContactAgentFactory(with_active_agent=True)
+    contact_in_fin_suivi = ContactAgentFactory(with_active_agent=True)
 
     structure = ContactStructureFactory()
     structure_in_fin_suivi = ContactStructureFactory(structure=contact_in_fin_suivi.agent.structure)
