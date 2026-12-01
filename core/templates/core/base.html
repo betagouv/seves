@@ -37,7 +37,9 @@
                     <div class="fr-header__body-row">
                         <div class="fr-header__brand">
                             <div class="fr-header__brand-top">
-                                <img src="{% static 'images/marianne.png' %}" alt="">
+                                <a href="{% url 'index' %}" class="fr-raw-link" tabindex="-1" aria-hidden="true">
+                                    <img src="{% static 'images/marianne.png' %}" alt="">
+                                </a>
                                 <div class="fr-header__navbar">
                                     <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-499"
                                             id="button-500" title="Menu"> Menu
@@ -45,7 +47,9 @@
                                 </div>
                             </div>
                             <div class="fr-header__service">
-                                <p class="fr-header__service-title"> Sèves </p>
+                                <p class="fr-header__service-title">
+                                    <a href="{% url 'index' %}" class="fr-raw-link" title="Accueil — Sèves">Sèves</a>
+                                </p>
                             </div>
                             <div class="product-switch">
                                 {% block product %}

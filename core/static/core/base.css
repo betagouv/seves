@@ -29,6 +29,10 @@ header .fr-menu {
 header .fr-header__body-row {
     margin: 0;
 }
+header .fr-header__brand-top a {
+    --hover-tint: transparent;
+    --active-tint: transparent;
+}
 
 fieldset {
     padding: 0;
