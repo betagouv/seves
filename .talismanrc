@@ -177,4 +177,6 @@ fileignoreconfig:
   checksum: 62cf05363784a3ee62d99c99c1c196f958f223b7a7494394256b63b4397ac7c5
 - filename: sa/static/sa/import.mjs
   checksum: 7e902718bf5a01642a0b7aa5116393fcb43da691e5639a0420d90a9303045227
+- filename: account/views.py
+  checksum: 24d9d2e27bf362f8e54e5dce107f5a806b139534a378e01de0dcf05e9f510474
 version: "1.0"
