@@ -7,6 +7,7 @@ from django.views.generic import TemplateView
 from core.mixins import WithAddUserContactsMixin
 from sa.forms.imports import ImportForm
 from sa.import_csv import MissingColumnsError, parse_csv
+from sa.models import EspeceConcernee
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,7 @@ class ImportView(WithAddUserContactsMixin, TemplateView):
                 try:
                     with transaction.atomic():
                         evenement.save()
+                        EspeceConcernee.objects.create(evenement=evenement, espece=evenement.espece)
                         self.add_user_contacts(evenement)
                     done += 1
                 except Exception as e:
