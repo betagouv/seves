@@ -9,8 +9,8 @@ from requests import HTTPError, ReadTimeout
 from core.mixins import WithEtatMixin
 from core.models import Departement
 from sa.import_csv import _get_departements, _get_geo_data_from_insee_code
-from sa.models import EvenementAnimal, Import
-from sa.models.evenement import StatutEvenement
+from sa.models import EspeceConcernee, EvenementAnimal, Import
+from sa.models.evenement import StatutEvenement, TypeLieu
 from sa.tests.factories import EspeceFactory, FCOFactory, TypageFactory
 from sa.tests.pages import ImportPage
 
@@ -111,6 +111,7 @@ def test_import_analyses_then_creates_evenements_with_one_row_in_error(
     assert evenement.date_statut_changed == date(2026, 4, 5)
     assert evenement.statut_evenement == StatutEvenement.CONFIRME
     assert evenement.createur == mocked_authentification_user.agent.structure
+    assert evenement.type_lieu == TypeLieu.FARM
     assert evenement.commune == "Strasbourg"
     assert evenement.code_insee == "67482"
     assert evenement.departement.numero == "67"
@@ -124,6 +125,11 @@ def test_import_analyses_then_creates_evenements_with_one_row_in_error(
 
     csv_import = Import.objects.get()
     assert csv_import.createur == mocked_authentification_user.agent.structure
+
+    assert EspeceConcernee.objects.count() == 2
+
+    espece_concernee = EspeceConcernee.objects.get(evenement=evenement)
+    assert espece_concernee.espece.name == "Bovin (Bos taurus)"
 
 
 def test_import_matches_espece_and_maladie_by_full_name(live_server, page: Page, tmp_path):
