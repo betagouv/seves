@@ -411,9 +411,10 @@ class WithPreCreationFormPage:
         self.page.get_by_role("button", name="Créer un évènement", exact=True).click()
 
     def set_statut_animal(self, value):
-        self.page.locator("#radio-id_pre_creation_statut_animal").locator(
+        radio = self.page.locator("#radio-id_pre_creation_statut_animal").locator(
             f"input[type='radio'][value='{str(value).lower()}' i]"
-        ).check(force=True)
+        )
+        radio.locator("xpath=following-sibling::label").click()
 
     def fill_maladie(self, evenement):
         group = "Les plus fréquentes" if evenement.maladie.is_highlighted else "Autre"
