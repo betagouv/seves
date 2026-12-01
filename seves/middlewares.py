@@ -55,6 +55,8 @@ class HomeRedirectMiddleware:
             preferred_domain = request.COOKIES.get("preferred_domain")
             if preferred_domain == "ssa" and settings.SSA_GROUP in groups:
                 return redirect("ssa:evenement-produit-liste")
+            if preferred_domain == "tiac" and settings.SSA_GROUP in groups:
+                return redirect("tiac:evenement-liste")
             if preferred_domain == "sv" and settings.SV_GROUP in groups:
                 return redirect("sv:evenement-liste")
             if preferred_domain == "sa" and settings.SA_GROUP in groups:

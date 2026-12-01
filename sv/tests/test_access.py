@@ -74,3 +74,26 @@ def test_redirect_to_ssa_per_default():
     response = HomeRedirectMiddleware(lambda request: HttpResponse("OK"))(request)
     assert response.status_code == 302
     assert response.url == reverse("ssa:evenement-produit-liste")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "user_groups,preferred_domain,expected_url",
+    [
+        ([settings.SSA_GROUP, settings.SV_GROUP], "tiac", reverse("tiac:evenement-liste")),
+        ([settings.SA_GROUP], "sv", reverse("sa:evenement-liste")),
+    ],
+)
+def test_redirect_to_last_domain_if_still_accessible(user_groups, preferred_domain, expected_url):
+    user = UserFactory()
+    for group_name in user_groups:
+        group, _ = Group.objects.get_or_create(name=group_name)
+        user.groups.add(group)
+
+    request = RequestFactory().get("/")
+    request.user = user
+    request.COOKIES["preferred_domain"] = preferred_domain
+
+    response = HomeRedirectMiddleware(lambda request: HttpResponse("OK"))(request)
+    assert response.status_code == 302
+    assert response.url == expected_url
