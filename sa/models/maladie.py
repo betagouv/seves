@@ -43,6 +43,9 @@ class DescriptionType(models.TextChoices):
     )
 
 
+LIGHT_DISPLAY_MALADIE_ACRONYMS = ("FCO", "MHE")
+
+
 class Maladie(models.Model):
     name = models.CharField(max_length=255, verbose_name="Nom", unique=True)
     acronym = models.CharField(max_length=5, verbose_name="Acronyme")
@@ -173,6 +176,10 @@ class Maladie(models.Model):
     @classproperty
     def all_treeselect_choices(cls):
         return lazy(cls._build_all_treeselect_choices, tuple)()
+
+    @property
+    def allows_light_display(self):
+        return self.acronym in LIGHT_DISPLAY_MALADIE_ACRONYMS
 
     @property
     def show_mesures_first_row(self):

@@ -34,7 +34,7 @@ from sa.models.evenement import (
     TypeLieu,
 )
 from sa.models.laboratoire import LaboratoireType
-from sa.models.maladie import DescriptionType
+from sa.models.maladie import LIGHT_DISPLAY_MALADIE_ACRONYMS, DescriptionType
 from sa.models.veterinaire import TypeVeterinaire
 
 fake = Faker("fr_FR")
@@ -101,6 +101,8 @@ MALADIES = [
     ),
 ]
 
+MALADIES_WITHOUT_LIGHT_DISPLAY = [maladie for maladie in MALADIES if maladie[1] not in LIGHT_DISPLAY_MALADIE_ACRONYMS]
+
 
 class MaladieFactory(DjangoModelFactory):
     class Meta:
@@ -109,7 +111,7 @@ class MaladieFactory(DjangoModelFactory):
         skip_postgeneration_save = True
 
     class Params:
-        maladie_ref = factory.Iterator(MALADIES)
+        maladie_ref = factory.Iterator(MALADIES_WITHOUT_LIGHT_DISPLAY)
 
     name = factory.LazyAttribute(lambda o: o.maladie_ref[0])
     acronym = factory.LazyAttribute(lambda o: o.maladie_ref[1])
