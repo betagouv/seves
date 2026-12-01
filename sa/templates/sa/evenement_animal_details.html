@@ -195,79 +195,81 @@
                 </div>
             </div>
 
-            <div class="white-container fr-mb-4v">
-                <h2 class="fr-h6">Espèces concernées et exposées</h2>
-                <div class="fr-table">
-                    <div class="fr-table__wrapper">
-                        <div class="fr-table__container">
-                            <div class="fr-table__content">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Espèce</th>
-                                            <th scope="col">Identifiant</th>
-                                            {% if object.show_especes_concernees_detenu_fields %}
-                                                <th scope="col">Description du site de détention</th>
-                                                <th scope="col">Présents</th>
-                                            {% endif %}
-                                            <th scope="col">Morts</th>
-                                            <th scope="col">Cas</th>
-                                            {% if object.show_especes_concernees_detenu_fields %}
-                                                <th scope="col">Abattus</th>
-                                                <th scope="col">Dépeuplés/euthanasiés</th>
-                                                <th scope="col">Vaccinés</th>
-                                            {% endif %}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for row in object.especes_exposees.all %}
+            {% if not object.has_light_display %}
+                <div class="white-container fr-mb-4v">
+                    <h2 class="fr-h6">Espèces concernées et exposées</h2>
+                    <div class="fr-table">
+                        <div class="fr-table__wrapper">
+                            <div class="fr-table__container">
+                                <div class="fr-table__content">
+                                    <table>
+                                        <thead>
                                             <tr>
-                                                <td>{{ row.espece }}</td>
-                                                <td>{{ row.identifiant|or_empty_value_tag }}</td>
+                                                <th scope="col">Espèce</th>
+                                                <th scope="col">Identifiant</th>
                                                 {% if object.show_especes_concernees_detenu_fields %}
-                                                    <td>
-                                                        {% for line in row.get_situation_unite_lines %}
-                                                            <div>{{ line }}</div>
-                                                        {% empty %}
-                                                            <span class="empty-value">Vide</span>
-                                                        {% endfor %}
-                                                    </td>
-                                                    <td>{{ row.presents|or_empty_value_tag }}</td>
+                                                    <th scope="col">Description du site de détention</th>
+                                                    <th scope="col">Présents</th>
                                                 {% endif %}
-                                                <td>{{ row.morts|or_empty_value_tag }}</td>
-                                                <td>{{ row.cas|or_empty_value_tag }}</td>
+                                                <th scope="col">Morts</th>
+                                                <th scope="col">Cas</th>
                                                 {% if object.show_especes_concernees_detenu_fields %}
-                                                    <td>{{ row.abattus|or_empty_value_tag }}</td>
-                                                    <td>{{ row.depeuples|or_empty_value_tag }}</td>
-                                                    <td>{{ row.vaccines|or_empty_value_tag }}</td>
+                                                    <th scope="col">Abattus</th>
+                                                    <th scope="col">Dépeuplés/euthanasiés</th>
+                                                    <th scope="col">Vaccinés</th>
                                                 {% endif %}
                                             </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {% for row in object.especes_exposees.all %}
+                                                <tr>
+                                                    <td>{{ row.espece }}</td>
+                                                    <td>{{ row.identifiant|or_empty_value_tag }}</td>
+                                                    {% if object.show_especes_concernees_detenu_fields %}
+                                                        <td>
+                                                            {% for line in row.get_situation_unite_lines %}
+                                                                <div>{{ line }}</div>
+                                                            {% empty %}
+                                                                <span class="empty-value">Vide</span>
+                                                            {% endfor %}
+                                                        </td>
+                                                        <td>{{ row.presents|or_empty_value_tag }}</td>
+                                                    {% endif %}
+                                                    <td>{{ row.morts|or_empty_value_tag }}</td>
+                                                    <td>{{ row.cas|or_empty_value_tag }}</td>
+                                                    {% if object.show_especes_concernees_detenu_fields %}
+                                                        <td>{{ row.abattus|or_empty_value_tag }}</td>
+                                                        <td>{{ row.depeuples|or_empty_value_tag }}</td>
+                                                        <td>{{ row.vaccines|or_empty_value_tag }}</td>
+                                                    {% endif %}
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="white-container fr-mb-4v">
-                <h2 class="fr-h6">Éléments de contexte de la suspicion</h2>
-                <div class="fr-grid-row fr-grid-row--gutters">
-                    <div class="fr-col-12 fr-col-lg-4">
-                        <div class="bold">Contexte de la suspicion</div>
-                        <div>{{ object.get_context_suspicion_display|or_empty_value_tag }}</div>
-                        <div class="bold fr-mt-2w">{{ object.date_first_symptoms_label }}</div>
-                        <div>{{ object.date_first_symptoms|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        <div class="bold fr-mt-2w">Humains exposés pour lesquels des actions sont engagées ?</div>
-                        <div>{{ object.get_human_involved_display|or_empty_value_tag }}</div>
-                    </div>
-                    <div class="fr-col-12 fr-col-lg-8">
-                        <div class="bold">Description de la situation</div>
-                        <div>{{ object.description|or_empty_value_tag }}</div>
+                <div class="white-container fr-mb-4v">
+                    <h2 class="fr-h6">Éléments de contexte de la suspicion</h2>
+                    <div class="fr-grid-row fr-grid-row--gutters">
+                        <div class="fr-col-12 fr-col-lg-4">
+                            <div class="bold">Contexte de la suspicion</div>
+                            <div>{{ object.get_context_suspicion_display|or_empty_value_tag }}</div>
+                            <div class="bold fr-mt-2w">{{ object.date_first_symptoms_label }}</div>
+                            <div>{{ object.date_first_symptoms|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold fr-mt-2w">Humains exposés pour lesquels des actions sont engagées ?</div>
+                            <div>{{ object.get_human_involved_display|or_empty_value_tag }}</div>
+                        </div>
+                        <div class="fr-col-12 fr-col-lg-8">
+                            <div class="bold">Description de la situation</div>
+                            <div>{{ object.description|or_empty_value_tag }}</div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            {% endif %}
 
             <div class="white-container fr-mb-4v">
                 {% include "sa/_evenement_analyses.html" %}
@@ -296,101 +298,102 @@
             </div>
 
 
-            <div class="white-container fr-mb-4v">
-                {% include "sa/_evenement_veterinaires.html" %}
-            </div>
-
-
-            <div class="white-container fr-mb-4v">
-                <h2 class="fr-h6">Enquête épidémiologique</h2>
-                <div class="fr-grid-row fr-grid-row--gutters">
-                    <div class="fr-col-12 fr-col-lg-4">
-                        <div class="bold">Événements liés</div>
-                        {% for link in free_links_list %}
-                            {% if link.related_object_1 == object and not link.related_object_2.is_deleted %}
-                                <a class="fr-link fr-mr-2v" href="{{ link.related_object_2.get_absolute_url }}" target="_blank">{{ link.related_object_2 }}</a>
-                            {% endif %}
-                            {% if link.related_object_2 == object and not link.related_object_1.is_deleted %}
-                                <a class="fr-link fr-mr-2v" href="{{ link.related_object_1.get_absolute_url }}" target="_blank">{{ link.related_object_1 }}</a>
-                            {% endif %}
-                        {% empty %}
-                            <span class="empty-value">Vide</span>
-                        {% endfor %}
-
-                    </div>
-                    <div class="fr-col-12 fr-col-lg-8">
-                        <div class="bold">Commentaire</div>
-                        <div>{{ object.commentaire|or_empty_value_tag }}</div>
-                    </div>
-                </div>
-            </div>
-            {% if object.show_mesures_block %}
+            {% if not object.has_light_display %}
                 <div class="white-container fr-mb-4v">
-                    <h2 class="fr-h6">Mesures de gestion</h2>
+                    {% include "sa/_evenement_veterinaires.html" %}
+                </div>
+
+
+                <div class="white-container fr-mb-4v">
+                    <h2 class="fr-h6">Enquête épidémiologique</h2>
                     <div class="fr-grid-row fr-grid-row--gutters">
                         <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date APMS</div>
-                            <div>{{ object.date_apms|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold">Événements liés</div>
+                            {% for link in free_links_list %}
+                                {% if link.related_object_1 == object and not link.related_object_2.is_deleted %}
+                                    <a class="fr-link fr-mr-2v" href="{{ link.related_object_2.get_absolute_url }}" target="_blank">{{ link.related_object_2 }}</a>
+                                {% endif %}
+                                {% if link.related_object_2 == object and not link.related_object_1.is_deleted %}
+                                    <a class="fr-link fr-mr-2v" href="{{ link.related_object_1.get_absolute_url }}" target="_blank">{{ link.related_object_1 }}</a>
+                                {% endif %}
+                            {% empty %}
+                                <span class="empty-value">Vide</span>
+                            {% endfor %}
+
+                        </div>
+                        <div class="fr-col-12 fr-col-lg-8">
+                            <div class="bold">Commentaire</div>
+                            <div>{{ object.commentaire|or_empty_value_tag }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% if object.show_mesures_block %}
+                    <div class="white-container fr-mb-4v">
+                        <h2 class="fr-h6">Mesures de gestion</h2>
+                        <div class="fr-grid-row fr-grid-row--gutters">
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date APMS</div>
+                                <div>{{ object.date_apms|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date APDI</div>
+                                <div>{{ object.date_apdi|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date levée APMS ou APDI</div>
+                                <div>{{ object.date_levee|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date D zéro</div>
+                                <div>{{ object.date_d_zero|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date ND1</div>
+                                <div>{{ object.date_nd1|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date ND2</div>
+                                <div>{{ object.date_nd2|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                            <div class="fr-col-12 fr-col-lg-4">
+                                <div class="bold">Date ND</div>
+                                <div>{{ object.date_nd|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="white-container fr-mb-4v">
+                    <h2 class="fr-h6">ADIS</h2>
+                    <div class="fr-grid-row fr-grid-row--gutters">
+                        <div class="fr-col-12 fr-col-lg-6">
+                            <div class="bold">Foyer</div>
+                            <div>{{ object.get_foyer_display|or_empty_value_tag }}</div>
+                        </div>
+                    </div>
+                    <div class="fr-grid-row fr-grid-row--gutters">
+                        <div class="fr-col-12 fr-col-lg-4">
+                            <div class="bold">N° ADIS</div>
+                            <div>{{ object.numero_adis|or_empty_value_tag }}</div>
+                            <div class="bold fr-mt-2w">Effectif retenu notification ADIS</div>
+                            <div data-testid="effectif_retenu">{{ object.effectif_retenu|or_empty_value_tag }}</div>
                         </div>
                         <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date APDI</div>
-                            <div>{{ object.date_apdi|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold">Date notification ADIS</div>
+                            <div>{{ object.date_notification_adis|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold fr-mt-2w">Origine de l'infection</div>
+                            <div>{{ object.get_origine_infection_display|or_empty_value_tag }}</div>
                         </div>
                         <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date levée APMS ou APDI</div>
-                            <div>{{ object.date_levee|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        </div>
-                        <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date D zéro</div>
-                            <div>{{ object.date_d_zero|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        </div>
-                        <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date ND1</div>
-                            <div>{{ object.date_nd1|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        </div>
-                        <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date ND2</div>
-                            <div>{{ object.date_nd2|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        </div>
-                        <div class="fr-col-12 fr-col-lg-4">
-                            <div class="bold">Date ND</div>
-                            <div>{{ object.date_nd|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold">Date clôture ADIS</div>
+                            <div>{{ object.date_cloture_adis|date:"d/m/Y"|or_empty_value_tag }}</div>
+                            <div class="bold fr-mt-2w">Mesures de contrôle mises en œuvre</div>
+                            <div>
+                                {{ object.mesures_controle_labels|or_empty_value_tag }}
+                            </div>
                         </div>
                     </div>
                 </div>
             {% endif %}
-            <div class="white-container fr-mb-4v">
-                <h2 class="fr-h6">ADIS</h2>
-                <div class="fr-grid-row fr-grid-row--gutters">
-                    <div class="fr-col-12 fr-col-lg-6">
-                        <div class="bold">Foyer</div>
-                        <div>{{ object.get_foyer_display|or_empty_value_tag }}</div>
-                    </div>
-                </div>
-                <div class="fr-grid-row fr-grid-row--gutters">
-                    <div class="fr-col-12 fr-col-lg-4">
-                        <div class="bold">N° ADIS</div>
-                        <div>{{ object.numero_adis|or_empty_value_tag }}</div>
-                        <div class="bold fr-mt-2w">Effectif retenu notification ADIS</div>
-                        <div data-testid="effectif_retenu">{{ object.effectif_retenu|or_empty_value_tag }}</div>
-                    </div>
-                    <div class="fr-col-12 fr-col-lg-4">
-                        <div class="bold">Date notification ADIS</div>
-                        <div>{{ object.date_notification_adis|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        <div class="bold fr-mt-2w">Origine de l'infection</div>
-                        <div>{{ object.get_origine_infection_display|or_empty_value_tag }}</div>
-                    </div>
-                    <div class="fr-col-12 fr-col-lg-4">
-                        <div class="bold">Date clôture ADIS</div>
-                        <div>{{ object.date_cloture_adis|date:"d/m/Y"|or_empty_value_tag }}</div>
-                        <div class="bold fr-mt-2w">Mesures de contrôle mises en œuvre</div>
-                        <div>
-                            {{ object.mesures_controle_labels|or_empty_value_tag }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
 
         </div>
 

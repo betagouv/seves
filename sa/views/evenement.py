@@ -132,19 +132,27 @@ class EvenementAnimalBaseView(
         except (ValueError, EvenementAnimal.DoesNotExist):
             raise Http404("Évènement animal non trouvé")
 
+    @cached_property
+    def has_light_display(self):
+        raise NotImplementedError
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["has_light_display"] = self.has_light_display
+        return kwargs
+
     def get_media(self, **context_data) -> Media:
-        return (
-            context_data["form"].media
-            + self.analyse_formset.media
-            + self.veterinaire_formset.media
-            + self.especes_concernees_formset.media
-        )
+        media = context_data["form"].media + self.analyse_formset.media
+        if not self.has_light_display:
+            media += self.veterinaire_formset.media + self.especes_concernees_formset.media
+        return media
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["analyse_formset"] = self.analyse_formset
-        context["veterinaire_formset"] = self.veterinaire_formset
-        context["especes_concernees_formset"] = self.especes_concernees_formset
+        if not self.has_light_display:
+            context["veterinaire_formset"] = self.veterinaire_formset
+            context["especes_concernees_formset"] = self.especes_concernees_formset
         return context
 
     def post(self, request, *args, **kwargs):
@@ -158,14 +166,14 @@ class EvenementAnimalBaseView(
                 "Erreur dans le formulaire analyse",
             )
 
-        if not self.veterinaire_formset.is_valid():
+        if not self.has_light_display and not self.veterinaire_formset.is_valid():
             return self.formset_invalid(
                 self.veterinaire_formset,
                 "Erreurs dans le(s) formulaire(s) Vétérinaire",
                 "Erreur dans le formulaire vétérinaire",
             )
 
-        if not self.especes_concernees_formset.is_valid():
+        if not self.has_light_display and not self.especes_concernees_formset.is_valid():
             return self.formset_invalid(
                 self.especes_concernees_formset,
                 "Erreurs dans le(s) formulaire(s) espèces concernées et exposées",
@@ -181,11 +189,12 @@ class EvenementAnimalBaseView(
         self.object = form.save()
         self.analyse_formset.instance = self.object
         self.analyse_formset.save()
-        # Especes concernees must be saved first, as they may be linked to veterinaires
-        self.especes_concernees_formset.instance = self.object
-        self.especes_concernees_formset.save()
-        self.veterinaire_formset.instance = self.object
-        self.veterinaire_formset.save()
+        if not self.has_light_display:
+            # Especes concernees must be saved first, as they may be linked to veterinaires
+            self.especes_concernees_formset.instance = self.object
+            self.especes_concernees_formset.save()
+            self.veterinaire_formset.instance = self.object
+            self.veterinaire_formset.save()
         self.add_user_contacts(self.object)
         messages.success(self.request, self.get_success_message())
         return HttpResponseRedirect(self.object.get_absolute_url())
@@ -208,6 +217,14 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
     @property
     def should_copy_evenement_source(self):
         return self.evenement_source is not None and self.request.method == "GET"
+
+    @cached_property
+    def maladie(self):
+        return Maladie.objects.get(pk=self.request.GET.get("maladie"))
+
+    @cached_property
+    def has_light_display(self):
+        return self.maladie.allows_light_display
 
     def get_initial(self):
         initial = super().get_initial()
@@ -281,7 +298,7 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["maladie"] = Maladie.objects.get(pk=self.request.GET.get("maladie"))
+        context["maladie"] = self.maladie
         context["espece"] = Espece.objects.get(pk=self.request.GET.get("espece"))
         context["statut_animal"] = StatutAnimal(self.request.GET.get("statut_animal"))
         if self.evenement_source:
@@ -312,6 +329,10 @@ class EvenementAnimalUpdateView(UserPassesTestMixin, EvenementAnimalBaseView, Up
         if not hasattr(self, "object") or self.object is None:
             self.object = super().get_object(queryset)
         return self.object
+
+    @cached_property
+    def has_light_display(self):
+        return self.object.has_light_display
 
     def get_initial(self):
         initial = super().get_initial()

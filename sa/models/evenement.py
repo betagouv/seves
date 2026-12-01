@@ -16,7 +16,7 @@ from reversion.models import Version
 
 from core.mixins import AllowModificationMixin, WithFreeLinkIdsMixin, WithNumeroMixin, normalize
 from core.model_mixins import WithBlocCommunFieldsMixin, WithContactPermissionMixin, WithFicheDocumentPermissionMixin
-from core.models import Document, Structure
+from core.models import Document, LienLibre, Structure
 from core.soft_delete_mixins import AllowsSoftDeleteMixin
 from core.widgets import TreeselectGroup, TreeselectItem
 from sa.managers import EvenementAnimalManager
@@ -319,6 +319,29 @@ class HumanInvolved(models.TextChoices):
 class TypeDetenteur(models.TextChoices):
     ETABLISSEMENT = "etablissement", "Établissement"
     PARTICULIER = "particulier", "Particulier"
+
+
+LIGHT_DISPLAY_HIDDEN_FIELDS = (
+    "context_suspicion",
+    "date_first_symptoms",
+    "human_involved",
+    "description",
+    "commentaire",
+    "date_apms",
+    "date_apdi",
+    "date_levee",
+    "date_d_zero",
+    "date_nd1",
+    "date_nd2",
+    "date_nd",
+    "foyer",
+    "numero_adis",
+    "date_notification_adis",
+    "date_cloture_adis",
+    "effectif_retenu",
+    "origine_infection",
+    "mesures_controle",
+)
 
 
 @reversion.register(follow=["analyses", "veterinaires", "especes_exposees"])
@@ -684,6 +707,18 @@ class EvenementAnimal(
 
     def get_cloture_confirm_message(self):
         return f"L'événement n°{self.numero} a bien été clôturé."
+
+    @functools.cached_property
+    def has_light_display(self):
+        # Falls back to the full display when a hidden block holds data
+        if not self.maladie.allows_light_display:
+            return False
+        return not (
+            any(getattr(self, field) not in (None, "", []) for field in LIGHT_DISPLAY_HIDDEN_FIELDS)
+            or self.especes_exposees.exists()
+            or self.veterinaires.exists()
+            or LienLibre.objects.for_object(self).exists()
+        )
 
     @property
     def show_detenteur_block(self):
