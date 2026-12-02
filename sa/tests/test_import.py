@@ -22,6 +22,7 @@ from sa.tests.pages import ImportPage
 HEADER = "Identifiant unique;Espèce;Maladie;Date de confirmation;Code INSEE commune;N° EDE;Sérotype"
 ROW_1 = "TEST-SA-2026-0001;bovin;FCO;05/04/2026;67482;00210939;"
 ROW_2 = "TEST-SA-2026-0002;bovin;FCO;06/04/2026;59350;00210940;"
+ROW_3 = "TEST-SA-2026-0003;bovin;FCO;06/04/2026;59350;00210940;8"
 
 COMMUNES = {
     "67482": {
@@ -494,3 +495,12 @@ def test_file_without_rows_is_rejected(client):
     assert response.status_code == 400
     assert response.json() == {"error": "Le fichier ne contient aucune ligne à importer."}
     assert not Import.objects.exists()
+
+
+def test_import_performances(client, bovin_and_fco, django_assert_max_num_queries):
+    _, fco = bovin_and_fco
+    fco.typages.all().delete()
+    TypageFactory(maladie=fco, valeur_niveau_2="8")
+    with mock_geo_api():
+        with django_assert_max_num_queries(58):
+            _post_import(client, ROW_1, ROW_2, ROW_3)
