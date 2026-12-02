@@ -14,3 +14,12 @@
 #danger-retenu {
     min-width: 500px;
 }
+
+.numero-rasff-filter {
+    background-color: var(--background-alt-grey);
+}
+
+.numero-rasff-filter .fr-radio-group--sm input[type="radio"] + label {
+    padding-left: 1.5rem;
+    background-position: 0 0.25rem;
+}

@@ -8,7 +8,24 @@
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.etat %}</div>
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.start_date_reception %}</div>
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.end_date_reception %}</div>
-        <div class="fr-fieldset__element">{% dsfr_form_field filter.form.numero_rasff %}</div>
+        <div class="fr-fieldset__element">
+            <div class="fr-p-2v numero-rasff-filter" data-search-form-target="numeroRasffFilter" data-action="change->search-form#disableNumeroRasffIfNeeded">
+                <fieldset class="fr-fieldset fr-mb-0" aria-labelledby="numero-rasff-legend">
+                    <legend class="fr-fieldset__legend fr-h5 fr-mb-2v" id="numero-rasff-legend">{{ filter.form.with_numero_rasff.label }}</legend>
+                    {% for radio in filter.form.with_numero_rasff %}
+                        <div class="fr-fieldset__element">
+                            <div class="fr-radio-group fr-radio-group--sm">
+                                <input type="radio" id="{{ radio.id_for_label }}" name="{{ radio.data.name }}" value="{{ radio.data.value }}"{% if radio.data.selected %} checked{% endif %}>
+                                <label class="fr-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <div class="fr-fieldset__element">
+                        <div class="fr-pl-3w">{% dsfr_form_field filter.form.numero_rasff|set_data:"search-form-target:numeroRasff" %}</div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.numero_sivss %}</div>
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.nb_sick_persons %}</div>
         <div class="fr-fieldset__element">{% dsfr_form_field filter.form.nb_dead_persons %}</div>

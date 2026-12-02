@@ -4,7 +4,16 @@ import {resetForm} from "Forms"
 import {Controller} from "Stimulus"
 
 class SearchFormController extends Controller {
-    static targets = ["sidebar", "counter", "dangerSyndromique", "with_free_links", "numero", "annee"]
+    static targets = [
+        "sidebar",
+        "counter",
+        "dangerSyndromique",
+        "with_free_links",
+        "numero",
+        "annee",
+        "numeroRasffFilter",
+        "numeroRasff",
+    ]
 
     onReset() {
         resetForm(this.element)
@@ -14,6 +23,7 @@ class SearchFormController extends Controller {
     onSidebarClear() {
         resetForm(this.sidebarTarget)
         this.dangerSyndromique.removeActiveItems()
+        this.disableNumeroRasffIfNeeded()
     }
 
     onSidebarAdd() {
@@ -35,15 +45,30 @@ class SearchFormController extends Controller {
         this.with_free_linksTarget.disabled = !(this.numeroTarget.value || this.anneeTarget.value)
     }
 
+    disableNumeroRasffIfNeeded() {
+        const isFilteringOnPresence =
+            this.numeroRasffFilterTarget.querySelector("input[type='radio']:checked:not([value=''])") !== null
+        this.numeroRasffTarget.disabled = isFilteringOnPresence
+        this.numeroRasffTarget
+            .closest(".fr-input-group")
+            .classList.toggle("fr-input-group--disabled", isFilteringOnPresence)
+        if (isFilteringOnPresence) {
+            this.numeroRasffTarget.value = ""
+        }
+    }
+
     updateFilterCounter() {
-        let filledFields = [...this.sidebarTarget.querySelectorAll("input:not([type='checkbox']), select")]
+        let filledFields = [
+            ...this.sidebarTarget.querySelectorAll("input:not([type='checkbox']):not([type='radio']), select"),
+        ]
         filledFields = filledFields.filter(el => el.value.trim() !== "")
         const filledCheckboxes = new Set(
             [...this.sidebarTarget.querySelectorAll("input[type='checkbox']:checked")].map(cb =>
                 cb.name.replace("shortcut-", ""),
             ),
         )
-        const nbFilledFields = filledFields.length + filledCheckboxes.size
+        const checkedRadios = this.sidebarTarget.querySelectorAll("input[type='radio']:checked:not([value=''])")
+        const nbFilledFields = filledFields.length + filledCheckboxes.size + checkedRadios.length
         if (nbFilledFields === 0) {
             this.counterTarget.classList.add("fr-hidden")
         } else {
@@ -55,6 +80,7 @@ class SearchFormController extends Controller {
     connect() {
         this.dangerSyndromique = new Choices(this.dangerSyndromiqueTarget, choicesDefaults)
         this.disableCheckboxIfNeeded()
+        this.disableNumeroRasffIfNeeded()
 
         this.updateFilterCounter()
 
