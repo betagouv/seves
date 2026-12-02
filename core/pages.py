@@ -74,11 +74,13 @@ class BaseDocumentPage(ABC):
         # There's a bug in Chrome where the event is never dispatched again if the field is not reset
         self.page.get_by_test_id("filechooser-link").set_input_files([])
 
-    def add_basic_document(self, suffix="", *, close=True, document: Path | str | None = None):
+    def add_basic_document(
+        self, suffix="", *, close=True, document: Path | str | None = None, document_type="Autre document"
+    ):
         self.open_document_modal()
 
         # Open file chooser and select file
-        self.set_global_document_type("Autre document")
+        self.set_global_document_type(document_type)
 
         document = Path(document or settings.BASE_DIR / "static/images/login.jpeg").resolve()
         document_name = document.name
@@ -94,7 +96,7 @@ class BaseDocumentPage(ABC):
 
         # Accordion title changed so we must reselect
         accordion = self.page.locator(".fr-accordion", has_text=document_name)
-        accordion.locator('[name$="document_type"]').last.select_option("Autre document")
+        accordion.locator('[name$="document_type"]').last.select_option(document_type)
         accordion.locator('[name$="description"]').last.fill(f"Ma description {suffix}")
         if close:
             self.validate_document_modal()
