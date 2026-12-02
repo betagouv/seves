@@ -596,6 +596,12 @@ class EvenementAnimal(
         numero_evenement = last_fiche.numero_evenement + 1 if last_fiche else 1
         return annee_courante, numero_evenement
 
+    document_types_with_notifications = [
+        Document.TypeDocument.RAPPORT_ANALYSE,
+        Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE,
+        Document.TypeDocument.DOSSIER_INDEMNISATION,
+    ]
+
     @property
     def numero(self):
         return f"{self.maladie.acronym}-{self.numero_annee}.{self.numero_evenement}"

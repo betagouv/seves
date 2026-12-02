@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup
+from dirtyfields import DirtyFieldsMixin
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
@@ -249,7 +250,7 @@ class FinSuiviContact(models.Model):
 
 
 @reversion.register()
-class Document(models.Model):
+class Document(DirtyFieldsMixin, models.Model):
     class TypeDocument(models.TextChoices):
         ARRETE = "arrete_prefectoral_ministériel", "Arrêté préfectoral/ministériel"
         AUTRE = "autre", "Autre document"
