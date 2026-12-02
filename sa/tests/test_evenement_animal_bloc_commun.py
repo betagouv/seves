@@ -1,7 +1,10 @@
+from django.conf import settings
 import pytest
 
+from core.factories import ContactAgentFactory, DocumentFactory
 from core.mixins import WithEtatMixin
-from core.models import Message
+from core.models import Document, Message
+from core.pages import BaseDocumentPage, WithDocumentsPage
 from core.tests.generic_tests.bloc_commun import (
     generic_test_bloc_commun_nb_items,
     generic_test_can_preview_image_from_bloc_commun,
@@ -391,3 +394,71 @@ def test_contact_agent_disabled_has_no_message_link(live_server, page):
 def test_notify_fin_de_suivi(mailoutbox):
     evenement = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
     generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)
+
+
+def test_can_add_document_with_specific_type_sends_email(live_server, page, mailoutbox):
+    active_contact = ContactAgentFactory(with_active_agent__with_groups=(settings.SA_GROUP,))
+    object = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
+    object.contacts.add(active_contact)
+    page.goto(f"{live_server.url}{object.get_absolute_url()}")
+    previous = object.documents.count()
+
+    document_page = WithDocumentsPage(page)
+    document_page.add_basic_document(suffix="", document_type=Document.TypeDocument.RAPPORT_ANALYSE)
+    document_page.validate_document_modal()
+
+    object.refresh_from_db()
+    assert object.documents.count() == previous + 1
+
+    assert len(mailoutbox) == 1
+    mail = mailoutbox[0]
+    assert "Nouveau document" in mail.subject
+    assert BaseDocumentPage.BASIC_DOCUMENT_NAME in mail.body
+
+    # No emails needed for this type
+    page.goto(f"{live_server.url}{object.get_absolute_url()}")
+    document_page = WithDocumentsPage(page)
+    document_page.add_basic_document(suffix="", document_type=Document.TypeDocument.MESURES_SURVEILLANCE_LUTTE)
+    document_page.validate_document_modal()
+
+    object.refresh_from_db()
+    assert object.documents.count() == previous + 2
+    assert len(mailoutbox) == 1
+
+
+def test_editing_a_document_with_a_type_that_needs_an_email_to_another_type_that_needs_an_email_dont_sends_email(
+    live_server, page, mailoutbox
+):
+    active_contact = ContactAgentFactory(with_active_agent__with_groups=(settings.SA_GROUP,))
+    object = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
+    object.contacts.add(active_contact)
+    document = DocumentFactory(content_object=object, document_type=Document.TypeDocument.RAPPORT_ANALYSE)
+    assert len(mailoutbox) == 1
+    page.goto(f"{live_server.url}{object.get_absolute_url()}")
+    document_page = WithDocumentsPage(page)
+    document_page.open_document_tab()
+    document_page.open_edit_document(document.id)
+    document_page.document_edit_type(document.id).select_option(Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE)
+    document_page.document_edit_save(document.id)
+
+    object.refresh_from_db()
+    assert object.documents.get().document_type == Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE
+    assert len(mailoutbox) == 1
+
+
+def test_editing_a_document_to_a_type_that_needs_an_email_sends_email(live_server, page, mailoutbox):
+    active_contact = ContactAgentFactory(with_active_agent__with_groups=(settings.SA_GROUP,))
+    object = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
+    object.contacts.add(active_contact)
+    document = DocumentFactory(content_object=object, document_type=Document.TypeDocument.AUTRE)
+    assert len(mailoutbox) == 0
+    page.goto(f"{live_server.url}{object.get_absolute_url()}")
+    document_page = WithDocumentsPage(page)
+    document_page.open_document_tab()
+    document_page.open_edit_document(document.id)
+    document_page.document_edit_type(document.id).select_option(Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE)
+    document_page.document_edit_save(document.id)
+
+    object.refresh_from_db()
+    assert object.documents.get().document_type == Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE
+    assert len(mailoutbox) == 1
