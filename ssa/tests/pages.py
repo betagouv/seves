@@ -424,6 +424,12 @@ class EvenementProduitListPage:
     def numeros_rappel_conso(self):
         return self.page.locator("#id_numeros_rappel_conso")
 
+    def rappel_conso_option(self, value):
+        return self.page.locator(f"#id_with_rappel_conso_{value}")
+
+    def set_rappel_conso_option(self, value):
+        self.page.locator(f'label[for="id_with_rappel_conso_{value}"]').click()
+
     @property
     def siret(self):
         return self.page.locator("#id_siret")
