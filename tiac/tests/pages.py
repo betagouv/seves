@@ -368,6 +368,9 @@ class EvenementListPage:
     def numero_rasff(self):
         return self.page.locator("#id_numero_rasff")
 
+    def select_with_numero_rasff(self, value):
+        self.page.locator(f"input[name='with_numero_rasff'][value='{value}'] + label").click()
+
     @property
     def numero_sivss(self):
         return self.page.locator("#id_numero_sivss")
