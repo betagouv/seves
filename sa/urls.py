@@ -9,6 +9,7 @@ from .views import (
     ImportView,
 )
 from .views.api import FindFreeLinksView, GetMassActionPks, GetMassActionStatus
+from .views.evenement import CSVExportView
 
 app_name = "sa"
 urlpatterns = [
@@ -56,5 +57,10 @@ urlpatterns = [
         "api/mass-action/pks/",
         GetMassActionPks.as_view(),
         name="mass-action-pks",
+    ),
+path(
+        "export/csv/",
+        CSVExportView.as_view(),
+        name="export-csv",
     ),
 ]
