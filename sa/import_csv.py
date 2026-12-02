@@ -16,7 +16,7 @@ import requests
 from requests import ReadTimeout
 
 from core.mixins import WithEtatMixin, normalize
-from core.models import Departement
+from core.models import Contact, Departement
 from sa.models import Espece, EvenementAnimal, Maladie
 from sa.models.evenement import StatutAnimal, StatutEvenement, TypeLieu
 
@@ -258,7 +258,7 @@ def _parse_row(row, especes, maladies, user, line_number, typages, previous):
         "numero_identifiant_etablissement": row[EDE_COLUMN],
         "date_statut_changed": date_confirmation,
         "statut_evenement": StatutEvenement.CONFIRME,
-        "createur": user.agent.structure,
+        "createur_id": user.agent.structure.id,
         "type_lieu": TypeLieu.FARM,
         **geo_data,
     }
@@ -282,19 +282,35 @@ def _apply_changes(evenement, parsed):
     return changed_fields
 
 
-def _create(evenement, add_contacts):
+def _create(evenement):
     evenement.save()
-    add_contacts(evenement)
+    return evenement
 
 
 def _run(operation, evenement):
     try:
         with transaction.atomic():
-            operation()
+            result = operation()
     except Exception as e:
         logger.warning(f"Could not import row {evenement.import_id}: {e}")
-        return False
-    return True
+        return False, None
+    return True, result
+
+
+def add_user_contacts_bulk(evenements, user):
+    agent_contact = Contact.objects.get(agent=user.agent)
+    contacts = [agent_contact, agent_contact.get_structure_contact()]
+
+    through = EvenementAnimal.contacts.through
+    through.objects.bulk_create(
+        [
+            through(evenementanimal_id=evenement.pk, contact_id=contact.pk)
+            for evenement in evenements
+            for contact in contacts
+            if contact
+        ],
+        ignore_conflicts=True,
+    )
 
 
 @dataclass
@@ -321,16 +337,22 @@ class ImportPlan:
             "errors": self.errors,
         }
 
-    def apply(self, csv_import, user, add_contacts):
+    def apply(self, csv_import, user):
         result = {"created": 0, "updated": 0, "unchanged": self.unchanged, "deleted": 0, "failed": 0}
+        objects = []
         for evenement in self.to_create:
             evenement.csv_import = csv_import
-            result["created" if _run(partial(_create, evenement, add_contacts), evenement) else "failed"] += 1
+            done, obj = _run(partial(_create, evenement), evenement)
+            result["created" if done else "failed"] += 1
+            objects.append(obj)
         for evenement, changed_fields in self.to_update:
-            done = _run(partial(evenement.save, update_fields=changed_fields), evenement)
+            done, _obj = _run(partial(evenement.save, update_fields=changed_fields), evenement)
             result["updated" if done else "failed"] += 1
         for evenement in self.to_delete:
-            result["deleted" if _run(partial(evenement.soft_delete, user), evenement) else "failed"] += 1
+            done, _obj = _run(partial(evenement.soft_delete, user), evenement)
+            result["deleted" if done else "failed"] += 1
+
+        add_user_contacts_bulk(objects, user)
         return result
 
 

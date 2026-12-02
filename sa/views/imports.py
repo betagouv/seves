@@ -1,14 +1,13 @@
 from django.http import JsonResponse
 from django.views.generic import TemplateView
 
-from core.mixins import WithAddUserContactsMixin
 from sa.forms.imports import ImportForm
 from sa.import_csv import EmptyFileError, MissingColumnsError, parse_csv
 
 EMPTY_FILE_ERROR = "Le fichier ne contient aucune ligne à importer."
 
 
-class ImportView(WithAddUserContactsMixin, TemplateView):
+class ImportView(TemplateView):
     template_name = "sa/import.html"
 
     def get_context_data(self, **kwargs):
@@ -36,5 +35,5 @@ class ImportView(WithAddUserContactsMixin, TemplateView):
             csv_import.createur = request.user.agent.structure
             csv_import.nom_fichier = form.cleaned_data["file"].name
             csv_import.save()
-            return JsonResponse(plan.apply(csv_import, request.user, self.add_user_contacts))
+            return JsonResponse(plan.apply(csv_import, request.user))
         raise NotImplementedError
