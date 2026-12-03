@@ -502,5 +502,5 @@ def test_import_performances(client, bovin_and_fco, django_assert_max_num_querie
     fco.typages.all().delete()
     TypageFactory(maladie=fco, valeur_niveau_2="8")
     with mock_geo_api():
-        with django_assert_max_num_queries(58):
+        with django_assert_max_num_queries(46):
             _post_import(client, ROW_1, ROW_2, ROW_3)
