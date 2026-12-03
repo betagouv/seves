@@ -17,7 +17,7 @@ from requests import ReadTimeout
 
 from core.mixins import WithEtatMixin, normalize
 from core.models import Contact, Departement
-from sa.models import Espece, EvenementAnimal, Maladie
+from sa.models import Analyse, Espece, EspeceConcernee, EvenementAnimal, Maladie, Veterinaire
 from sa.models.evenement import StatutAnimal, StatutEvenement, TypeLieu
 
 IMPORTABLE_MALADIE_ACRONYMS = ("FCO", "MHE")
@@ -283,6 +283,12 @@ def _apply_changes(evenement, parsed):
 
 
 def _create(evenement):
+    evenement._prefetched_objects_cache = {
+        "contacts": Contact.objects.none(),
+        "analyses": Analyse.objects.none(),
+        "veterinaires": Veterinaire.objects.none(),
+        "especes_exposees": EspeceConcernee.objects.none(),
+    }
     evenement.save()
     return evenement
 
