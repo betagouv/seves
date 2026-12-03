@@ -41,6 +41,7 @@ class EvenementProduitFilterForm(DsfrBaseForm):
             ("ich", "Investigation de cas humain")
         ]
         self.fields["source"].choices = list(dict.fromkeys(Source.choices + SourceInvestigationCasHumain.choices))
+        self.fields["numeros_rappel_conso"].widget.attrs["placeholder"] = "AAAA-XX-YYYY"
 
 
 class WithEtablissementFilterMixin(django_filters.FilterSet):
@@ -111,8 +112,19 @@ class EvenementFilter(
         ),
         method="filter_aliments_animaux",
     )
+    with_rappel_conso = django_filters.ChoiceFilter(
+        label="Rappel Conso",
+        choices=(
+            ("oui", "Oui"),
+            ("non", "Non"),
+        ),
+        method="filter_with_rappel_conso",
+    )
     numeros_rappel_conso = StrInFilter(
-        field_name="numeros_rappel_conso", lookup_expr="overlap", distinct=True, label="Rappel Conso"
+        field_name="numeros_rappel_conso",
+        lookup_expr="overlap",
+        distinct=True,
+        label="Numéro Rappel Conso",
     )
     categorie_produit = MultipleChoiceFilter(
         field_name="categorie_produit",
@@ -153,6 +165,7 @@ class EvenementFilter(
             "reference_souches",
             "reference_clusters",
             "actions_engagees",
+            "with_rappel_conso",
             "numeros_rappel_conso",
             "siret",
             "numero_agrement",
@@ -185,6 +198,13 @@ class EvenementFilter(
         if value == "inconnu":
             return queryset.filter(aliments_animaux__isnull=True)
         return queryset.filter(aliments_animaux=value)
+
+    def filter_with_rappel_conso(self, queryset, name, value):
+        if not issubclass(queryset.model, EvenementProduit):
+            return queryset.none()
+        if value == "oui":
+            return queryset.filter(numeros_rappel_conso__len__gt=0)
+        return queryset.filter(Q(numeros_rappel_conso__isnull=True) | Q(numeros_rappel_conso__len=0))
 
     def with_free_links_filtered(self, ids):
         queryset = self.queryset

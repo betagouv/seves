@@ -353,7 +353,20 @@ def test_more_filters_interactions(live_server, page: Page):
     expect(search_page.filter_counter).to_have_text("3")
 
     search_page.open_sidebar()
+    search_page.set_rappel_conso_option("oui")
+    expect(search_page.numeros_rappel_conso).to_be_empty()
+    expect(search_page.numeros_rappel_conso).to_be_disabled()
+    search_page.set_rappel_conso_option("numero")
+    expect(search_page.numeros_rappel_conso).to_be_enabled()
+    search_page.set_rappel_conso_option("non")
+    search_page.add_filters()
+
+    expect(search_page.filter_counter).to_have_text("3")
+
+    search_page.open_sidebar()
     search_page.reset_more_filters()
+    expect(search_page.rappel_conso_option("numero")).to_be_checked()
+    expect(search_page.numeros_rappel_conso).to_be_enabled()
     search_page.close_sidebar()
     expect(search_page.filter_counter).not_to_be_visible()
 
@@ -536,6 +549,35 @@ def test_can_filter_by_numeros_rappel_conso(live_server, mocked_authentification
     expect(page.get_by_text(not_to_be_found_1.numero, exact=True)).not_to_be_visible()
     expect(page.get_by_text(not_to_be_found_2.numero, exact=True)).not_to_be_visible()
     expect(page.get_by_text(not_to_be_found_3.numero, exact=True)).not_to_be_visible()
+
+
+def test_can_filter_by_presence_of_rappel_conso(live_server, page: Page):
+    with_rappel_conso = EvenementProduitFactory(numeros_rappel_conso=["2024-10-1000"])
+    without_rappel_conso_1 = EvenementProduitFactory(numeros_rappel_conso=[])
+    without_rappel_conso_2 = EvenementProduitFactory(numeros_rappel_conso=None)
+    investigation_cas_humain = InvestigationCasHumainFactory()
+
+    search_page = EvenementProduitListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.open_sidebar()
+    search_page.set_rappel_conso_option("oui")
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(with_rappel_conso.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_1.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_2.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(investigation_cas_humain.numero, exact=True)).not_to_be_visible()
+
+    search_page.open_sidebar()
+    search_page.set_rappel_conso_option("non")
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(with_rappel_conso.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_1.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_2.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(investigation_cas_humain.numero, exact=True)).not_to_be_visible()
 
 
 def test_can_filter_by_numero_agrement(live_server, mocked_authentification_user, page: Page):
