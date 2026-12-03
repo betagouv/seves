@@ -18,6 +18,11 @@ from sa.models.methode_analyse import MethodeAnalyse
 class AnalyseForm(DsfrBaseForm, forms.ModelForm):
     template_name = "sa/forms/analyse.html"
 
+    espece_concernee = SEVESChoiceField(
+        label="Espèce concernée",
+        required=True,
+        widget=forms.Select(attrs={"required": True}),
+    )
     maladie = forms.ModelChoiceField(
         label="Maladie",
         queryset=Maladie.objects.all(),
@@ -104,10 +109,16 @@ class AnalyseForm(DsfrBaseForm, forms.ModelForm):
         }
         return json.dumps(mapping)
 
-    def __init__(self, *args, maladie_initial=None, **kwargs):
+    def __init__(self, *args, maladie_initial=None, especes_concernees_formset=None, **kwargs):
         super().__init__(*args, **kwargs)
         if maladie_initial and not self.instance.pk and not self.is_bound:
             self.fields["maladie"].initial = maladie_initial
+
+        self.especes_concernees_formset = especes_concernees_formset
+        if especes_concernees_formset is None:
+            self.fields.pop("espece_concernee")
+        else:
+            self.init_espece_concernee()
 
         labo_queryset = self.get_laboratoire_queryset()
         self.fields["laboratoire"].queryset = labo_queryset
@@ -137,6 +148,34 @@ class AnalyseForm(DsfrBaseForm, forms.ModelForm):
         today = timezone.localtime(timezone.now()).date().isoformat()
         self.fields["date_prelevement"].widget.attrs["max"] = today
         self.fields["date_resultat"].widget.attrs["max"] = today
+
+    def init_espece_concernee(self):
+        choices = self.especes_concernees_formset.espece_concernee_choices
+        field = self.fields["espece_concernee"]
+        field.choices = field.choices[:1] + choices
+        if self.is_bound:
+            return
+
+        prefixes = [prefix for prefix, _ in choices]
+        if self.instance.pk:
+            self.initial["espece_concernee"] = self.especes_concernees_formset.prefixes_by_pk.get(
+                self.instance.espece_concernee_id
+            )
+        elif self.initial.get("espece_concernee") not in prefixes:
+            self.initial["espece_concernee"] = next(iter(prefixes), None)
+
+    def clean_espece_concernee(self):
+        prefix = self.cleaned_data["espece_concernee"]
+        if prefix in self.especes_concernees_formset.deleted_prefixes:
+            raise forms.ValidationError("Suppression impossible : espèce concernée par une analyse.")
+        return prefix
+
+    def save(self, commit=True):
+        if self.especes_concernees_formset is not None:
+            self.instance.espece_concernee = self.especes_concernees_formset.saved_instances_by_prefix.get(
+                self.cleaned_data["espece_concernee"]
+            )
+        return super().save(commit)
 
     def clean(self):
         cleaned_data = super().clean()

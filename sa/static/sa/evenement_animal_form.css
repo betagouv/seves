@@ -72,6 +72,18 @@
     width: 3.5rem;
 }
 
+#especes-concernees-table .espece-concernee-locked {
+    cursor: not-allowed;
+}
+
+#especes-concernees-table .espece-concernee-locked button:disabled {
+    pointer-events: none;
+}
+
+#especes-concernees-table :not(.espece-concernee-locked) + .fr-tooltip {
+    visibility: hidden;
+}
+
 #especes-concernees-table tbody .fr-input {
     padding-right: 0.5rem;
     padding-left: 0.5rem;
