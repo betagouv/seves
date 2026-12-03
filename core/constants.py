@@ -21,6 +21,8 @@ SSA_STRUCTURES = [MUS_STRUCTURE, "BEAD", "BETD", "BPMED", "BAMRA", "BEPIAS", "BI
 TIAC_STRUCTURES = [MUS_STRUCTURE, "BEAD", "BETD", "BPMED", "BAMRA", "BEPIAS", "BIB", "SIVEP", "BICMA", "BPRSE", "BSA"]
 UNREAD_MESSAGES_TRACKING_START_DATE = datetime(2026, 10, 22, tzinfo=UTC)
 
+RECIPIENTS_TREESELECT_FLAG = "recipients_treeselect"
+
 REGIONS = [
     "Auvergne-Rhône-Alpes",
     "Bourgogne-Franche-Comté",
