@@ -2,28 +2,7 @@ import {applicationReady, escapeHTML} from "Application"
 import {BaseFormInModal} from "BaseFormInModal"
 import {BaseFormSetController} from "BaseFormset"
 import {collectFormValues} from "Forms"
-
-/**
- * Rows of the "Espèces concernées et exposées" (identified by their form prefix,
- * as they may not be saved yet)
- * @return {{prefix: string, label: string}[]}
- */
-function getEspecesConcernees() {
-    return [...document.querySelectorAll("[data-espece-concernee-prefix]")].flatMap(row => {
-        const target = name => row.querySelector(`[data-especes-concernees-row-target="${name}"]`)
-        const espece = target("especeField").querySelector('input[type="radio"]:checked')?.labels[0]
-        if (target("deleteInput").value === "on" || !espece) return []
-
-        const identifiant = target("identifiantInput").value.trim()
-        const especeName = espece.textContent.trim()
-        return [
-            {
-                prefix: row.dataset.especeConcerneePrefix,
-                label: identifiant ? `${especeName} (${identifiant})` : especeName,
-            },
-        ]
-    })
-}
+import {getEspecesConcernees} from "SaEspecesConcernees"
 
 /**
  * @property {HTMLElement} especesConcerneesTarget

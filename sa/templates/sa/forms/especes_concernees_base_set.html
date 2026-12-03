@@ -6,8 +6,9 @@
         data-controller="especes-concernees-row{% if formset.show_detenu_fields %} situation-unite{% endif %}"
         {% if formset.show_detenu_fields %}data-situation-unite-form-prefix-value="{{ form.prefix }}"{% endif %}
         data-espece-concernee-prefix="{{ form.prefix }}"
+        data-especes-concernees-row-treeselect-outlet="#fr-treeselect-{{ form.espece.auto_id }}"
         data-especes-concernees-row-default-placeholder-value="{{ form.default_identifiant_placeholder }}"
-        data-action="change->especes-concernees-row#notifyChanged{% if is_first %} detenteur-form:numeroIdentifiantChanged@window->especes-concernees-row#onNumeroIdentifiantDetenteurChanged{% endif %}"
+        data-action="change->especes-concernees-row#notifyChanged analyse-form:changed@window->especes-concernees-row#refreshAnalyseLock{% if is_first %} detenteur-form:numeroIdentifiantChanged@window->especes-concernees-row#onNumeroIdentifiantDetenteurChanged{% endif %}"
     >
         {{ form.id }}
         {{ form.DELETE|set_data:"especes-concernees-row-target:deleteInput" }}
@@ -19,9 +20,18 @@
                 data-situation-unite-target="especeField"
                 data-especes-concernees-row-target="especeField"
                 data-action="click->espece-autres#loadAutres change->situation-unite#onEspeceChange change->especes-concernees-row#onEspeceChange"
+                {% if not is_first %}aria-describedby="tooltip-espece-{{ form.prefix }}"{% endif %}
             >
                 {% dsfr_form_field form.espece %}
             </div>
+            {% if not is_first %}
+                <span
+                    class="fr-tooltip fr-placement"
+                    id="tooltip-espece-{{ form.prefix }}"
+                    role="tooltip"
+                    aria-hidden="true"
+                >Modification impossible : espèce concernée par une analyse.</span>
+            {% endif %}
         </td>
         <td>{% dsfr_form_field form.identifiant|set_data:"especes-concernees-row-target:identifiantInput" %}</td>
         {% if formset.show_detenu_fields %}
@@ -107,12 +117,24 @@
         {% endif %}
         <td>
             {% if not is_first %}
-                <button
-                    type="button"
-                    class="fr-btn fr-btn--tertiary fr-icon-delete-bin-line"
-                    data-action="especes-concernees-row#onDelete"
-                    data-testid="delete-espece-concernee"
-                >Supprimer</button>
+                <div
+                    data-especes-concernees-row-target="deleteWrapper"
+                    aria-describedby="tooltip-delete-{{ form.prefix }}"
+                >
+                    <button
+                        type="button"
+                        class="fr-btn fr-btn--tertiary fr-icon-delete-bin-line"
+                        data-especes-concernees-row-target="deleteButton"
+                        data-action="especes-concernees-row#onDelete"
+                        data-testid="delete-espece-concernee"
+                    >Supprimer</button>
+                </div>
+                <span
+                    class="fr-tooltip fr-placement"
+                    id="tooltip-delete-{{ form.prefix }}"
+                    role="tooltip"
+                    aria-hidden="true"
+                >Suppression impossible : espèce concernée par une analyse.</span>
             {% endif %}
         </td>
     </tr>

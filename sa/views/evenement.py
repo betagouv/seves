@@ -83,7 +83,12 @@ class EvenementAnimalBaseView(
         return AnalyseFormSet(**self.get_analyse_formset_kwargs())
 
     def get_analyse_formset_kwargs(self):
-        kwargs = {"form_kwargs": {"maladie_initial": self.request.GET.get("maladie")}}
+        kwargs = {
+            "form_kwargs": {
+                "maladie_initial": self.request.GET.get("maladie"),
+                "especes_concernees_formset": None if self.has_light_display else self.especes_concernees_formset,
+            }
+        }
         if self.object:
             kwargs["instance"] = self.object
         if self.request.POST:
@@ -187,14 +192,14 @@ class EvenementAnimalBaseView(
 
     def form_valid(self, form):
         self.object = form.save()
-        self.analyse_formset.instance = self.object
-        self.analyse_formset.save()
         if not self.has_light_display:
-            # Especes concernees must be saved first, as they may be linked to veterinaires
+            # Especes concernees must be saved first, as they may be linked to veterinaires and analyses
             self.especes_concernees_formset.instance = self.object
             self.especes_concernees_formset.save()
             self.veterinaire_formset.instance = self.object
             self.veterinaire_formset.save()
+        self.analyse_formset.instance = self.object
+        self.analyse_formset.save()
         self.add_user_contacts(self.object)
         messages.success(self.request, self.get_success_message())
         return HttpResponseRedirect(self.object.get_absolute_url())
@@ -241,7 +246,13 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
         kwargs = super().get_analyse_formset_kwargs()
         if self.should_copy_evenement_source:
             analyses = self.evenement_source.analyses.exclude(maladie=self.evenement_source.maladie)
-            kwargs["initial"] = [model_to_dict(analyse, exclude=["id", "evenement"]) for analyse in analyses]
+            kwargs["initial"] = [
+                {
+                    **model_to_dict(analyse, exclude=["id", "evenement", "espece_concernee"]),
+                    "espece_concernee": self.especes_concernees_source_prefixes_by_pk.get(analyse.espece_concernee_id),
+                }
+                for analyse in analyses
+            ]
         return kwargs
 
     @cached_property
@@ -251,13 +262,17 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
             key=lambda espece_concernee: espece_concernee.espece_id != self.evenement_source.espece_id,
         )
 
+    @cached_property
+    def especes_concernees_source_prefixes_by_pk(self):
+        return {
+            espece_concernee.pk: self.especes_concernees_formset.add_prefix(index)
+            for index, espece_concernee in enumerate(self.especes_concernees_source)
+        }
+
     def get_veterinaire_formset_kwargs(self):
         kwargs = super().get_veterinaire_formset_kwargs()
         if self.should_copy_evenement_source:
-            prefixes_by_pk = {
-                espece_concernee.pk: self.especes_concernees_formset.add_prefix(index)
-                for index, espece_concernee in enumerate(self.especes_concernees_source)
-            }
+            prefixes_by_pk = self.especes_concernees_source_prefixes_by_pk
             kwargs["initial"] = [
                 {
                     **model_to_dict(veterinaire, exclude=["id", "evenement", "especes_concernees"]),

@@ -158,15 +158,23 @@ def test_can_create_evenement_from_alert(
 ):
     source = EvenementAnimalFactory(**source_kwargs, etat=WithEtatMixin.Etat.EN_COURS)
     detected_maladie = MaladieFactory()
-    AnalyseFactory(evenement=source, resultat=ResultatAnalyse.NON_DETECTE)
-    detected_analyse = AnalyseFactory(
-        evenement=source, maladie=detected_maladie, resultat=ResultatAnalyse.DETECTE, resultat_confirmation=False
-    )
-    other_analyse = AnalyseFactory(
-        evenement=source, maladie=MaladieFactory(), resultat=ResultatAnalyse.NON_DETECTE, resultat_confirmation=False
-    )
     other_espece_concernee = EspeceConcerneeFactory(evenement=source, espece=EspeceFactory())
     espece_concernee = EspeceConcerneeFactory(evenement=source, espece=source.espece)
+    AnalyseFactory(evenement=source, resultat=ResultatAnalyse.NON_DETECTE)
+    detected_analyse = AnalyseFactory(
+        evenement=source,
+        espece_concernee=espece_concernee,
+        maladie=detected_maladie,
+        resultat=ResultatAnalyse.DETECTE,
+        resultat_confirmation=False,
+    )
+    other_analyse = AnalyseFactory(
+        evenement=source,
+        espece_concernee=other_espece_concernee,
+        maladie=MaladieFactory(),
+        resultat=ResultatAnalyse.NON_DETECTE,
+        resultat_confirmation=False,
+    )
     veterinaire = VeterinaireFactory(evenement=source, especes_concernees=[other_espece_concernee])
     source_contact = ContactAgentFactory()
     source.contacts.add(source_contact)
@@ -189,7 +197,13 @@ def test_can_create_evenement_from_alert(
     analyses = evenement_enfant.analyses.order_by("maladie__name")
     assert len(analyses) == 2
     for expected, actual in zip(sorted([detected_analyse, other_analyse], key=lambda a: a.maladie.name), analyses):
-        assert_models_are_equal(expected, actual, to_exclude=to_exclude)
+        assert_models_are_equal(expected, actual, to_exclude=[*to_exclude, "espece_concernee_id"])
+    copied_other_analyse = evenement_enfant.analyses.get(maladie=other_analyse.maladie)
+    expected_other_espece = (
+        espece_concernee.espece if source.statut_animal == StatutAnimal.SAUVAGE else other_espece_concernee.espece
+    )
+    assert evenement_enfant.analyses.get(maladie=detected_maladie).espece_concernee.espece == espece_concernee.espece
+    assert copied_other_analyse.espece_concernee.espece == expected_other_espece
 
     expected_especes_concernees = (
         [espece_concernee]
