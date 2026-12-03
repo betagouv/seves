@@ -141,7 +141,7 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
         return Espece.autres_for_virtual_list()
 
     @cached_property
-    def veterinaire_choices(self):
+    def espece_concernee_choices(self):
         rows = [(form.prefix, str(form["espece"].value() or ""), form["identifiant"].value()) for form in self.forms]
         especes = Espece.objects.in_bulk([espece_id for _, espece_id, _ in rows if espece_id.isdigit()])
         return [
@@ -157,6 +157,10 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
     @property
     def saved_instances_by_prefix(self):
         return {form.prefix: form.instance for form in self.forms if form.instance.pk}
+
+    @property
+    def deleted_prefixes(self):
+        return {form.prefix for form in self.deleted_forms}
 
 
 EspeceConcerneeFormSet = inlineformset_factory(

@@ -47,7 +47,7 @@ class VeterinaireForm(DsfrBaseForm, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.especes_concernees_formset = especes_concernees_formset
 
-        choices = especes_concernees_formset.veterinaire_choices
+        choices = especes_concernees_formset.espece_concernee_choices
         self.fields["especes_concernees"].choices = choices
         if not self.is_bound:
             if self.instance.pk:
