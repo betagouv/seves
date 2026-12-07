@@ -21,6 +21,7 @@ from django.db.models import (
 )
 
 from core.constants import (
+    BSA_STRUCTURE,
     BSV_STRUCTURE,
     MUS_STRUCTURE,
     SERVICE_ACCOUNT_NAME,
@@ -111,6 +112,9 @@ class ContactQueryset(QuerySet):
 
     def get_bsv(self):
         return self.get(structure__niveau2=BSV_STRUCTURE)
+
+    def get_bsa(self):
+        return self.get(structure__niveau2=BSA_STRUCTURE)
 
     def agents_only(self):
         return self.exclude(agent__isnull=True)

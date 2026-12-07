@@ -31,6 +31,7 @@ from sa.forms.evenement import EvenementAnimalForm, MassActionForm
 from sa.formsets import AnalyseFormSet, EspeceConcerneeFormSet, VeterinaireFormSet
 from sa.models import Espece, EvenementAnimal, Maladie
 from sa.models.evenement import StatutAnimal, TypeDetenteur
+from sa.notifications import notify_bsa
 
 from .mixins import WithFilteredListMixin
 
@@ -186,6 +187,7 @@ class EvenementAnimalBaseView(
         return self.form_valid(form)
 
     def form_valid(self, form):
+        was_draft = self.object is None or self.object.is_draft
         self.object = form.save()
         self.analyse_formset.instance = self.object
         self.analyse_formset.save()
@@ -196,6 +198,8 @@ class EvenementAnimalBaseView(
             self.veterinaire_formset.instance = self.object
             self.veterinaire_formset.save()
         self.add_user_contacts(self.object)
+        if was_draft or "statut_evenement" in form.changed_data:
+            notify_bsa(self.object)
         messages.success(self.request, self.get_success_message())
         return HttpResponseRedirect(self.object.get_absolute_url())
 

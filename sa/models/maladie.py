@@ -44,6 +44,29 @@ class DescriptionType(models.TextChoices):
 
 
 LIGHT_DISPLAY_MALADIE_ACRONYMS = ("FCO", "MHE")
+BSA_NOTIFIED_ON_SUSPICION_MALADIE_ACRONYMS = (
+    "AIE",
+    "AIS",
+    "AVE",
+    "CVC",
+    "DNC",
+    "FA",
+    "CHAR",
+    "FVR",
+    "EBO",
+    "AUJ",
+    "MN",
+    "NHE",
+    "NHI",
+    "PPCB",
+    "PPR",
+    "PE",
+    "PPA",
+    "PPC",
+    "PPCC",
+    "RAG",
+    "SHV",
+)
 
 
 class Maladie(models.Model):
@@ -180,6 +203,10 @@ class Maladie(models.Model):
     @property
     def allows_light_display(self):
         return self.acronym in LIGHT_DISPLAY_MALADIE_ACRONYMS
+
+    @property
+    def is_bsa_notified_on_suspicion(self):
+        return self.acronym in BSA_NOTIFIED_ON_SUSPICION_MALADIE_ACRONYMS
 
     @property
     def show_mesures_first_row(self):

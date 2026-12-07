@@ -368,6 +368,7 @@ class EvenementAnimal(
     createur = models.ForeignKey(Structure, on_delete=models.PROTECT, verbose_name="Structure créatrice")
     date_creation = models.DateTimeField(auto_now_add=True, verbose_name="Date de création")
     date_publication = models.DateTimeField(verbose_name="Date de publication", blank=True, null=True)
+    bsa_notified = models.BooleanField(default=False, verbose_name="Le BSA a reçu un email sur l'événement")
     decert_id = models.CharField(max_length=255, verbose_name="N° de la fiche dans DECERT", blank=True)
     import_id = models.CharField(max_length=255, verbose_name="N° identifiant unique dans l'import", blank=True)
     csv_import = models.ForeignKey(
@@ -647,6 +648,12 @@ class EvenementAnimal(
             ("_prefetched_veterinaires", self.veterinaires.all()),
             ("_prefetched_especes_exposees", self.especes_exposees.all()),
         ]
+
+    def publish(self):
+        from sa.notifications import notify_bsa
+
+        super().publish()
+        notify_bsa(self)
 
     def get_publish_success_message(self):
         return "Évènement publié avec succès"
