@@ -127,18 +127,26 @@ class TreeselectPage:
         self.page = page
         self.container = container
 
+    def _wait_for_display_updates(self):
+        # DSFR disclose/conceal are queued to the next frame rendering, wait for a couple of frames
+        self.page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+
     @playwright_repeatable
     def open_treeselect(self):
+        self._wait_for_display_updates()
         if self.options_container.is_visible():
             return
         self.main_button.click()
+        self._wait_for_display_updates()
         expect(self.options_container).to_be_visible()
 
     @playwright_repeatable
     def close_treeselect(self):
+        self._wait_for_display_updates()
         if not self.options_container.is_visible():
             return
         self.main_button.click()
+        self._wait_for_display_updates()
         expect(self.options_container).not_to_be_visible()
 
     @contextmanager
@@ -187,8 +195,10 @@ class TreeselectPage:
 
         @playwright_repeatable
         def do_close():
+            self._wait_for_display_updates()
             if collapse.is_visible():
                 button.click()
+                self._wait_for_display_updates()
                 expect(collapse).not_to_be_visible()
 
         do_close()
