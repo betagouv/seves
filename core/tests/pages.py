@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 import functools
 from functools import cached_property
+import re
 
 from playwright.sync_api import Error as PlaywrightError, Locator, Page, expect
 
@@ -67,10 +68,14 @@ class ChoiceJSPage:
         self.click_zone.click()
         expect(self.dropdown).to_be_visible()
 
+    def css_text(self, val):
+        val = re.sub(r"\s+", " ", val.strip())
+        return '"' + val.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
     def _get_selected_option(self, exact_name):
         return self.choice_widget.locator(
             ".choices__list.choices__list--single,.choices__list.choices__list--multiple"
-        ).get_by_role("option", name=exact_name)
+        ).locator(f".choices__item:text-is({self.css_text(exact_name)})")
 
     def _check_selection(self, exact_name, check_selection):
         if callable(check_selection):
