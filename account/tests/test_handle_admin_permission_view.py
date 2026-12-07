@@ -22,7 +22,7 @@ def test_need_to_be_mus_to_add_permission(live_server, page, mocked_authentifica
 @pytest.mark.django_db
 def test_user_cant_see_navigation_without_group(live_server, page, mocked_authentification_user, choice_js_get_values):
     page.goto(f"{live_server.url}")
-    page.get_by_role("button", name="test@example.com").click()
+    page.get_by_role("button", name="Mon compte").click()
     page.wait_for_timeout(200)
     expect(page.get_by_text("Gestion des administrateurs")).not_to_be_visible()
 

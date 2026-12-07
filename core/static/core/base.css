@@ -52,6 +52,14 @@ fieldset {
 #domain-picker {
     right: 0px;
 }
+.account-menu {
+    position: relative;
+}
+#account-menu {
+    right: 0px;
+    margin-top: 0;
+    text-align: left;
+}
 
 .alert-container {
     margin: 2rem 1.5rem;
