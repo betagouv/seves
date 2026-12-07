@@ -131,6 +131,16 @@ class MaladieFactory(DjangoModelFactory):
             self.especes_concernees.set(extracted)
 
 
+class RageFactory(MaladieFactory):
+    class Params:
+        maladie_ref = MALADIES[1]
+
+
+class BrucelloseFactory(MaladieFactory):
+    class Params:
+        maladie_ref = MALADIES[2]
+
+
 class TuberculoseFactory(MaladieFactory):
     class Params:
         maladie_ref = MALADIES[3]

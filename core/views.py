@@ -647,6 +647,7 @@ class RevisionsListView(UserPassesTestMixin, CompareMixin, ListView):
         "notification_sent",
         "last_updated",
         "date_publication",
+        "bsa_notified",
     ]
     template_name = "reversion/version_list.html"
 

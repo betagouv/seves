@@ -12,6 +12,7 @@ from dsfr.enums import ExtendedChoices, enum_property
 AC_STRUCTURE = "AC/DAC/DGAL"
 MUS_STRUCTURE = "MUS"
 BSV_STRUCTURE = "SAS/SDSPV/BSV"
+BSA_STRUCTURE = "SAS/SDSBEA/BSA"
 SEVES_STRUCTURE = "Seves"
 SERVICE_ACCOUNT_NAME = "service_account"
 SV_DOMAIN = "Santé des végétaux"
