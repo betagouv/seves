@@ -115,7 +115,7 @@ faker==37.12.0
     # via
     #   -r requirements.in
     #   factory-boy
-filelock==4.2.1
+filelock==4.3.0
     # via
     #   python-discovery
     #   virtualenv
