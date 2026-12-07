@@ -125,9 +125,12 @@ def test_evenement_animal_details_page_mesures_block_needs_arrete(live_server, p
     details_page.navigate(evenement)
 
     block = details_page.block("Mesures de gestion")
-    expect(block.get_by_text(evenement.date_apms.strftime("%d/%m/%Y"), exact=True)).to_be_visible()
-    expect(block.get_by_text(evenement.date_apdi.strftime("%d/%m/%Y"), exact=True)).to_be_visible()
-    expect(block.get_by_text(evenement.date_levee.strftime("%d/%m/%Y"), exact=True)).to_be_visible()
+    expect(block.get_by_test_id("apms")).to_be_visible()
+    expect(block.get_by_test_id("apms")).to_have_text(evenement.date_apms.strftime("%d/%m/%Y"))
+    expect(block.get_by_test_id("apdi")).to_be_visible()
+    expect(block.get_by_test_id("apdi")).to_have_text(evenement.date_apdi.strftime("%d/%m/%Y"))
+    expect(block.get_by_test_id("levee")).to_be_visible()
+    expect(block.get_by_test_id("levee")).to_have_text(evenement.date_levee.strftime("%d/%m/%Y"))
 
 
 def test_evenement_animal_details_page_mesures_block_needs_dates_desinfection(live_server, page: Page):
