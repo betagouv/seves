@@ -80,6 +80,7 @@ class WithElementsInfestesFormset:
         expect(self.elements_cards).to_have_count(expected_card_count)
 
     def fill_form_and_check(self, element_infeste: "ElementInfeste", *, action: FormCloseAction):
+        self.page.wait_for_timeout(300)
         self.fieldset.get_by_label("Type").select_option(label=element_infeste.get_type_display())
 
         if element_infeste.espece:
