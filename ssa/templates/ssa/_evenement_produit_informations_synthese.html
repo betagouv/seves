@@ -1,4 +1,4 @@
-{% load or_empty_value_tag %}
+{% load or_empty_value_tag truncated_text %}
 <div class="white-container fr-hidden synthese-content">
   <h2 class="fr-h6">Informations</h2>
   <div class="fr-container--fluid">
@@ -51,7 +51,7 @@
         <div class="fr-container--fluid">
           <div class="fr-grid-row fr-grid-row--gutters">
             <div class="fr-col-3 bold">Description de l'événement</div>
-            <div class="fr-col-9">{{ object.description|linebreaksbr|or_empty_value_tag }}</div>
+            <div class="fr-col-9">{% truncated_text object.description label="Description de l'événement" %}</div>
           </div>
           <div class="fr-grid-row fr-grid-row--gutters">
             <div class="fr-col-3 bold">Rappel conso</div>

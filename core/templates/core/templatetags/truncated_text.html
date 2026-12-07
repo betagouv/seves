@@ -1,0 +1,17 @@
+{% load or_empty_value_tag %}
+
+{% if not visible %}
+    {% empty_value_tag %}
+{% elif not hidden %}
+    {{ visible|linebreaksbr }}
+{% else %}
+    <div data-controller="truncated-text">
+        {{ visible|linebreaksbr }}<span class="truncated-text__ellipsis" data-truncated-text-target="ellipsis">…</span><div class="truncated-text__hidden" hidden="until-found" data-truncated-text-target="hidden" data-action="beforematch->truncated-text#expand">{{ hidden|linebreaksbr }}</div>
+        <div class="truncated-text__toggle fr-mt-1v">
+            <button type="button" class="fr-link fr-link--sm" aria-expanded="false" data-truncated-text-target="toggle" data-action="truncated-text#toggle">
+                <span data-truncated-text-target="expandLabel">Lire la suite<span class="fr-sr-only"> de {{ label }}</span></span>
+                <span data-truncated-text-target="collapseLabel" hidden>Réduire<span class="fr-sr-only"> {{ label }}</span></span>
+            </button>
+        </div>
+    </div>
+{% endif %}

@@ -1,3 +1,4 @@
+import "TruncatedText"
 import {evenementViewModeConfig, ViewManager} from "ViewManager"
 
 document.addEventListener("DOMContentLoaded", () => {

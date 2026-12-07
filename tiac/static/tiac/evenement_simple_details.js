@@ -1,3 +1,4 @@
+import "TruncatedText"
 import choicesDefaults from "choicesDefaults"
 import {evenementViewModeConfig, ViewManager} from "ViewManager"
 
