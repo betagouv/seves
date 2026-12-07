@@ -72,7 +72,6 @@ django==6.1.1
     #   django-waffle
     #   django-widget-tweaks
     #   mozilla-django-oidc
-    #   sentry-sdk
 django-countries==8.2.0
     # via -r requirements.in
 django-debug-toolbar==7.1.1
@@ -248,7 +247,7 @@ ruff==0.17.3
     # via -r requirements.in
 s3transfer==0.10.2
     # via boto3
-sentry-sdk[django]==2.75.0
+sentry-sdk[django]==3.0.2
     # via -r requirements.in
 six==1.16.0
     # via
