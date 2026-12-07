@@ -341,11 +341,11 @@ class BasicMessageTreeselectForm(BasicMessageForm):
         super().__init__(*args, **kwargs)
         self.fields["recipients"].widget = TreeselectCheckbox(
             choices=self._recipients_treeselect_choices(self.fields["recipients"].queryset),
-            attrs={"placeholder": "Rechercher", "required": True},
+            attrs={"placeholder": "Rechercher", "required": True, "min_search_length": 1},
         )
         self.fields["recipients_copy"].widget = TreeselectCheckbox(
             choices=self._recipients_treeselect_choices(self.fields["recipients_copy"].queryset),
-            attrs={"placeholder": "Rechercher", "required": False},
+            attrs={"placeholder": "Rechercher", "required": False, "min_search_length": 1},
         )
 
     def _recipients_treeselect_choices(self, queryset):
