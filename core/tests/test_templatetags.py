@@ -1,9 +1,11 @@
 from unittest import mock
 
 from django.template import Context, Template
+import pytest
 from pytest_django.asserts import assertHTMLEqual
 
 from core.templatetags import and_more_ellipsis_tooltip
+from core.templatetags.truncated_text import split_text
 
 
 def test_and_more_ellipsis_empty():
@@ -146,3 +148,27 @@ def test_and_more_ellipsis_field_resolution():
             """,
         actual,
     )
+
+
+@pytest.mark.parametrize("text", ["Texte court", "mot " * 145])
+def test_split_text_does_not_truncate_short_text_or_small_hidden_part(text):
+    assert split_text(text) == (text, "")
+
+
+def test_split_text_cuts_at_word_end_before_500_chars():
+    text = "abcdefgh " * 100
+
+    visible, hidden = split_text(text)
+
+    assert len(visible) <= 500
+    assert visible.endswith(" abcdefgh")
+    assert visible + hidden == text
+
+
+def test_split_text_cuts_after_8_lines_including_empty_ones():
+    text = "\r\n".join(["Ligne 1", "", *[f"Ligne {i}" for i in range(3, 30)]])
+
+    visible, hidden = split_text(text)
+
+    assert visible.split("\n") == ["Ligne 1", "", *[f"Ligne {i}" for i in range(3, 9)]]
+    assert hidden.startswith("\nLigne 9")

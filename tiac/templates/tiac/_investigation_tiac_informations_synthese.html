@@ -1,4 +1,4 @@
-{% load or_empty_value_tag and_more_ellipsis_tooltip %}
+{% load or_empty_value_tag and_more_ellipsis_tooltip truncated_text %}
 
 <div class="fr-container--fluid">
     <div class="fr-grid-row fr-grid-row--gutters">
@@ -46,7 +46,7 @@
             <div class="fr-container--fluid">
                 <div class="fr-grid-row fr-grid-row--gutters">
                     <div class="fr-col-5 bold">Contenu du signalement</div>
-                    <div class="fr-col-7">{{ object.contenu|linebreaksbr }}</div>
+                    <div class="fr-col-7">{% truncated_text object.contenu label="Contenu du signalement" %}</div>
                 </div>
             </div>
         </div>
