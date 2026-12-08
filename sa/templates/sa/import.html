@@ -20,7 +20,12 @@
             Importer des événements
         </button>
 
-        <dialog id="import-modal" class="fr-modal" aria-labelledby="import-modal-title">
+        <dialog id="import-modal"
+                class="fr-modal"
+                aria-labelledby="import-modal-title"
+                data-controller="import"
+                data-import-url-value="{% url 'sa:import' %}"
+                data-action="dsfr.disclose->import#reset:self">
             <div class="fr-container fr-container--fluid fr-container-md">
                 <div class="fr-grid-row fr-grid-row--center">
                     <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
@@ -28,9 +33,7 @@
                             <div class="fr-modal__header">
                                 <button aria-controls="import-modal" title="Fermer" type="button" class="fr-btn--close fr-btn">Fermer</button>
                             </div>
-                            <div class="fr-modal__content"
-                                 data-controller="import"
-                                 data-import-url-value="{% url 'sa:import' %}">
+                            <div class="fr-modal__content">
                                 <h2 id="import-modal-title" class="fr-modal__title">
                                     <span class="fr-icon-arrow-right-line fr-icon--lg" aria-hidden="true"></span>
                                     Importer des événements en masse
