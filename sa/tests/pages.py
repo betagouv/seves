@@ -874,6 +874,10 @@ class ImportPage:
     def error_details(self):
         return self.page.locator("[data-import-target='errorDetails']")
 
+    @property
+    def nothing_to_import_message(self):
+        return self.page.locator("[data-import-target='nothingToImport']")
+
     def analysis_count(self, field):
         return self.analysis_result.locator(f"[data-import-target='count'][data-field='{field}']")
 

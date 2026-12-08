@@ -25,6 +25,7 @@ class ImportController extends Controller {
         "errorDetailsContent",
         "count",
         "skippedDeletionsWarning",
+        "nothingToImport",
     ]
     static values = {url: String}
 
@@ -108,10 +109,12 @@ class ImportController extends Controller {
         const data = await this.getData(response)
         if (!data) return
 
+        const hasValidRows = data.to_create + data.to_update + data.unchanged > 0
         this.fillCounts(data)
         this.skippedDeletionsWarningTarget.classList.toggle("fr-hidden", !data.skipped_deletions)
+        this.nothingToImportTarget.classList.toggle("fr-hidden", hasValidRows)
         this.resultTarget.classList.remove("fr-hidden")
-        this.submitCreateTarget.classList.remove("fr-hidden")
+        this.submitCreateTarget.classList.toggle("fr-hidden", !hasValidRows)
         this.submitTarget.classList.add("fr-hidden")
         this.dropZoneTarget.classList.add("fr-hidden")
         this.descriptionTarget.classList.remove("fr-hidden")
