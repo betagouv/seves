@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("sa", "0057_auto_20261202_1413"),
+        ("sa", "0058_analyse_espece_concernee"),
     ]
 
     operations = [
