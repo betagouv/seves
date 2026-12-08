@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
@@ -14,6 +15,14 @@ def _send_message_document(instance: Document):
 
     if not isinstance(content_object, EvenementAnimal):
         return
+
+    recipients = content_object.contacts.all()
+    user = getattr(instance, "_user", None)
+    agent = getattr(user, "agent", None)
+
+    if agent is not None:
+        recipients = recipients.exclude(Q(agent=agent) | Q(structure=agent.structure))
+
     message = f"""
             Bonjour,
             Un document a été ajouté à l'événement : {content_object.get_long_email_display_name()}
@@ -29,7 +38,7 @@ def _send_message_document(instance: Document):
             </p>
             """
     send_as_seves(
-        recipients=content_object.contacts.all(),
+        recipients=recipients,
         object=instance.content_object,
         subject=f" {content_object.get_short_email_display_name()} - Nouveau document",
         message=message,
