@@ -104,6 +104,7 @@ class DocumentUploadForm(BaseDocumentUploadForm):
         agent = self.user.agent
         self.instance.created_by = agent
         self.instance.created_by_structure = agent.structure
+        self.instance._user = self.user
         return super().save(commit)
 
     class Meta(BaseDocumentUploadForm.Meta):

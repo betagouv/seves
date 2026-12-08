@@ -396,10 +396,11 @@ def test_notify_fin_de_suivi(mailoutbox):
     generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)
 
 
-def test_can_add_document_with_specific_type_sends_email(live_server, page, mailoutbox):
+def test_can_add_document_with_specific_type_sends_email(live_server, page, mailoutbox, mocked_authentification_user):
     active_contact = ContactAgentFactory(with_active_agent__with_groups=(settings.SA_GROUP,))
     object = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
     object.contacts.add(active_contact)
+    object.contacts.add(mocked_authentification_user.agent.contact_set.get())
     page.goto(f"{live_server.url}{object.get_absolute_url()}")
     previous = object.documents.count()
 
@@ -424,6 +425,7 @@ def test_can_add_document_with_specific_type_sends_email(live_server, page, mail
     object.refresh_from_db()
     assert object.documents.count() == previous + 2
     assert len(mailoutbox) == 1
+    assert mailoutbox[0].to == [active_contact.email]
 
 
 def test_editing_a_document_with_a_type_that_needs_an_email_to_another_type_that_needs_an_email_dont_sends_email(

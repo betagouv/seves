@@ -143,6 +143,7 @@ class DocumentUpdateView(GetFicheObjectMixin, UserPassesTestMixin, WithFormError
         return self.get_fiche_object().get_absolute_url() + "#tabpanel-documents-panel"
 
     def form_valid(self, form):
+        form.instance._user = self.request.user
         with reversion.create_revision():
             self.object = form.save()
             reversion.add_to_revision(self.object.content_object)
