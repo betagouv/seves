@@ -134,6 +134,7 @@ def test_import_analyses_then_creates_evenements_with_one_row_in_error(
         expect(import_page.analysis_count("read")).to_have_text("3")
         expect(import_page.analysis_count("to_create")).to_have_text("2")
         expect(import_page.analysis_count("ignored")).to_have_text("1")
+        expect(import_page.nothing_to_import_message).to_be_hidden()
         assert not EvenementAnimal.objects.exists()
         import_page.import_button.click()
         expect(import_page.import_result).to_be_visible()
@@ -320,6 +321,28 @@ def test_import_errors_are_visible(live_server, page: Page, tmp_path):
         assert len(texts) == len(expected_rows)
         for expected in expected_rows:
             assert expected in texts, f"{expected} not found in {texts}"
+
+
+def test_import_is_not_proposed_when_all_rows_are_in_error(live_server, page: Page, tmp_path):
+    EspeceFactory(name="Bovin (Bos taurus)")
+    FCOFactory()
+    file = _csv_file(
+        tmp_path,
+        "TEST-SA-2026-0001;meuh-meuh;FCO;05/04/2026;67482;00210939;",
+        "TEST-SA-2026-0002;bovin;Tuberculose;06/04/2026;59350;00210940;",
+    )
+
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+    with mock_geo_api():
+        import_page.analyse(file)
+        expect(import_page.analysis_count("ignored")).to_have_text("2")
+
+    expect(import_page.nothing_to_import_message).to_be_visible()
+    expect(import_page.error_details).to_be_visible()
+    expect(import_page.import_button).to_be_hidden()
+    page.get_by_role("button", name="Annuler").click()
+    expect(page.locator("#import-modal")).to_be_hidden()
 
 
 def test_import_with_serotype(live_server, page: Page, tmp_path, mocked_authentification_user):
