@@ -28,7 +28,7 @@ from django.views.generic import FormView
 from django.views.generic.base import ContextMixin
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import UpdateView
-from docxtpl import DocxTemplate, RichText
+from docform import DocxTemplate, RichText
 from queryset_sequence import QuerySetSequence
 import waffle
 
