@@ -2,16 +2,24 @@ from django import forms
 from dsfr.forms import DsfrBaseForm
 
 from core.fields import SEVESChoiceField
-from core.widgets import NumericTextInput, TreeselectRadio
+from core.widgets import NumericTextInput, TreeselectCheckbox, TreeselectRadio
 from sa.models import Espece
 from sa.models.especes_concernees import EspeceConcernee
 from sa.referentiels import situation_unite
 
 
-class EspeceTreeselectRadio(TreeselectRadio):
+class EspeceTreeselectMixin:
     def optgroups(self, name, values, attrs=None):
         self._choices = Espece.treeselect_choices_for_selection(values)
         return super().optgroups(name, values, attrs)
+
+
+class EspeceTreeselectRadio(EspeceTreeselectMixin, TreeselectRadio):
+    pass
+
+
+class EspeceTreeselectCheckbox(EspeceTreeselectMixin, TreeselectCheckbox):
+    pass
 
 
 class EspeceConcerneeForm(DsfrBaseForm, forms.ModelForm):

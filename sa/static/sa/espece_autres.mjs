@@ -19,9 +19,10 @@ function getAutresEspeces(sourceId) {
  * and is filled with a virtualized list the first time the widget is used.
  * @property {String} nameValue
  * @property {String} sourceValue id of the json_script element containing the "Autres" especes
+ * @property {String} inputTypeValue
  */
 class EspeceAutresController extends Controller {
-    static values = {name: String, source: String}
+    static values = {name: String, source: String, inputType: {type: String, default: "radio"}}
 
     #virtualOther = null
 
@@ -44,6 +45,7 @@ class EspeceAutresController extends Controller {
         this.#virtualOther = new VirtualOptionList({
             container,
             name: this.nameValue,
+            inputType: this.inputTypeValue,
             onChange: input => treeselect?.onChange({target: input}),
             treeselectElement,
         })

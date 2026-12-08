@@ -527,11 +527,12 @@ class EvenementListPage(WithPreCreationFormPage, WithMassActionsPage):
         group = "Les plus fréquentes" if maladie.is_highlighted else "Autre"
         self.maladie_treeselect.check_option(group, maladie.name_with_acronym)
 
-    def select_espece(self, espece):
-        group = "Les plus fréquentes" if espece.is_highlighted else "Autres"
+    def select_especes(self, *especes):
         with self.espece_treeselect.opened_treeselect():
-            self.espece_treeselect.search(espece.name)
-            self.espece_treeselect.check_option(group, espece.name)
+            for espece in especes:
+                group = "Les plus fréquentes" if espece.is_highlighted else "Autres"
+                self.espece_treeselect.search(espece.name)
+                self.espece_treeselect.check_option(group, espece.name, close_after=False)
 
     def select_departement(self, departement):
         self.departement_treeselect.check_option(departement.region.nom, str(departement))
