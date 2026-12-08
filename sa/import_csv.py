@@ -37,6 +37,7 @@ MANDATORY_COLUMNS = (
     EDE_COLUMN,
 )
 COLUMNS = (*MANDATORY_COLUMNS, SEROTYPE_COLUMN)
+COLUMN_BY_MODEL_FIELD = {"import_id": ID_COLUMN, "numero_identifiant_etablissement": EDE_COLUMN}
 CODE_INSEE_RE = re.compile(settings.RE_INSEE_CODE)
 UPDATABLE_FIELDS = ("espece_id", "typage_id", "numero_identifiant_etablissement", "date_statut_changed")
 LOCATION_FIELDS = ("commune", "code_insee", "departement_id", "coordinates")
@@ -267,8 +268,19 @@ def _parse_row(row, especes, maladies, user, line_number, typages, previous):
         evenement.full_clean(
             exclude=[f.name for f in EvenementAnimal._meta.fields if f.name not in fields],
         )
-    except ValidationError:
-        return None, []
+    except ValidationError as error:
+        for name, messages in error.message_dict.items():
+            column = COLUMN_BY_MODEL_FIELD.get(name, "")
+            errors.append(
+                CSVImportError(
+                    line=line_number,
+                    id=row.get(ID_COLUMN),
+                    field=column,
+                    value=row.get(column, ""),
+                    message=" ".join(messages),
+                )
+            )
+        return None, [e.__dict__ for e in errors]
     return evenement, []
 
 
@@ -380,14 +392,23 @@ def parse_csv(file, user):
     especes = _especes_by_name()
     maladies = _maladies_by_name()
     typages = _get_typages()
-    plan, seen_identifiants = ImportPlan(), set()
+    plan, first_lines = ImportPlan(), {}
 
     for raw_row in reader:
         plan.read += 1
         cleaned_row = {column: (raw_row.get(column) or "").strip() for column in COLUMNS}
         identifiant = cleaned_row[ID_COLUMN].lower()
-        if identifiant in seen_identifiants:
+        if identifiant in first_lines:
             plan.duplicates += 1
+            plan.errors.append(
+                CSVImportError(
+                    line=plan.read,
+                    id=cleaned_row[ID_COLUMN],
+                    field=ID_COLUMN,
+                    value=cleaned_row[ID_COLUMN],
+                    message=f"Identifiant déjà présent à la ligne {first_lines[identifiant]}",
+                ).__dict__
+            )
             continue
 
         previous = previously_imported.get(identifiant)
@@ -396,7 +417,7 @@ def parse_csv(file, user):
         if not evenement:
             plan.invalid += 1
             continue
-        seen_identifiants.add(identifiant)
+        first_lines[identifiant] = plan.read
 
         if not previous:
             plan.to_create.append(evenement)
@@ -408,9 +429,7 @@ def parse_csv(file, user):
     if not plan.read:
         raise EmptyFileError
 
-    absent = [
-        evenement for identifiant, evenement in previously_imported.items() if identifiant not in seen_identifiants
-    ]
+    absent = [evenement for identifiant, evenement in previously_imported.items() if identifiant not in first_lines]
     # An invalid row may belong to an evenement that is still followed, so nothing is deleted in that case
     if plan.invalid:
         plan.skipped_deletions = len(absent)

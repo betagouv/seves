@@ -200,6 +200,8 @@ def test_import_analysis_alone_creates_nothing(live_server, page: Page, tmp_path
 
     with mock_geo_api():
         import_page.analyse(file)
+        expect(import_page.analysis_result).to_be_visible()
+        expect(import_page.error_details).to_be_hidden()
 
     assert not EvenementAnimal.objects.exists()
     assert not Import.objects.exists()
@@ -263,6 +265,9 @@ def test_import_errors_are_visible(live_server, page: Page, tmp_path):
         "TEST-SA-2026-0002;bovin;FCO;06/04/2026;595959;00210940",
         "TEST-SA-2026-0002;bovin;FCO;06/04/2026;59999;00210940",
         "TEST-SA-2026-0002;bovin;FCO;06/04/2026;59350;00210940;99",
+        "TEST-SA-2026-0003;bovin;FCO;06/04/2026;59350;00210940",
+        "test-sa-2026-0003;bovin;FCO;06/04/2026;59350;00210941",
+        f"TEST-SA-2026-0004;bovin;FCO;06/04/2026;59350;{'9' * 300}",
     )
 
     import_page = ImportPage(page, live_server.url)
@@ -289,11 +294,25 @@ def test_import_errors_are_visible(live_server, page: Page, tmp_path):
             "Le code insee n'est pas valable ou le service de géolocalisation n'est pas joignable",
         ],
         ["7", "TEST-SA-2026-0002", "Sérotype", "99", "Sérotype non reconnu"],
+        [
+            "9",
+            "test-sa-2026-0003",
+            "Identifiant unique",
+            "test-sa-2026-0003",
+            "Identifiant déjà présent à la ligne 8",
+        ],
+        [
+            "10",
+            "TEST-SA-2026-0004",
+            "N° EDE",
+            "9" * 300,
+            "Assurez-vous que cette valeur comporte au plus 255 caractères (actuellement 300).",
+        ],
     ]
 
     with mock_geo_api(not_found_for=("59999",)):
         import_page.analyse(file)
-        page.wait_for_timeout(1000)
+        expect(import_page.analysis_count("ignored")).to_have_text("9")
         texts = []
         for row in page.locator("table tr").all():
             texts.append([t.strip() for t in row.locator("td").all_text_contents()])

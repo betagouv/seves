@@ -73,7 +73,7 @@ class ImportController extends Controller {
     }
 
     showErrorTable(errors) {
-        if (!errors) return
+        if (!errors?.length) return
         this.errorDetailsTarget.classList.remove("fr-hidden")
 
         for (const error of errors) {
