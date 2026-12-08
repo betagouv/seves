@@ -264,7 +264,7 @@
 
                         <div class="fr-select-group" data-controller="ban-search" data-testid="ban-search">
                             {{ form.adresse_lieu_dit.label_tag }}
-                            {{ form.adresse_lieu_dit|set_data:"address-search-autocomplete-target:address" }}
+                            {{ form.adresse_lieu_dit|set_data:"map-target:addressSelect"|set_data:"address-search-autocomplete-target:address" }}
                         </div>
                         <div class="fr-select-group" data-controller="communes-search" data-testid="communes-search">
                             {{ form.commune.label_tag }}
