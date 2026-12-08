@@ -869,6 +869,10 @@ class ImportPage:
     def skipped_deletions_warning(self):
         return self.page.locator("[data-import-target='skippedDeletionsWarning']")
 
+    @property
+    def error_details(self):
+        return self.page.locator("[data-import-target='errorDetails']")
+
     def analysis_count(self, field):
         return self.analysis_result.locator(f"[data-import-target='count'][data-field='{field}']")
 
