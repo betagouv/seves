@@ -53,6 +53,15 @@ class ImportController extends Controller {
         this.onFileSelect()
     }
 
+    reset() {
+        this.fileTarget.value = ""
+        this.onFileSelect()
+        this.dropZoneTarget.classList.remove("fr-hidden")
+        this.descriptionTarget.classList.add("fr-hidden")
+        this.errorDetailsTarget.classList.add("fr-hidden")
+        this.errorDetailsContentTarget.replaceChildren()
+    }
+
     onFileSelect() {
         const file = this.fileTarget.files[0]
         this.fileNameTarget.textContent = file?.name ?? ""
