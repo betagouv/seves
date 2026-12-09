@@ -223,7 +223,7 @@ def test_export_sa_content_of_a_line(live_server, page: Page):
     )
     assert row["Espèces concernées et exposées - Présents"] == "10"
     assert row["Espèces concernées et exposées - Morts"] == "2"
-    assert row["Espèces concernées et exposées - Cas"] == "3"
+    assert row["Espèces concernées et exposées - Suspects"] == "3"
     assert row["Espèces concernées et exposées - Abattus"] == "1"
     assert row["Espèces concernées et exposées - Dépeuplés/euthanasiés"] == "0"
     assert row["Espèces concernées et exposées - Vaccinés"] == "5"
