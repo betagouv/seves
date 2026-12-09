@@ -54,7 +54,7 @@ def test_deleting_or_cancelling_veterinaire_does_not_save_it(live_server, page: 
     # Open modal and cancel
     creation_page.open_veterinaire_modal()
     creation_page.current_modal.get_by_role("button", name="Annuler").click()
-    creation_page.current_modal.wait_for(state="hidden", timeout=2_000)
+    creation_page.current_modal.wait_for(state="hidden")
 
     creation_page.submit_as_draft()
     assert EvenementAnimal.objects.get().veterinaires.count() == 0

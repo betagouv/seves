@@ -89,7 +89,9 @@ class WithElementsInfestesFormset:
 
         if element_infeste.quantite:
             self.fieldset.locator('[name$="quantite"]').fill(f"{element_infeste.quantite}")
-            self.fieldset.get_by_label(element_infeste.get_quantite_unite_display(), exact=True).check(force=True)
+            unite = element_infeste.get_quantite_unite_display()
+            self.fieldset.get_by_text(unite, exact=True).click()
+            expect(self.fieldset.get_by_label(unite, exact=True)).to_be_checked()
 
         if element_infeste.comments:
             self.fieldset.locator('[name$="comments"]').fill(element_infeste.comments)

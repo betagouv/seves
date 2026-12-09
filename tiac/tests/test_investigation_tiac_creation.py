@@ -396,7 +396,7 @@ def test_can_add_and_cancel_aliment(live_server, page: Page):
     creation_page.page.get_by_test_id("add-aliment").click()
     creation_page.current_modal.wait_for(state="visible")
     creation_page.current_modal.get_by_role("button", name="Annuler").click()
-    creation_page.current_modal.wait_for(state="hidden", timeout=2_000)
+    creation_page.current_modal.wait_for(state="hidden")
 
     creation_page.submit_as_draft()
     assert InvestigationTiac.objects.get().repas.count() == 0
@@ -441,7 +441,6 @@ def test_can_add_free_links(live_server, page: Page, choice_js_fill):
     creation_page.add_free_link(other_event_2.numero, choice_js_fill, link_label="Enregistrement simple : ")
     creation_page.add_free_link(other_event_3.numero, choice_js_fill, link_label="Événement produit : ")
     creation_page.submit_as_draft()
-    creation_page.page.wait_for_timeout(600)
 
     evenement = InvestigationTiac.objects.exclude(id=other_event_1.id).get()
     assert LienLibre.objects.count() == 3
@@ -498,7 +497,7 @@ def test_can_add_and_cancel_analyses_alimentaires(live_server, page: Page):
     creation_page.page.locator(".analyses-alimentaires-fieldset").get_by_role("button", name="Ajouter").click()
     creation_page.current_modal.wait_for(state="visible")
     creation_page.current_modal.get_by_role("button", name="Annuler").click()
-    creation_page.current_modal.wait_for(state="hidden", timeout=2_000)
+    creation_page.current_modal.wait_for(state="hidden")
 
     creation_page.submit_as_draft()
     assert InvestigationTiac.objects.get().analyses_alimentaires.count() == 0
@@ -578,10 +577,13 @@ def test_can_create_etablissement_with_sirene_autocomplete(
 
         creation_page.open_etablissement_modal()
         expected_value = "DIRECTION GENERALE DE L'ALIMENTATION DIRECTION GENERALE DE L'ALIMENTATION   12007901700030 - 175 RUE DU CHEVALERET - 75013 PARIS"
-        creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
+        with (
+            creation_page.page.expect_response(lambda r: "/ssa/api/find-numero-agrement/" in r.url),
+            creation_page.page.expect_response(lambda r: r.url.startswith("https://geo.api.gouv.fr/communes/")),
+        ):
+            creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
         assert call_count["count_insse"] == 1
         assert call_count["count_commune"] == 1
-        creation_page.page.wait_for_timeout(1000)
         mocked_view.assert_called_once()
         assert mocked_view.call_args[0][0].get_full_path() == "/ssa/api/find-numero-agrement/?siret=12007901700030"
         creation_page.close_etablissement_modal()

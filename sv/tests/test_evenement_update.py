@@ -4,6 +4,7 @@ import pytest
 from core.constants import AC_STRUCTURE, Visibilite
 from core.factories import StructureFactory
 from core.models import LienLibre, Structure
+from core.tests.utils import to_match_viewname
 
 from ..factories import EvenementFactory, OrganismeNuisibleFactory
 from ..models import Evenement, StatutReglementaire
@@ -171,7 +172,7 @@ def test_update_evenement_as_ac_can_access_rasff_europhyt(live_server, page: Pag
     page.get_by_label("Numéro Europhyt").fill("1" * 25)
     page.get_by_label("Numéro Rasff").fill("2" * 9)
     page.get_by_role("button", name="Enregistrer").click()
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
 
     evenement.refresh_from_db()
     assert evenement.numero_europhyt == "1" * 25
@@ -198,7 +199,7 @@ def test_fiche_detection_update_cant_forge_form_to_edit_rasff_europhyt(
         """)
 
     page.get_by_role("button", name="Enregistrer").click()
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
     evenement.refresh_from_db()
     assert evenement.numero_europhyt == ""
     assert evenement.numero_rasff == ""

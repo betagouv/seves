@@ -11,6 +11,7 @@ from core.constants import Visibilite
 from core.factories import DepartementFactory, StructureFactory
 from core.models import Contact
 from core.tests.pages import ChoiceJSPage
+from core.tests.utils import to_match_viewname
 from sv.constants import CONTEXTES, STATUTS_EVENEMENT, STATUTS_REGLEMENTAIRES
 
 from ..factories import (
@@ -204,8 +205,7 @@ def test_fiche_detection_create_without_lieux_and_prelevement(
     page.get_by_label("Mesures phytosanitaires").fill("test mesures phyto")
     page.get_by_label("Mesures de surveillance spécifique").fill("test mesures surveillance")
     page.get_by_test_id("bottom-action-btns").get_by_role("button", name="Enregistrer").click()
-
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
 
     fiche_detection = FicheDetection.objects.get()
     assert fiche_detection.createur == mocked_authentification_user.agent.structure
@@ -558,8 +558,7 @@ def test_fiche_detection_status_reglementaire_is_pre_selected(
     ChoiceJSPage(page, "#organisme-nuisible").try_select_option("Mon ON")
     expect(form_elements.statut_reglementaire_input).to_have_value(str(statut.id))
     page.get_by_test_id("bottom-action-btns").get_by_role("button", name="Enregistrer").click()
-
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
 
     fiche_detection = FicheDetection.objects.get()
     assert fiche_detection.evenement.organisme_nuisible == organisme_nuisible
@@ -643,7 +642,7 @@ def test_one_fiche_detection_is_created_when_double_click_on_save_btn(live_serve
     ChoiceJSPage(page, "#organisme-nuisible").try_select_option("Mon ON")
     form_elements.statut_reglementaire_input.select_option("organisme quarantaine")
     page.get_by_test_id("bottom-action-btns").get_by_role("button", name="Enregistrer").dblclick()
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
     assert FicheDetection.objects.count() == 1
 
 
@@ -719,8 +718,7 @@ def test_can_add_fiche_detection_from_existing_evenement(live_server, page: Page
     page.goto(f"{live_server.url}{evenement.get_absolute_url()}")
     page.get_by_role("link", name="Ajouter une détection").click()
     page.get_by_test_id("bottom-action-btns").get_by_role("button", name="Enregistrer").click()
-
-    page.wait_for_timeout(600)
+    page.wait_for_url(to_match_viewname("sv:evenement-details"))
     assert FicheDetection.objects.count() == 1
 
 

@@ -192,7 +192,6 @@ def test_can_add_and_delete_numero_rappel_conso(live_server, mocked_authentifica
     creation_page.delete_rappel_conso("2025-03-1234")
     creation_page.add_rappel_conso("2025-04-1234")
     creation_page.submit_as_draft()
-    creation_page.page.wait_for_timeout(600)
 
     evenement_produit = EvenementProduit.objects.get()
     assert evenement_produit.numeros_rappel_conso == ["2025-01-1234", "2025-02-1234", "2025-04-1234"]
@@ -556,8 +555,11 @@ def test_can_create_etablissement_with_sirene_autocomplete(
 
         creation_page.open_etablissement_modal()
         expected_value = "DIRECTION GENERALE DE L'ALIMENTATION DIRECTION GENERALE DE L'ALIMENTATION   12007901700030 - 175 RUE DU CHEVALERET - 75015 PARIS"
-        creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
-        creation_page.page.wait_for_timeout(1000)
+        with (
+            creation_page.page.expect_response(lambda r: "/ssa/api/find-numero-agrement/" in r.url),
+            creation_page.page.expect_response(lambda r: r.url.startswith("https://geo.api.gouv.fr/communes/")),
+        ):
+            creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
         mocked_view.assert_called_once()
         assert call_count["count"] == 1
         assert call_count["count_commune"] == 1
@@ -609,9 +611,9 @@ def test_can_create_etablissement_with_force_siret_value(
 
     creation_page.open_etablissement_modal()
     expected_value = "12312312312312 (Forcer la valeur)"
-    creation_page.add_etablissement_siren("12312312312312", expected_value, choice_js_fill_from_element)
+    with creation_page.page.expect_response(lambda r: "/ssa/api/find-numero-agrement/" in r.url):
+        creation_page.add_etablissement_siren("12312312312312", expected_value, choice_js_fill_from_element)
     assert call_count["count"] == 1
-    creation_page.page.wait_for_timeout(1000)
     assert mock_requests_get.call_count >= 1
     creation_page.current_modal_raison_sociale_field.fill("Foo")
     creation_page.close_etablissement_modal()
