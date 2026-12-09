@@ -342,6 +342,7 @@ class ImportPlan:
     to_update: list = field(default_factory=list)
     to_delete: list = field(default_factory=list)
     errors: list = field(default_factory=list)
+    maladies: set = field(default_factory=set)
 
     def summary(self):
         return {
@@ -376,7 +377,9 @@ class ImportPlan:
 
 
 def _get_previously_imported_evenements(structure, file_name):
-    evenements = EvenementAnimal.objects.filter(csv_import__createur=structure, csv_import__nom_fichier=file_name)
+    evenements = EvenementAnimal.objects.filter(
+        csv_import__createur_structure=structure, csv_import__nom_fichier=file_name
+    )
     return {evenement.import_id.lower(): evenement for evenement in evenements}
 
 
@@ -420,8 +423,10 @@ def parse_csv(file, user):
         first_lines[identifiant] = plan.read
 
         if not previous:
+            plan.maladies.add(evenement.maladie)
             plan.to_create.append(evenement)
         elif changed_fields := _apply_changes(previous, evenement):
+            plan.maladies.add(evenement.maladie)
             plan.to_update.append((previous, changed_fields))
         else:
             plan.unchanged += 1

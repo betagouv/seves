@@ -32,8 +32,17 @@ class ImportView(TemplateView):
 
         if self.request.POST.get("action") == "create":
             csv_import = form.save(commit=False)
-            csv_import.createur = request.user.agent.structure
+            csv_import.createur_agent = request.user.agent
+            csv_import.createur_structure = request.user.agent.structure
             csv_import.nom_fichier = form.cleaned_data["file"].name
+
+            # Apply needs an already saved object
             csv_import.save()
-            return JsonResponse(plan.apply(csv_import, request.user))
+            results = plan.apply(csv_import, request.user)
+
+            csv_import.results = results
+            csv_import.save()
+            csv_import.maladies.set(plan.maladies)
+
+            return JsonResponse(results)
         raise NotImplementedError

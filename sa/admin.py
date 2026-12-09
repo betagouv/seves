@@ -6,6 +6,7 @@ from .models import (
     Espece,
     EspeceConcernee,
     EvenementAnimal,
+    Import,
     Laboratoire,
     Maladie,
     MethodeAnalyse,
@@ -99,3 +100,9 @@ class SituationUniteRegleAdmin(admin.ModelAdmin):
     list_display = ("espece", "type_lieu", "mode_elevage", "type_production", "type_elevage")
     list_filter = ("espece", "type_lieu")
     search_fields = ("espece__name",)
+
+
+@admin.register(Import)
+class ImportAdmin(admin.ModelAdmin):
+    raw_id_fields = ("createur_agent",)
+    list_display = ("nom_fichier", "createur_structure", "date_creation")
