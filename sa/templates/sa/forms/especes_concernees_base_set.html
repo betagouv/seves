@@ -156,17 +156,17 @@
                         </h2>
                         {% if formset.show_detenu_fields %}
                             <h6 class="fr-h6 fr-mb-1v">Présents</h6>
-                            <p class="fr-ml-4v">Nombre d'animaux sensibles présents dans l'unité au moment de la suspicion</p>
+                            <p class="fr-ml-4v">Nombre total d'animaux sensibles présents dans l'unité au moment de la suspicion (vivants, malades ou morts)</p>
                         {% endif %}
                         <h6 class="fr-h6 fr-mb-1v">Morts</h6>
                         <p class="fr-ml-4v">Nombre d'animaux morts, hors abattage ou euthanasie</p>
-                        <h6 class="fr-h6 fr-mb-1v">Cas</h6>
-                        <p class="fr-ml-4v">Nombre d'animaux cliniquement atteints ou confirmés positifs</p>
+                        <h6 class="fr-h6 fr-mb-1v">Suspects</h6>
+                        <p class="fr-ml-4v">Nombre d'animaux encore vivants présentant des signes cliniques. En cas de suspicion analytique, inclure aussi les animaux dont le résultat d'analyse est non négatif.</p>
                         {% if formset.show_detenu_fields %}
                             <h6 class="fr-h6 fr-mb-1v">Abattus</h6>
-                            <p class="fr-ml-4v">Animaux mis à mort à l'abattoir</p>
+                            <p class="fr-ml-4v">Animaux mis à mort à l'abattoir pour consommation</p>
                             <h6 class="fr-h6 fr-mb-1v">Dépeuplés/euthanasiés</h6>
-                            <p class="fr-ml-4v">Animaux mis à mort sur place</p>
+                            <p class="fr-ml-4v">Animaux mis à mort pour destruction</p>
                             <h6 class="fr-h6 fr-mb-1v">Vaccinés</h6>
                             <p class="fr-ml-4v">Nombre d'animaux vaccinés dans l'unité</p>
                         {% endif %}
@@ -227,7 +227,7 @@
                                     <th scope="col" class="effectif-col">Présents</th>
                                 {% endif %}
                                 <th scope="col" class="effectif-col">Morts</th>
-                                <th scope="col" class="effectif-col">Cas</th>
+                                <th scope="col" class="effectif-col">Suspects</th>
                                 {% if formset.show_detenu_fields %}
                                     <th scope="col" class="effectif-col">Abattus</th>
                                     <th scope="col" class="effectif-col">Dépeuplés/<wbr>euthanasiés</th>

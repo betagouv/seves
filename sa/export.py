@@ -57,7 +57,7 @@ class SaExport(BaseExport):
         ("situation_unite_regle__full_name", "Espèces concernées et exposées - Description du site de détention"),
         ("presents", "Espèces concernées et exposées - Présents"),
         ("morts", "Espèces concernées et exposées - Morts"),
-        ("cas", "Espèces concernées et exposées - Cas"),
+        ("cas", "Espèces concernées et exposées - Suspects"),
         ("abattus", "Espèces concernées et exposées - Abattus"),
         ("depeuples", "Espèces concernées et exposées - Dépeuplés/euthanasiés"),
         ("vaccines", "Espèces concernées et exposées - Vaccinés"),
