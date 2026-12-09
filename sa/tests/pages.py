@@ -199,7 +199,7 @@ class WithAnalyseMixin:
 
     def close_analyse_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_analyse(self, analyse: Analyse):
         modal = self.open_analyse_modal()
@@ -218,7 +218,7 @@ class WithAnalyseMixin:
             self.page.locator(".analyse-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     @property
     def nb_analyse(self):
@@ -288,7 +288,7 @@ class WithVeterinaireMixin:
 
     def close_veterinaire_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_veterinaire(self, veterinaire: Veterinaire):
         modal = self.open_veterinaire_modal()
@@ -307,7 +307,7 @@ class WithVeterinaireMixin:
             self.page.locator(".veterinaire-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     @property
     def nb_veterinaire(self):
@@ -372,12 +372,12 @@ class WithEspecesConcerneesMixin:
     def save_situation_unite(self, index=0):
         modal = self.current_situation_unite_modal
         modal.get_by_test_id("save-situation-unite").click()
-        modal.wait_for(state="hidden", timeout=2_000)
+        modal.wait_for(state="hidden")
 
     def cancel_situation_unite(self, index=0):
         modal = self.current_situation_unite_modal
         modal.get_by_role("button", name="Annuler").click()
-        modal.wait_for(state="hidden", timeout=2_000)
+        modal.wait_for(state="hidden")
 
     def add_situation_unite(self, index=0, **fields):
         self.open_situation_unite_modal(index)

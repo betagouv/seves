@@ -127,6 +127,7 @@ jobs:
           SECRET_KEY: NOT_A_REAL_SECRET
           DATABASE_URL: postgres://postgres:postgres@localhost/github_actions
           DJANGO_ADMIN_URL: mon_url_secrete_admin
+          PLAYWRIGHT_TIMEOUT: 10000
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:

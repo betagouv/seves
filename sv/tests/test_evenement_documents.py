@@ -92,7 +92,7 @@ def test_can_see_and_delete_document_on_evenement(live_server, page: Page, mocke
     expect(page.locator(f"#fr-modal-{document.id}")).to_be_visible()
     page.get_by_test_id(f"documents-delete-{document.id}").click()
 
-    page.wait_for_timeout(600)
+    expect(page.get_by_text("Le document a été marqué comme supprimé.")).to_be_visible()
     document = evenement.documents.get()
     assert document.is_deleted is True
     assert document.deleted_by == mocked_authentification_user.agent
@@ -120,7 +120,7 @@ def test_can_edit_document_on_evenement(live_server, page: Page):
     document_page.document_edit_description(document.id).fill("")
     document_page.document_edit_save(document.id)
 
-    page.wait_for_url(f"**{evenement.get_absolute_url()}#tabpanel-documents-panel")
+    expect(page.get_by_text("Le document a bien été mis à jour.")).to_be_visible()
 
     document = evenement.documents.get()
     assert document.nom == "New name"
@@ -490,7 +490,7 @@ def test_document_name_length_validation(live_server, page: Page, mocked_authent
     expect(page.locator(f"#fr-modal-edit-{document.id}")).to_be_visible()
     page.locator(f"#fr-modal-edit-{document.id} #id_nom").fill(long_name)
     page.get_by_test_id(f"documents-edit-{document.pk}").click()
-    page.wait_for_url(f"**{evenement.get_absolute_url()}#tabpanel-documents-panel")
+    expect(page.get_by_text("Le document a bien été mis à jour.")).to_be_visible()
 
     document.refresh_from_db()
     assert len(document.nom) == 256
@@ -507,7 +507,7 @@ def test_can_edit_document_from_message(live_server, page: Page):
     page.locator(f"#fr-modal-edit-{document.id} #id_nom").fill("New name")
     page.locator(f"#fr-modal-edit-{document.id} #id_description").fill("un commentaire")
     page.get_by_test_id(f"documents-edit-{document.pk}").click()
-    page.wait_for_url(f"**{evenement.get_absolute_url()}#tabpanel-documents-panel")
+    expect(page.get_by_text("Le document a bien été mis à jour.")).to_be_visible()
 
     document.refresh_from_db()
     assert document.nom == "New name"

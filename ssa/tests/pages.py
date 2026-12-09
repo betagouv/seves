@@ -44,11 +44,11 @@ class WithEtablissementMixin:
 
     def close_etablissement_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def close_etablissement_modal_without_saving(self):
         self.current_modal.get_by_text("Annuler", exact=True).click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def force_etablissement_adresse(self, adresse, mock_call=False):
         if mock_call:
@@ -62,7 +62,7 @@ class WithEtablissementMixin:
             )
 
         self.current_modal_address_field.click()
-        self.page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        self.page.wait_for_selector("input:focus", state="visible")
         self.page.locator("*:focus").fill(adresse)
         self.page.get_by_role("option", name=f"{adresse} (Forcer la valeur)", exact=True).click()
 
@@ -77,7 +77,7 @@ class WithEtablissementMixin:
         self.page.route(f"**{reverse('siret-api', kwargs={'siret': '*'})}**", handle)
 
         self.current_modal.locator('label[for="search-siret-input-"] ~ div.choices').click()
-        self.page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        self.page.wait_for_selector("input:focus", state="visible")
         self.page.locator("*:focus").fill(siret)
         self.page.get_by_role("option", name=f"{siret} (Forcer la valeur)", exact=True).click()
         assert call_count["count"] == 1
@@ -202,7 +202,7 @@ class EvenementProduitFormPage(WithEtablissementMixin):
 
     def set_quantification_unite(self, value):
         self.page.query_selector(".risk-column .choices").click()
-        self.page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        self.page.wait_for_selector("input:focus", state="visible")
         self.page.locator("*:focus").fill(value)
         self.page.locator(".choices__list--dropdown .choices__list").get_by_role(
             "treeitem", name=value, exact=True

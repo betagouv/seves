@@ -61,7 +61,7 @@ class WithEtablissementMixin:
             )
 
         self.current_modal_address_field.click()
-        self.page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        self.page.wait_for_selector("input:focus", state="visible")
         self.page.locator("*:focus").fill(adresse)
         self.page.get_by_role("option", name=f"{adresse} (Forcer la valeur)", exact=True).click()
 
@@ -85,7 +85,7 @@ class WithEtablissementMixin:
 
     def close_etablissement_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_etablissement(self, etablissement: Etablissement):
         modal = self.open_etablissement_modal()
@@ -139,7 +139,7 @@ class WithAnalyseAlimentaireMixin:
 
     def close_analyse_alimentaire_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_analyse_alimentaire(self, analyse: AnalyseAlimentaire):
         modal = self.open_analyse_alimentaire_modal()
@@ -158,7 +158,7 @@ class WithAnalyseAlimentaireMixin:
             self.page.locator(".analyse-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     @property
     def nb_analyse(self):
@@ -637,7 +637,7 @@ class InvestigationTiacFormPage(WithAnalyseAlimentaireMixin, WithEtablissementMi
             self.page.locator(".repas-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def edit_aliment(self, index, **kwargs):
         card = self.get_aliment_card(index)
@@ -647,7 +647,7 @@ class InvestigationTiacFormPage(WithAnalyseAlimentaireMixin, WithEtablissementMi
             self.page.locator(".aliment-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def get_dangers_syndromiques(self):
         return self.page.locator(".etiologie-card-container").locator("visible=true")

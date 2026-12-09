@@ -72,7 +72,7 @@ def test_analyse_espece_concernee_lists_especes_of_table(live_server, page: Page
     creation_page.fill_analyse(modal, analyse)
     espece_select.select_option("")
     modal.locator(".save-btn").click()
-    modal.wait_for(state="visible", timeout=2_000)
+    modal.wait_for(state="visible")
     assert espece_select.evaluate("e => e.checkValidity()") is False
 
     espece_select.select_option(label=f"{other_espece.name} (123456789)")
@@ -145,7 +145,7 @@ def test_can_add_and_cancel_analyse(live_server, page: Page):
     # Open modal and cancel
     creation_page.open_analyse_modal()
     creation_page.current_modal.get_by_role("button", name="Annuler").click()
-    creation_page.current_modal.wait_for(state="hidden", timeout=2_000)
+    creation_page.current_modal.wait_for(state="hidden")
 
     creation_page.submit_as_draft()
     assert EvenementAnimal.objects.get().analyses.count() == 0
@@ -315,7 +315,7 @@ def test_methode_becomes_required_when_resultat_is_not_en_attente(live_server, p
     modal.locator(".save-btn").click()
 
     # Missing methode blocks the save: the modal stays open and no card is created.
-    modal.wait_for(state="visible", timeout=2_000)
+    modal.wait_for(state="visible")
     assert creation_page.nb_analyse == 0
 
     modal.locator('[id$="-methode"]').select_option(str(methode.pk))
@@ -435,13 +435,13 @@ def test_analyse_maladie_and_laboratoire_are_required(live_server, page: Page):
     modal.locator('[id$="-resultat"]').select_option(ResultatAnalyse.EN_ATTENTE)
     modal.locator(".save-btn").click()
 
-    modal.wait_for(state="visible", timeout=2_000)
+    modal.wait_for(state="visible")
     assert creation_page.nb_analyse == 0
 
     creation_page.fill_analyse_maladie(modal, maladie)
     modal.locator(".save-btn").click()
 
-    modal.wait_for(state="visible", timeout=2_000)
+    modal.wait_for(state="visible")
     assert creation_page.nb_analyse == 0
 
     creation_page.fill_analyse_laboratoire(modal, laboratoire)
@@ -472,7 +472,7 @@ def test_date_resultat_becomes_required_when_resultat_is_not_en_attente(live_ser
     modal.locator(".save-btn").click()
 
     # Missing methode blocks the save: the modal stays open and no card is created.
-    modal.wait_for(state="visible", timeout=2_000)
+    modal.wait_for(state="visible")
     assert creation_page.nb_analyse == 0
 
     modal.locator('[id$="date_resultat"]').fill("2024-01-01")

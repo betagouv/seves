@@ -692,7 +692,7 @@ def test_can_delete_document_attached_to_message(live_server, page: Page, mocked
     expect(page.locator(f"#fr-modal-{document.id}")).to_be_visible()
     page.get_by_test_id(f"documents-delete-{document.id}").click()
 
-    page.wait_for_timeout(600)
+    expect(page.get_by_text("Le document a été marqué comme supprimé.")).to_be_visible()
     document = Document.objects.get()
     assert document.is_deleted is True
     assert document.deleted_by == mocked_authentification_user.agent
@@ -1063,22 +1063,23 @@ def test_choices_js_only_search_in_label(live_server, page: Page, choice_js_get_
     evenement = EvenementFactory()
     page.goto(f"{live_server.url}{evenement.get_absolute_url()}")
 
-    ContactStructureFactory(structure__libelle="Structure 11", structure__force_can_be_contacted=True)
-    ContactStructureFactory(structure__libelle="Ma structure", id=11, structure__force_can_be_contacted=True)
+    contact = ContactStructureFactory(structure__libelle="Ma structure", structure__force_can_be_contacted=True)
+    label_with_id = f"Structure {contact.id}"
+    ContactStructureFactory(structure__libelle=label_with_id, structure__force_can_be_contacted=True)
     page.get_by_test_id("element-actions").click()
     page.get_by_role("link", name="Message", exact=True).click()
     page.wait_for_url("**core/message**")
 
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Ma structure" in results
-    assert "Structure 11" in results
+    assert label_with_id in results
 
     page.locator('label[for="id_recipients"] ~ div.choices').click()
-    page.wait_for_selector("input:focus", state="visible", timeout=2_000)
-    page.locator("*:focus").fill("11")
+    page.wait_for_selector("input:focus", state="visible")
+    page.locator("*:focus").fill(str(contact.id))
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Ma structure" not in results
-    assert "Structure 11" in results
+    assert label_with_id in results
 
 
 def test_choices_js_threshold(live_server, page: Page, choice_js_get_all_values):
@@ -1096,7 +1097,7 @@ def test_choices_js_threshold(live_server, page: Page, choice_js_get_all_values)
     assert "Structure 21" in results
 
     page.locator('label[for="id_recipients"] ~ div.choices').click()
-    page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+    page.wait_for_selector("input:focus", state="visible")
     page.locator("*:focus").fill("11")
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Structure 11" in results
