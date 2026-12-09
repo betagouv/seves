@@ -883,3 +883,10 @@ class ImportPage:
 
     def import_count(self, field):
         return self.import_result.locator(f"[data-import-target='count'][data-field='{field}']")
+
+    @property
+    def last_import_table(self):
+        return self.page.get_by_test_id("last_import")
+
+    def last_import_table_cell(self, i):
+        return self.last_import_table.locator("tr").locator("td").nth(i)

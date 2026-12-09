@@ -567,3 +567,28 @@ def test_import_works_with_comma_delimiter(live_server, page: Page, tmp_path):
         expect(import_page.import_count("created")).to_have_text("1")
 
     assert EvenementAnimal.objects.filter(espece=espece, maladie=maladie).count() == 1
+
+
+def test_import_list_page_content(
+    live_server,
+    page: Page,
+    mocked_authentification_user,
+):
+    fco = FCOFactory()
+    for i in range(3):
+        import_sa = Import.objects.create(
+            createur_agent=mocked_authentification_user.agent,
+            createur_structure=mocked_authentification_user.agent.structure,
+            results={"created": 10, "failed": 1, "deleted": 2, "updated": 3, "unchanged": 4},
+        )
+    import_sa.maladies.add(fco)
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+
+    expect(import_page.last_import_table_cell(1)).to_have_text("FCO")
+    expect(import_page.last_import_table_cell(2)).to_have_text("Doe JohnStructure Test")
+    expect(import_page.last_import_table_cell(3)).to_have_text(
+        """10 ajoutés 3 mis à jour 2 supprimés 4 ignorés 1 en erreur"""
+    )
+
+    expect(import_page.page.get_by_text("Voir l'historique des imports (2)", exact=True)).to_be_visible()
