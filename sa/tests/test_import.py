@@ -549,3 +549,21 @@ def test_import_performances(client, bovin_and_fco, django_assert_max_num_querie
     with mock_geo_api():
         with django_assert_max_num_queries(49):
             _post_import(client, ROW_1, ROW_2, ROW_3)
+
+
+def test_import_works_with_comma_delimiter(live_server, page: Page, tmp_path):
+    espece = EspeceFactory(name="Bovin (Bos taurus)")
+    maladie = FCOFactory()
+    file = tmp_path / "import.csv"
+    line = "TEST-SA-2026-0001,Bovin (Bos taurus),Fièvre catarrhale ovine,05/04/2026,67482,00210939,"
+    file.write_text("\n".join((HEADER.replace(";", ","), line)) + "\n", encoding="utf-8")
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+
+    with mock_geo_api():
+        import_page.analyse(file)
+        import_page.import_button.click()
+        expect(import_page.import_result).to_be_visible()
+        expect(import_page.import_count("created")).to_have_text("1")
+
+    assert EvenementAnimal.objects.filter(espece=espece, maladie=maladie).count() == 1

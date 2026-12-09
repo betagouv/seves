@@ -385,7 +385,15 @@ def _get_previously_imported_evenements(structure, file_name):
 
 def parse_csv(file, user):
     content = file.read().decode(encoding="utf-8-sig")
-    reader = csv.DictReader(io.StringIO(content), delimiter=";")
+
+    try:
+        dialect = csv.Sniffer().sniff(content[:4096], delimiters=";,\t|")
+        delimiter = dialect.delimiter
+    except csv.Error:
+        delimiter = ";"
+
+    reader = csv.DictReader(io.StringIO(content), delimiter=delimiter)
+
     if not reader.fieldnames:
         raise EmptyFileError
     if missing := [column for column in MANDATORY_COLUMNS if column not in reader.fieldnames]:
