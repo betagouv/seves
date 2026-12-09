@@ -23,3 +23,7 @@ class Import(models.Model):
 
     def __str__(self):
         return f"Import du {self.date_creation:%d/%m/%Y %H:%M} par {self.createur_structure}"
+
+    @property
+    def statut(self):
+        return "Partiel" if self.results.get("failed") else "Complet"

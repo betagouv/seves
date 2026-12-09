@@ -1,5 +1,7 @@
 {% extends "sa/base.html" %}
-{% load static %}
+{% load static import_statut_tags dsfr_tags %}
+
+{% block title %}Import en masse - Sèves{% endblock title %}
 
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'core/form/document_uploads.css' %}">
@@ -11,178 +13,104 @@
 
 {% block content %}
     <main class="main-container fr-p-4w">
-        <h1 class="fr-h1">Imports en masse</h1>
-        <button type="button"
-                class="fr-btn fr-btn--icon-left fr-icon-upload-line"
-                data-fr-opened="false"
-                aria-controls="import-modal"
-                data-testid="open-import-modal">
-            Importer des événements
-        </button>
-
-        <dialog id="import-modal"
-                class="fr-modal"
-                aria-labelledby="import-modal-title"
-                data-controller="import"
-                data-import-url-value="{% url 'sa:import' %}"
-                data-action="dsfr.disclose->import#reset:self">
-            <div class="fr-container fr-container--fluid fr-container-md">
-                <div class="fr-grid-row fr-grid-row--center">
-                    <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
-                        <div class="fr-modal__body">
-                            <div class="fr-modal__header">
-                                <button aria-controls="import-modal" title="Fermer" type="button" class="fr-btn--close fr-btn">Fermer</button>
-                            </div>
-                            <div class="fr-modal__content">
-                                <h2 id="import-modal-title" class="fr-modal__title">
-                                    <span class="fr-icon-arrow-right-line fr-icon--lg" aria-hidden="true"></span>
-                                    Importer des événements en masse
-                                </h2>
-
-                                <section class="document-upload-drag-drop"
-                                         data-import-target="dropZone"
-                                         data-action="dragover->import#onDragOver:prevent:stop
-                                                      drop->import#onDrop:prevent:stop
-                                                      dragenter->import#onDragEnter:prevent:stop
-                                                      dragleave->import#onDragLeave:prevent:stop
-                                                      dragend->import#onDragLeave:prevent:stop">
-                                    <div class="document-upload-drag-drop--zone">
-                                        <p class="fr-m-0">
-                                            Glissez votre fichier ici ou
-                                            <label class="fr-label" for="filechooser-btn" tabindex="0">cliquez pour le sélectionner</label>
-                                            {{ form.file }}
-                                        </p>
-                                        <p class="fr-m-0 fr-mt-2v fr-text--bold" data-import-target="fileName"></p>
-                                    </div>
-                                </section>
-                                <p data-import-target="description" class="fr-hidden">
-                                    Les événements importés sont rattachés à votre structure et au nom du fichier : pour les mettre à jour, importez une nouvelle version du fichier sous le même nom.
-                                    Chaque événement est reconnu par son identifiant unique.
-                                    Un nouvel identifiant crée un événement. Un identifiant déjà importé met à jour l’événement si la ligne a changé, et le laisse tel quel sinon.
-                                    Les événements déjà importés depuis ce fichier qui n’y figurent plus sont supprimés, sauf si le fichier contient des lignes en erreur.
-                                </p>
-                                <p class="fr-hint-text fr-mt-1w">Format supporté : .csv</p>
-
-                                <div class="fr-alert fr-alert--error fr-mt-2w fr-hidden" data-import-target="error">
-                                    <p data-import-target="errorText"></p>
-                                </div>
-                                <div class="fr-hidden" data-import-target="result">
-                                    <div class="fr-container--fluid">
-                                        <div class="fr-grid-row fr-grid-row--gutters">
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--info fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="read"></h3>
-                                                    <p>Ligne(s) lue(s)</p>
-                                                </div>
-                                            </div>
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--success fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="to_create"></h3>
-                                                    <p>Événement(s) à créer</p>
-                                                </div>
-                                            </div>
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--success fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="to_update"></h3>
-                                                    <p>Événement(s) à mettre à jour</p>
-                                                </div>
-                                            </div>
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--info fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="unchanged"></h3>
-                                                    <p>Événement(s) inchangé(s)</p>
-                                                </div>
-                                            </div>
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--warning fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="to_delete"></h3>
-                                                    <p>Événement(s) à supprimer</p>
-                                                </div>
-                                            </div>
-                                            <div class="fr-col-4">
-                                                <div class="fr-alert fr-alert--error fr-alert--sm">
-                                                    <h3 class="fr-alert__title" data-import-target="count" data-field="ignored"></h3>
-                                                    <p>Ligne(s) en erreur</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="fr-alert fr-alert--warning fr-alert--sm fr-mt-2w fr-hidden" data-import-target="skippedDeletionsWarning">
-                                        <p>
-                                            <span data-import-target="count" data-field="skipped_deletions"></span>
-                                            événement(s) absent(s) du fichier ne seront pas supprimés car le fichier contient des lignes en erreur.
-                                        </p>
-                                    </div>
-                                    <div class="fr-alert fr-alert--error fr-alert--sm fr-mt-2w fr-hidden" data-import-target="nothingToImport">
-                                        <p>
-                                            Aucune ligne de votre fichier ne peut être importée.
-                                            Corrigez les erreurs ci-dessous dans votre tableur de suivi initial, puis générez un nouveau fichier pour Sèves.
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <section class="fr-accordion fr-hidden fr-mt-4v" data-import-target="errorDetails">
-                                    <h3 class="fr-accordion__title">
-                                        <button type="button" class="fr-accordion__btn" aria-expanded="false" aria-controls="accordion-id">Voir le détail des erreurs</button>
-                                    </h3>
-                                    <div class="fr-collapse" id="accordion-id" >
-                                        <p>Certaines lignes contiennent des erreurs et ne pourront pas être importées. Retrouvez les informations concernées ci-dessous, corrigez-les dans votre tableur de suivi initial, puis générez un nouveau fichier pour Sèves. </p>
-                                        <div class="fr-table" id="table-0-component">
-                                            <div class="fr-table__wrapper">
-                                                <div class="fr-table__container">
-                                                    <div class="fr-table__content">
-                                                        <table id="table-0">
-                                                            <caption> Erreurs de l'import CSV </caption>
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Ligne </th>
-                                                                    <th>Identifiant </th>
-                                                                    <th>Champ </th>
-                                                                    <th>Valeur incorrecte </th>
-                                                                    <th>Erreur </th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody data-import-target="errorDetailsContent">
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </section>
-
-                                <div class="fr-alert fr-alert--success fr-mt-2w fr-hidden" data-import-target="resultCreation">
-                                    <p>Événements créés : <span data-import-target="count" data-field="created"></span></p>
-                                    <p>Événements mis à jour : <span data-import-target="count" data-field="updated"></span></p>
-                                    <p>Événements inchangés : <span data-import-target="count" data-field="unchanged"></span></p>
-                                    <p>Événements supprimés : <span data-import-target="count" data-field="deleted"></span></p>
-                                    <p>Lignes en erreur : <span data-import-target="count" data-field="failed"></span></p>
-                                </div>
-
-                                <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg fr-mt-4w">
-                                    <button type="button" class="fr-btn fr-btn--secondary" aria-controls="import-modal">Annuler</button>
-                                    <button type="button"
-                                            class="fr-btn"
-                                            disabled
-                                            data-import-target="submit"
-                                            data-action="import#onSubmit"
-                                    >
-                                        Analyser le fichier
-                                    </button>
-                                    <button type="button"
-                                            class="fr-btn fr-hidden"
-                                            data-import-target="submitCreate"
-                                            data-action="import#onSubmitForCreation"
-                                    >
-                                        Lancer l'import
-                                    </button>
-                                </div>
+        <div class="fr-flex-only fr-flex--space-between">
+            <h1 class="fr-h1 fr-mb-0">Import en masse</h1>
+            <button type="button"
+                    class="fr-btn fr-btn--icon-left fr-icon-upload-line"
+                    data-fr-opened="false"
+                    aria-controls="import-modal"
+                    data-testid="open-import-modal">
+                Importer des événements
+            </button>
+        </div>
+        {% include "sa/_import_modal.html" %}
+        <div class="white-container fr-mt-4w">
+            <h2 class="fr-h2">Historique des imports</h2>
+            {% if last_import %}
+                <div class="fr-table" data-testid="last_import">
+                    <div class="fr-table__wrapper">
+                        <div class="fr-table__container">
+                            <div class="fr-table__content">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">
+                                                Date dernier import
+                                            </th>
+                                            <th scope="col">
+                                                Maladie
+                                            </th>
+                                            <th scope="col">
+                                                Agent / Structure
+                                            </th>
+                                            <th scope="col">
+                                                Événements
+                                            </th>
+                                            <th scope="col">
+                                                Fichier complété des N° Sèves
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                {{ last_import.date_creation }}<br/>
+                                                <p class="fr-badge fr-badge--no-icon {{ last_import.statut|import_statut_color }} fr-m-0 fr-my-2v">{{ last_import.statut }}</p>
+                                            </td>
+                                            <td>
+                                                {{ last_import.displayed_maladies }}
+                                            </td>
+                                            <td>
+                                                {{ last_import.createur_agent }}<br/>{{ last_import.createur_structure }}
+                                            </td>
+                                            <td>
+                                                {% if last_import.results.created %}<span class="bold">{{ last_import.results.created }} ajouté{{ last_import.results.created|pluralize }}</span><br>{% endif %}
+                                                {% if last_import.results.updated %}{{ last_import.results.updated }} mis à jour{% endif %}
+                                                {% if last_import.results.deleted %}{{ last_import.results.deleted }} supprimé{{ last_import.results.deleted|pluralize }}{% endif %}
+                                                {% if last_import.results.unchanged %}{{ last_import.results.unchanged }} ignoré{{ last_import.results.unchanged|pluralize }}{% endif %}
+                                                {% if last_import.results.failed %}{{ last_import.results.failed }} en erreur{% endif %}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
+                {% if previous_imports %}
+                    {% include "sa/_import_table.html" %}
+                {% endif %}
+            {% else %}
+                <p>Votre structure n'a pas encore réalisé d'import.</p>
+            {% endif %}
+        </div>
+
+        <div class="fr-container--fluid fr-mt-4w">
+            <div class="fr-grid-row fr-grid-row--gutters">
+                <div class="fr-col-12 fr-col-lg-6">
+                    <div class="white-container">
+                        <h2 class="fr-h2">Guide de prise en main du modèle Sèves</h2>
+                        <p>Retrouvez le tutoriel pas à pas pour intégrer le modèle de données Sèves à votre fichier de gestion locale et réussir votre import en masse, sur la page dédiée du site support.</p>
+                        <a href="https://doc-sa.seves.beta.gouv.fr/guide-utilisateur/import-en-masse/" target="_blank" rel="noopener" class="fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-right fr-icon-external-link-line">
+                            Aller à la page support
+                        </a>
+                    </div>
+                </div>
+                <div class="fr-col-12 fr-col-lg-6">
+                    <div class="white-container">
+                        <h2 class="fr-h2">Télécharger le modèle officiel</h2>
+                        <p>Le modèle de référence à intégrer dans votre fichier de suivi local pour préparer vos imports en masse.</p>
+                        {% dsfr_notice title="Ne modifiez surtout pas les colonnes du modèle officiel Sèves." %}
+                        <a href="{% static "sa/Modele_officiel_import_en_masse.csv" %}" download="Modele_Seves_FCO_MHE.ods" class="fr-mt-4v fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-left fr-icon-download-line sa-imports-card__btn-bottom">
+                            Télécharger le modèle
+                        </a>
+                    </div>
+                </div>
             </div>
-        </dialog>
+        </div>
+
     </main>
 {% endblock content %}
+
+TODO ajouter la gestion du statuts

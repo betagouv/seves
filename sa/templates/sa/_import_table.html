@@ -1,0 +1,63 @@
+{% load import_statut_tags %}
+<section class="fr-accordion">
+    <h3 class="fr-accordion__title">
+        <button type="button" class="fr-accordion__btn" aria-expanded="false" aria-controls="accordion-1">Voir
+            l'historique des imports ({{ previous_imports|length }})
+        </button>
+    </h3>
+    <div id="accordion-1" class="fr-collapse">
+        <div class="fr-table">
+            <div class="fr-table__wrapper">
+                <div class="fr-table__container">
+                    <div class="fr-table__content">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        Date dernier import
+                                    </th>
+                                    <th scope="col">
+                                        Maladie
+                                    </th>
+                                    <th scope="col">
+                                        Agent / Structure
+                                    </th>
+                                    <th scope="col">
+                                        Événements
+                                    </th>
+                                    <th scope="col">
+                                        Fichier complété des N° Sèves
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for import in previous_imports %}
+                                    <tr>
+                                        <td>
+                                            {{ import.date_creation }}<br/>
+                                            <p class="fr-badge fr-badge--no-icon {{ last_import.statut|import_statut_color }} fr-m-0 fr-my-2v">{{ last_import.statut }}</p>
+                                        </td>
+                                        <td>
+                                            {{ import.displayed_maladies }}
+                                        </td>
+                                        <td>
+                                            {{ import.createur_agent }}<br/>{{ import.createur_structure }}
+                                        </td>
+                                        <td>
+                                            {% if import.results.created %}<span class="bold">{{ import.results.created }} ajouté{{ import.results.created|pluralize }}</span><br>{% endif %}
+                                            {% if import.results.updated %}{{ import.results.updated }} mis à jour<br>{{% endif %}
+                                            {% if import.results.deleted %}{{ import.results.deleted }} supprimé {{ import.results.deleted|pluralize }}<br>{{% endif %}
+                                            {% if import.results.unchanged %}{{ import.results.unchanged }} ignoré {{ import.results.unchanged|pluralize }}<br>{{% endif %}
+                                            {% if import.results.failed %}{{ import.results.failed }} en erreur<br>{{% endif %}
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

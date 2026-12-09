@@ -11,7 +11,7 @@
         {% dsfr_css %}
         <link rel="stylesheet" href="{% static 'dsfr/dist/utility/icons/icons.min.css' %}">
         {% dsfr_favicon %}
-        <title>Sèves</title>
+        <title>{% block title %}Sèves{% endblock title %}</title>
         <link rel="stylesheet" href="{% static 'core/base.css' %}">
         <link rel="stylesheet" href="{% static 'core/liens_libres.css' %}">
         <link rel="stylesheet" href="{% static 'core/bloc_commun.css' %}">
