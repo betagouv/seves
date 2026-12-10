@@ -341,7 +341,7 @@ def test_add_structure_form_seves_is_hidden(live_server, page):
     page.get_by_role("tab", name="Contacts").click()
     page.query_selector("#add-contact-structure-form .choices").click()
 
-    expect(page.get_by_text(SEVES_STRUCTURE)).not_to_be_visible()
+    expect(page.locator("#add-contact-structure-form .choices").get_by_text(SEVES_STRUCTURE)).not_to_be_visible()
 
 
 @pytest.mark.django_db
