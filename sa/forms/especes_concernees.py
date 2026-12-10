@@ -54,7 +54,7 @@ class EspeceConcerneeForm(DsfrBaseForm, forms.ModelForm):
         situation_unite_rows=None,
         show_detenu_fields=True,
         identifiant_placeholders=None,
-        default_identifiant_placeholder=Espece.IDENTIFIANT_PLACEHOLDER_DETENU,
+        default_identifiant_placeholder="",
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
