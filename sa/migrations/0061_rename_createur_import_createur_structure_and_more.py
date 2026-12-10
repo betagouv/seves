@@ -16,7 +16,7 @@ def set_default_createur(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("sa", "0059_evenementanimal_bsa_notified"),
+        ("sa", "0060_espececoncernee_cas_verbose_name"),
     ]
 
     operations = [
