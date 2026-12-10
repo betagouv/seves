@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.querySelectorAll(".sidebar").forEach(element => element.classList.remove("open"))
             openSidebar(sidebar)
         })
+        clicked_element.disabled = false
     }
 
     function bindAllCloseSidebar() {
