@@ -122,7 +122,7 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
     def default_identifiant_placeholder(self):
         if self.statut_animal == StatutAnimal.SAUVAGE:
             return Espece.IDENTIFIANT_PLACEHOLDER_SAUVAGE
-        return Espece.IDENTIFIANT_PLACEHOLDER_DETENU
+        return ""
 
     def get_form_kwargs(self, index):
         kwargs = super().get_form_kwargs(index)

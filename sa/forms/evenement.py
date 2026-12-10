@@ -467,7 +467,7 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
 
         if self.show_detenteur_block is True:
             self.fields["numero_identifiant_etablissement"].widget.attrs["placeholder"] = (
-                self.espece_object.identifiant_placeholder or Espece.IDENTIFIANT_PLACEHOLDER_DETENU
+                self.espece_object.identifiant_placeholder or ""
             )
             if type_detenteur == TypeDetenteur.PARTICULIER:
                 self.fields["numero_identifiant_etablissement"].required = False
