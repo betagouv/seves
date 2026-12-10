@@ -1,0 +1,12 @@
+<div class="fr-skiplinks">
+    <nav role="navigation" class="fr-container" aria-label="Accès rapide">
+        <ul class="fr-skiplinks__list">
+            <li><a class="fr-link" href="#header-navigation">Menu</a></li>
+            <li><a class="fr-link" href="#contenu">Contenu</a></li>
+            {% if not object.is_draft %}
+                <li><a class="fr-link" href="#bloc-communication">Bloc de communication</a></li>
+            {% endif %}
+            <li><a class="fr-link" href="#footer">Pied de page</a></li>
+        </ul>
+    </nav>
+</div>

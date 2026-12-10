@@ -29,6 +29,7 @@
     </head>
 
     <body class="{{ environment_class }}">
+        {% block skiplinks %}{% endblock %}
         {% if notice %}
             {% include "core/_notice.html" %}
         {% endif %}
@@ -89,7 +90,7 @@
                             </div>
                         </div>
                         <div class="fr-header__tools">
-                            <div class="fr-header__tools-links">
+                            <div class="fr-header__tools-links" id="header-navigation">
                                 {% if user.is_authenticated %}
                                     <ul class="fr-btns-group">
                                         {% block product_nav %}
@@ -170,7 +171,7 @@
         {% block pre_content %}{% endblock %}
         {% block content %}{% endblock %}
 
-        <div class="footer-links fr-mb-2w">
+        <div class="footer-links fr-mb-2w" id="footer">
             <a class="fr-link fr-mr-1w" href="{% url 'mentions-legales' %}">Mentions légales</a>
             <a class="fr-link fr-mr-1w" href="{% url 'politique-de-confidentialite' %}">Politique de confidentialité</a>
             <a class="fr-link fr-mr-1w" href="{% url 'accessibilite' %}">Accessibilité : non conforme</a>
