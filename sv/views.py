@@ -22,7 +22,7 @@ from django.views.generic import (
     UpdateView,
 )
 from django.views.generic.edit import FormMixin
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 import reversion
 from reversion.models import Version
 
