@@ -25,8 +25,7 @@ from sa.models.maladie import Maladie
 
 
 class Espece(models.Model):
-    IDENTIFIANT_PLACEHOLDER_DETENU = "Numéro détenteur"
-    IDENTIFIANT_PLACEHOLDER_SAUVAGE = "Numéro SAGIR"
+    IDENTIFIANT_PLACEHOLDER_SAUVAGE = "SAGIR"
 
     name = models.CharField(max_length=255, verbose_name="Nom", unique=True)
     is_highlighted = models.BooleanField(default=False, verbose_name="Espèce courante")

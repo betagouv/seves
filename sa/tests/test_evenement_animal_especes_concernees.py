@@ -335,7 +335,7 @@ def test_espece_concernee_identifiant_placeholder_follows_espece_of_each_row(liv
     expect(creation_page.espece_concernee_identifiant(0)).to_have_attribute("placeholder", "Numéro EDE (FR 12 345 678)")
 
     creation_page.add_espece_concernee()
-    expect(creation_page.espece_concernee_identifiant(1)).to_have_attribute("placeholder", "Numéro détenteur")
+    expect(creation_page.espece_concernee_identifiant(1)).to_have_attribute("placeholder", "")
 
     creation_page.fill_espece_concernee(1, espece=espece_with_placeholder, identifiant="ID-1")
     expect(creation_page.espece_concernee_identifiant(1)).to_have_attribute("placeholder", "Numéro ruche")
