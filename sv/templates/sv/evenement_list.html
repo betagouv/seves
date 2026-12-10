@@ -12,9 +12,11 @@
 
 {% block highlight_menu_evenements %}menu__item--active{% endblock %}
 
+{% block skiplinks %}{% include "core/_skiplinks_liste_evenements.html" %}{% endblock %}
+
 {% block content %}
     <form id="search-form" method="get" >
-        <div class="fr-p-4v evenements_liste__header">
+        <div class="fr-p-4v evenements_liste__header" id="recherche">
             <div class="evenements_liste__header--title">
                 <h2 class="fr-h3">Rechercher un événement</h2>
             </div>
@@ -35,7 +37,7 @@
 
     </form>
 
-    <div class="main-container">
+    <div class="main-container" id="liste-evenements">
         <div class="evenements_liste__table--header">
             <div>{{ paginator.count  }} sur un total de {{ total_object_count }}</div>
             {% include "core/_extraire_evenements_bouton.html" with export_url_name="sv:fiche-detection-export" %}

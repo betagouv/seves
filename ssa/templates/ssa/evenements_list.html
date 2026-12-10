@@ -12,10 +12,11 @@
     <script type="module" src="{% static 'ssa/evenement_produit_list.js' %}"></script>
 {% endblock %}
 {% block highlight_menu_evenements %}menu__item--active{% endblock %}
+{% block skiplinks %}{% include "core/_skiplinks_liste_evenements.html" %}{% endblock %}
 {% block content %}
     <form id="search-form" method="get" >
         {% include "ssa/_evenement_produit_more_filters.html" %}
-        <div class="fr-p-4v evenements_liste__header">
+        <div class="fr-p-4v evenements_liste__header" id="recherche">
             <div class="evenements_liste__header--title">
                 <h2 class="fr-h3">Rechercher un événement</h2>
                 <button  class="open-sidebar fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-filter-line">
@@ -71,7 +72,7 @@
             </div>
         </div>
     </form>
-    <main class="main-container">
+    <main class="main-container" id="liste-evenements">
 
         <div class="evenements_liste__table--header">
             <div>{{ paginator.count }} sur un total de {{ total_object_count }}</div>
