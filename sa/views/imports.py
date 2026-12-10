@@ -3,6 +3,7 @@ from django.views.generic import TemplateView
 
 from sa.forms.imports import ImportForm
 from sa.import_csv import EmptyFileError, MissingColumnsError, parse_csv
+from sa.models import Import
 
 EMPTY_FILE_ERROR = "Le fichier ne contient aucune ligne à importer."
 
@@ -11,7 +12,17 @@ class ImportView(TemplateView):
     template_name = "sa/import.html"
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(form=ImportForm(), **kwargs)
+        context = super().get_context_data(**kwargs)
+        context["form"] = ImportForm()
+        queryset = Import.objects.filter(createur_structure=self.request.user.agent.structure)
+        queryset = queryset.select_related("createur_structure", "createur_agent").prefetch_related("maladies")
+        queryset = queryset.order_by("-date_creation")
+        last_import = queryset.first()
+        if last_import:
+            last_import.displayed_maladies = ", ".join([m.acronym for m in last_import.maladies.all()])
+        context["last_import"] = last_import
+        context["previous_imports"] = queryset[1:]
+        return context
 
     def post(self, request, *args, **kwargs):
         form = ImportForm(request.POST, request.FILES)

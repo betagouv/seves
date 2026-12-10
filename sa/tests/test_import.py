@@ -549,3 +549,28 @@ def test_import_performances(client, bovin_and_fco, django_assert_max_num_querie
     with mock_geo_api():
         with django_assert_max_num_queries(49):
             _post_import(client, ROW_1, ROW_2, ROW_3)
+
+
+def test_import_list_page_content(
+    live_server,
+    page: Page,
+    mocked_authentification_user,
+):
+    fco = FCOFactory()
+    for i in range(3):
+        import_sa = Import.objects.create(
+            createur_agent=mocked_authentification_user.agent,
+            createur_structure=mocked_authentification_user.agent.structure,
+            results={"created": 10, "failed": 1, "deleted": 2, "updated": 3, "unchanged": 4},
+        )
+    import_sa.maladies.add(fco)
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+
+    expect(import_page.last_import_table_cell(1)).to_have_text("FCO")
+    expect(import_page.last_import_table_cell(2)).to_have_text("Doe JohnStructure Test")
+    expect(import_page.last_import_table_cell(3)).to_have_text(
+        """10 ajoutés 3 mis à jour 2 supprimés 4 ignorés 1 en erreur"""
+    )
+
+    expect(import_page.page.get_by_text("Voir l'historique des imports (2)", exact=True)).to_be_visible()
