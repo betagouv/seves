@@ -173,7 +173,8 @@ def test_can_create_evenement_animal_with_localisation_block(live_server, mocked
 
     creation_page = EvenementAnimalFormPage(page, live_server.url)
     creation_page.navigate(maladie, espece, input_data.statut_animal)
-    creation_page.fill_required_fields(input_data)
+    with creation_page.expect_address_from_coordinates():
+        creation_page.fill_required_fields(input_data)
     creation_page.force_address(input_data.adresse_lieu_dit)
     creation_page.force_commune()
     creation_page.numero_identifiant.fill(input_data.numero_identifiant)
@@ -862,7 +863,9 @@ def test_can_reuse_address_from_detenteur_etablissement_block(live_server, page:
     creation_page.fill_detenteur_etablissement_block(input_data)
 
     _mock_geocode_search(creation_page.page)
-    creation_page.reprendre_adresse_detenteur_btn.click()
+    with creation_page.page.expect_response(re.compile(r"/communes\?lat=")):
+        creation_page.reprendre_adresse_detenteur_btn.click()
+    creation_page.page.wait_for_timeout(300)
 
     expect(creation_page.adresse_lieu_dit).to_have_value(input_data.adresse_lieu_dit_etablissement)
     expect(creation_page.commune).to_have_value("Lille")
@@ -1179,6 +1182,54 @@ def test_commune_and_departement_are_saved_from_coordinates(live_server, page: P
     assert evenement.commune == "Lille"
     assert evenement.code_insee == "59350"
     assert evenement.departement.numero == "59"
+
+
+def test_double_click_on_map_updates_address(live_server, page: Page):
+    DepartementFactory(numero="59", nom="Nord")
+    input_data = EvenementAnimalFactory.build()
+    maladie = MaladieFactory()
+    espece = EspeceFactory()
+
+    creation_page = EvenementAnimalFormPage(page, live_server.url)
+    creation_page.communes_from_coordinates = [
+        {"nom": "Lille", "code": "59350", "departement": {"code": "59", "nom": "Nord"}}
+    ]
+    creation_page.addresses_from_coordinates = [{"properties": {"name": "2 Rue de Paris"}}]
+    creation_page.navigate(maladie, espece, input_data.statut_animal)
+    creation_page.force_address("Ancienne adresse")
+
+    expect(creation_page.map_canvas).to_be_visible()
+    page.wait_for_timeout(600)
+    creation_page.map_canvas.dblclick()
+
+    expect(creation_page.adresse_lieu_dit).to_have_value("2 Rue de Paris")
+    expect(creation_page.adresse_lieu_dit.locator("option")).to_have_count(1)
+    expect(creation_page.code_insee).to_have_value("59350")
+    expect(creation_page.departement).to_have_value("59")
+
+
+def test_typing_coordinates_clears_address_when_none_found(live_server, page: Page):
+    DepartementFactory(numero="59", nom="Nord")
+    input_data = EvenementAnimalFactory.build()
+    maladie = MaladieFactory()
+    espece = EspeceFactory()
+
+    creation_page = EvenementAnimalFormPage(page, live_server.url)
+    creation_page.communes_from_coordinates = [
+        {"nom": "Lille", "code": "59350", "departement": {"code": "59", "nom": "Nord"}}
+    ]
+    creation_page.navigate(maladie, espece, input_data.statut_animal)
+    creation_page.force_address("Ancienne adresse")
+    creation_page.fill_required_fields(input_data)
+
+    expect(creation_page.adresse_lieu_dit).to_have_value("")
+    expect(creation_page.code_insee).to_have_value("59350")
+    expect(creation_page.departement).to_have_value("59")
+    creation_page.submit_as_draft()
+
+    evenement = EvenementAnimal.objects.get()
+    assert evenement.adresse_lieu_dit == ""
+    assert evenement.commune == "Lille"
 
 
 def test_can_create_evenement_animal_with_detenteur_etablissement_commune_autocomplete(

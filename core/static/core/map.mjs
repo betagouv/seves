@@ -76,6 +76,7 @@ class MapController extends BaseMapController {
         "codePostalInput",
         "departementInput",
         "communeSelect",
+        "addressSelect",
         "parcellesCheckbox",
         "parcellesMessage",
         "numeroIdentifiantInput",
@@ -198,6 +199,19 @@ class MapController extends BaseMapController {
             })
     }
 
+    setAddressSelectByLongLat(lngLat) {
+        fetch(`${this.reverseApiValue}?lon=${lngLat.lng}&lat=${lngLat.lat}&limit=1`)
+            .then(res => res.json())
+            .then(json => json.features?.[0]?.properties?.name ?? "")
+            .catch(error => {
+                console.error("Erreur lors de la récupération de l'adresse:", error)
+                return ""
+            })
+            .then(name => {
+                this.addressSelectTarget.dispatchEvent(new CustomEvent("forcedChoice", {detail: {value: name}}))
+            })
+    }
+
     setMarkerPosition(lngLat) {
         if (this.marker) {
             this.marker.setLngLat(lngLat)
@@ -211,6 +225,9 @@ class MapController extends BaseMapController {
         this.latitudeInputTarget.value = e.lngLat.lat
         this.longitudeInputTarget.value = e.lngLat.lng
         this.setAddressFieldsByLongLat(e.lngLat)
+        if (this.hasAddressSelectTarget) {
+            this.setAddressSelectByLongLat(e.lngLat)
+        }
         if (this.hasNumeroIdentifiantInputTarget) {
             this.setNumeroIdentifiantByLongLat(e.lngLat)
         }
@@ -341,7 +358,7 @@ class MapController extends BaseMapController {
         this.map?.remove()
     }
 
-    onCoordinateChange() {
+    onCoordinateChange(event) {
         const lat = parseFloat(this.latitudeInputTarget.value)
         const lon = parseFloat(this.longitudeInputTarget.value)
         if (Number.isNaN(lat) || Number.isNaN(lon)) {
@@ -351,11 +368,13 @@ class MapController extends BaseMapController {
         this.map.setCenter({lat, lon})
         this.map.setZoom(PRECISE_ZOOM)
         if (this.communeFromCoordinatesValue) {
+            // Coordinates set by script (address autocomplete, detenteur address) come with their own address
+            const updateAddress = this.hasAddressSelectTarget && event?.isTrusted
             clearTimeout(this._coordinateChangeTimeout)
-            this._coordinateChangeTimeout = setTimeout(
-                () => this.setCommuneFieldsByLongLat({lat, lng: lon}),
-                COORDINATE_CHANGE_DEBOUNCE_MS,
-            )
+            this._coordinateChangeTimeout = setTimeout(() => {
+                this.setCommuneFieldsByLongLat({lat, lng: lon})
+                if (updateAddress) this.setAddressSelectByLongLat({lat, lng: lon})
+            }, COORDINATE_CHANGE_DEBOUNCE_MS)
         }
     }
 

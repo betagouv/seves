@@ -37,6 +37,7 @@ class AddressSearchAutocompleteController extends Controller {
         el.dataset.action = [
             ...(el.dataset.action || "").split(/\s+/g).filter(Boolean),
             `choice->${this.identifier}#onAddressChoice`,
+            `forcedChoice->${this.identifier}#onAddressForcedChoice`,
         ].join(" ")
     }
 
@@ -98,6 +99,13 @@ class AddressSearchAutocompleteController extends Controller {
 
     onAddressChoice({detail: {customProperties}}) {
         this.setAddress(customProperties)
+    }
+
+    onAddressForcedChoice({detail: {value}}) {
+        this.addressWidget?.clearChoices()
+        if (value) {
+            this.addressWidget?.setValue([value])
+        }
     }
 
     onRemoveItem() {
