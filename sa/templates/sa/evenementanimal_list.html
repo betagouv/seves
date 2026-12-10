@@ -10,10 +10,12 @@
 
 {% block highlight_menu_evenements %}menu__item--active{% endblock %}
 
+{% block skiplinks %}{% include "core/_skiplinks_liste_evenements.html" %}{% endblock %}
+
 {% block content %}
     <form id="search-form" method="get" data-controller="evenement-animal-search-form">
         {% include "sa/_evenement_animal_advanced_filters.html" %}
-        <div class="fr-p-4v evenements_liste__header">
+        <div class="fr-p-4v evenements_liste__header" id="recherche">
             <div class="evenements_liste__header--title">
                 <h2 class="fr-h3">Rechercher un événement</h2>
                 <button
@@ -59,6 +61,7 @@
 
     <div
         class="main-container"
+        id="liste-evenements"
         data-controller="mass-actions"
         data-mass-actions-api-url-value="{% url 'sa:mass-action-status' %}"
         data-mass-actions-pks-url-value="{% url 'sa:mass-action-pks' %}?{{ query_without_page }}"

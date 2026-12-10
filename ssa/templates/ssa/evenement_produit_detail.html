@@ -14,8 +14,10 @@
   <script type="module" src="{% static 'core/contact_add_form.js' %}"></script>
 {% endblock %}
 
+{% block skiplinks %}{% include "core/_skiplinks_evenement_details.html" %}{% endblock %}
+
 {% block content %}
-  <main class="main-container">
+  <main class="main-container" id="contenu">
     <div>
       <div class="details-top-row">
         <h1 class="fr-mb-0-5v">Événement {{ object.numero }}</h1>
