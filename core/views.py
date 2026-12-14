@@ -641,6 +641,11 @@ def sirene_api(request, siret: str):
         return HttpResponseServerError()
 
 
+def robots_txt(request):
+    rule = "Allow: /" if settings.ENVIRONMENT == "prod" else "Disallow: /"
+    return HttpResponse(f"User-agent: *\n{rule}\n", content_type="text/plain")
+
+
 class RevisionsListView(UserPassesTestMixin, CompareMixin, ListView):
     compare_exclude = [
         "is_infected",

@@ -19,6 +19,7 @@ class LoginAndGroupRequiredMiddleware:
         "politique-de-confidentialite",
         "accessibilite",
         "landing",
+        "robots-txt",
     ]
 
     def __init__(self, get_response):
