@@ -172,8 +172,11 @@ def test_can_create_etablissement_with_sirene_autocomplete(
 
         creation_page.open_etablissement_modal()
         expected_value = "DIRECTION GENERALE DE L'ALIMENTATION DIRECTION GENERALE DE L'ALIMENTATION   12007901700030 - 175 RUE DU CHEVALERET - 75013 PARIS"
-        creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
-        creation_page.page.wait_for_timeout(1000)
+        with (
+            creation_page.page.expect_response(lambda r: "/ssa/api/find-numero-agrement/" in r.url),
+            creation_page.page.expect_response(lambda r: r.url.startswith("https://geo.api.gouv.fr/communes/")),
+        ):
+            creation_page.add_etablissement_siren("120 079 017", expected_value, choice_js_fill_from_element)
         mocked_view.assert_called_once()
         assert call_count["count"] == 1
         assert call_count["count_commune"] == 1

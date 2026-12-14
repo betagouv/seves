@@ -17,7 +17,9 @@ from core.factories import (
 )
 from core.models import Contact, Document, Message, Structure
 from core.pages import CreateMessagePage
+from core.tests.generic_tests.fin_suivi import generic_test_notify_fin_de_suivi_exclude_inactive_users
 from core.tests.generic_tests.messages import (
+    generic_test_can_add_all_structures_of_a_region_at_once,
     generic_test_can_add_and_see_demande_intervention_in_new_tab_without_document,
     generic_test_can_add_and_see_message_in_new_tab_without_document,
     generic_test_can_add_and_see_message_with_rich_text_editor,
@@ -63,6 +65,11 @@ User = get_user_model()
 def test_can_add_and_see_message_without_document(live_server, page: Page, choice_js_fill):
     evenement = EvenementFactory()
     generic_test_can_add_and_see_message_without_document(live_server, page, choice_js_fill, evenement)
+
+
+def test_can_add_all_structures_of_a_region_at_once(live_server, page: Page):
+    evenement = EvenementFactory()
+    generic_test_can_add_all_structures_of_a_region_at_once(live_server, page, evenement)
 
 
 def test_can_add_and_see_message_with_rich_text_editor(live_server, page: Page, choice_js_fill):
@@ -135,7 +142,7 @@ def test_can_add_and_see_compte_rendu_in_new_tab(live_server, page: Page, choice
     message_page = CreateMessagePage(page)
     message_page.new_compte_rendu()
 
-    expect(page.get_by_text("Nouveau compte rendu sur demande d'intervention")).to_be_visible()
+    expect(page.get_by_text("Nouveau compte-rendu d'intervention")).to_be_visible()
     expect(page.locator(".label-marked", has_text="Destinataires")).to_be_visible()
     page.get_by_text("MUS", exact=True).click()
     page.get_by_text("BSV", exact=True).click()
@@ -149,7 +156,7 @@ def test_can_add_and_see_compte_rendu_in_new_tab(live_server, page: Page, choice
     assert message_page.message_sender_in_table() == "Structure Test"
     assert message_page.message_recipient_in_table().strip().split() == ["MUS", "et", "1", "autre"]
     assert message_page.message_title_in_table() == "Title of the message"
-    assert message_page.message_type_in_table() == "Compte rendu sur demande d'intervention"
+    assert message_page.message_type_in_table() == "Compte-rendu d'intervention"
 
     assert evenement.messages.get().status == Message.Status.FINALISE
     assert evenement.messages.get().recipients_copy.all().count() == 2
@@ -685,7 +692,7 @@ def test_can_delete_document_attached_to_message(live_server, page: Page, mocked
     expect(page.locator(f"#fr-modal-{document.id}")).to_be_visible()
     page.get_by_test_id(f"documents-delete-{document.id}").click()
 
-    page.wait_for_timeout(600)
+    expect(page.get_by_text("Le document a été marqué comme supprimé.")).to_be_visible()
     document = Document.objects.get()
     assert document.is_deleted is True
     assert document.deleted_by == mocked_authentification_user.agent
@@ -884,7 +891,7 @@ def test_can_add_draft_compte_rendu(live_server, page: Page, mailoutbox):
     cell_selector = f"#table-sm-row-key-1 td:nth-child({4}) a"
     assert page.text_content(cell_selector) == "[BROUILLON] Title of the message"
     cell_selector = f"#table-sm-row-key-1 td:nth-child({6}) a"
-    assert page.text_content(cell_selector) == "Compte rendu sur demande d'intervention [BROUILLON]"
+    assert page.text_content(cell_selector) == "Compte-rendu d'intervention [BROUILLON]"
     assert evenement.messages.get().status == Message.Status.BROUILLON
     assert len(mailoutbox) == 0
 
@@ -1056,22 +1063,23 @@ def test_choices_js_only_search_in_label(live_server, page: Page, choice_js_get_
     evenement = EvenementFactory()
     page.goto(f"{live_server.url}{evenement.get_absolute_url()}")
 
-    ContactStructureFactory(structure__libelle="Structure 11", structure__force_can_be_contacted=True)
-    ContactStructureFactory(structure__libelle="Ma structure", id=11, structure__force_can_be_contacted=True)
+    contact = ContactStructureFactory(structure__libelle="Ma structure", structure__force_can_be_contacted=True)
+    label_with_id = f"Structure {contact.id}"
+    ContactStructureFactory(structure__libelle=label_with_id, structure__force_can_be_contacted=True)
     page.get_by_test_id("element-actions").click()
     page.get_by_role("link", name="Message", exact=True).click()
     page.wait_for_url("**core/message**")
 
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Ma structure" in results
-    assert "Structure 11" in results
+    assert label_with_id in results
 
     page.locator('label[for="id_recipients"] ~ div.choices').click()
-    page.wait_for_selector("input:focus", state="visible", timeout=2_000)
-    page.locator("*:focus").fill("11")
+    page.wait_for_selector("input:focus", state="visible")
+    page.locator("*:focus").fill(str(contact.id))
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Ma structure" not in results
-    assert "Structure 11" in results
+    assert label_with_id in results
 
 
 def test_choices_js_threshold(live_server, page: Page, choice_js_get_all_values):
@@ -1089,8 +1097,14 @@ def test_choices_js_threshold(live_server, page: Page, choice_js_get_all_values)
     assert "Structure 21" in results
 
     page.locator('label[for="id_recipients"] ~ div.choices').click()
-    page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+    page.wait_for_selector("input:focus", state="visible")
     page.locator("*:focus").fill("11")
     results = choice_js_get_all_values(page, 'label[for="id_recipients"] ~ div.choices')
     assert "Structure 11" in results
     assert "Structure 21" not in results
+
+
+@pytest.mark.django_db
+def test_notify_fin_de_suivi(mailoutbox):
+    evenement = EvenementFactory()
+    generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)

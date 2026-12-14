@@ -3,7 +3,8 @@ from functools import cached_property
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
-from django.forms import CheckboxInput, Media, TextInput
+from django.forms import CheckboxInput, Media, RadioSelect, TextInput
+from django.utils.safestring import mark_safe
 import django_filters
 from dsfr.forms import DsfrBaseForm
 
@@ -133,6 +134,23 @@ class TiacFilter(
                 "placeholder": "0000.0000 ou 000000",
             }
         ),
+    )
+    with_numero_rasff = django_filters.ChoiceFilter(
+        choices=[
+            (
+                "oui",
+                mark_safe('Oui <span class="fr-hint-text">Afficher uniquement les événements avec N° RASFF</span>'),
+            ),
+            (
+                "non",
+                mark_safe('Non <span class="fr-hint-text">Afficher uniquement les événements sans N° RASFF</span>'),
+            ),
+            ("", "Filtrer par numéro"),
+        ],
+        label="Numéro RASFF/AAC",
+        empty_label=None,
+        method="filter_with_numero_rasff",
+        widget=RadioSelect,
     )
     numero_sivss = django_filters.CharFilter(
         field_name="numero_sivss",
@@ -345,6 +363,11 @@ class TiacFilter(
 
     def filter_nb_dead_persons(self, queryset, name, value):
         return self._range_filter(value, "nb_dead_persons", queryset)
+
+    def filter_with_numero_rasff(self, queryset, name, value):
+        if value == "oui":
+            return queryset.exclude(numero_rasff="")
+        return queryset.filter(numero_rasff="")
 
     def filter_danger_syndromiques_suspectes(self, queryset, name, value):
         return queryset.filter(danger_syndromiques_suspectes__contains=value)

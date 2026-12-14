@@ -2,11 +2,14 @@ import {applicationReady} from "Application"
 import {BaseFormInModal} from "BaseFormInModal"
 import {BaseFormSetController} from "BaseFormset"
 import {collectFormValues} from "Forms"
+import {getEspecesConcernees} from "SaEspecesConcernees"
 
 const VOWEL_SOUND = /^[aeiouyàâäéèêëïîôöùûü]/i
 const RESULTAT_EN_ATTENTE = "en_attente"
 
 /**
+ * @property {HTMLSelectElement} especeConcerneeSelectTarget
+ * @property {boolean} hasEspeceConcerneeSelectTarget
  * @property {HTMLSelectElement} laboratoireSelectTarget
  * @property {HTMLSelectElement} methodeSelectTarget
  * @property {HTMLSelectElement} resultatSelectTarget
@@ -15,7 +18,14 @@ const RESULTAT_EN_ATTENTE = "en_attente"
  * @property {Object} laboratoiresFrequentsParMaladieValue
  */
 class AnalyseFormController extends BaseFormInModal {
-    static targets = ["laboratoireSelect", "methodeSelect", "confirmationInput", "resultatSelect", "dateResultatInput"]
+    static targets = [
+        "especeConcerneeSelect",
+        "laboratoireSelect",
+        "methodeSelect",
+        "confirmationInput",
+        "resultatSelect",
+        "dateResultatInput",
+    ]
     static values = {
         methodesParLaboratoire: Object,
         laboratoiresTypes: Object,
@@ -26,6 +36,7 @@ class AnalyseFormController extends BaseFormInModal {
     #laboratoireElements
 
     connect() {
+        this.syncEspecesConcernees()
         this.refreshLaboratoireGroups()
         this.updateMethodeRequired()
         this.updateDateResultatState()
@@ -43,13 +54,33 @@ class AnalyseFormController extends BaseFormInModal {
     }
 
     clean() {
-        const maladieTreeselect = this.application.getControllerForElementAndIdentifier(
-            this.fieldsetTarget.querySelector('[data-controller~="treeselect"]'),
-            "treeselect",
-        )
         const event = new Event("submit", {cancelable: true})
-        maladieTreeselect.onValidate(event)
-        return !event.defaultPrevented
+        for (const element of this.fieldsetTarget.querySelectorAll('[data-controller~="treeselect"]')) {
+            this.application.getControllerForElementAndIdentifier(element, "treeselect").onValidate(event)
+            if (event.defaultPrevented) return false
+        }
+        return true
+    }
+
+    syncEspecesConcernees() {
+        if (!this.hasEspeceConcerneeSelectTarget) return
+
+        const select = this.especeConcerneeSelectTarget
+        const previousValue = select.value
+        const especesConcernees = getEspecesConcernees()
+        select.replaceChildren(
+            select.options[0],
+            ...especesConcernees.map(({prefix, label}) => new Option(label, prefix)),
+        )
+        select.value = especesConcernees.some(({prefix}) => prefix === previousValue)
+            ? previousValue
+            : (especesConcernees[0]?.prefix ?? "")
+        this.dispatch("changed")
+    }
+
+    onCloseForm() {
+        super.onCloseForm()
+        this.dispatch("changed")
     }
 
     onMaladieChange() {
@@ -167,6 +198,7 @@ class AnalyseFormController extends BaseFormInModal {
     forceDelete() {
         super.forceDelete()
         this.dispatch("deleted")
+        this.dispatch("changed")
     }
 
     getDeleteConfirmationTitle() {

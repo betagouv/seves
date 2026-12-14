@@ -105,3 +105,20 @@ def test_evenement_simple_detail_page_synthese_content(live_server, page: Page):
 
     for etablissement in evenement.etablissements.all():
         expect(details_page.synthese_block).to_contain_text(etablissement.commune_and_cp)
+
+
+def test_evenement_simple_detail_page_long_contenu_can_be_expanded(live_server, page: Page):
+    evenement = EvenementSimpleFactory(contenu="Début du signalement. " + "Lorem ipsum dolor sit amet. " * 30 + "Fin")
+
+    details_page = EvenementSimpleDetailsPage(page, live_server.url)
+    details_page.navigate(evenement)
+    end_of_contenu = details_page.context_block.get_by_text("amet. Fin")
+
+    expect(details_page.context_block.get_by_text("Début du signalement.")).to_be_visible()
+    expect(end_of_contenu).not_to_be_visible()
+
+    details_page.context_block.get_by_role("button", name="Lire la suite de Contenu du signalement").click()
+    expect(end_of_contenu).to_be_visible()
+
+    details_page.context_block.get_by_role("button", name="Réduire Contenu du signalement").click()
+    expect(end_of_contenu).not_to_be_visible()

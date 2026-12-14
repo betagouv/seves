@@ -9,6 +9,7 @@ from playwright.sync_api import Locator, Page, expect
 from core.pages import WithActionsPage, WithMassActionsPage, WithSyntheseBlockMixin
 from core.tests.pages import ChoiceJSPage, TreeselectPage
 from sa.models import Analyse, EvenementAnimal, Veterinaire
+from sa.models.evenement import MesureDeControle
 from seves import settings
 
 
@@ -198,7 +199,7 @@ class WithAnalyseMixin:
 
     def close_analyse_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_analyse(self, analyse: Analyse):
         modal = self.open_analyse_modal()
@@ -217,7 +218,7 @@ class WithAnalyseMixin:
             self.page.locator(".analyse-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     @property
     def nb_analyse(self):
@@ -287,7 +288,7 @@ class WithVeterinaireMixin:
 
     def close_veterinaire_modal(self):
         self.current_modal.locator(".save-btn").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     def add_veterinaire(self, veterinaire: Veterinaire):
         modal = self.open_veterinaire_modal()
@@ -306,7 +307,7 @@ class WithVeterinaireMixin:
             self.page.locator(".veterinaire-modal").locator("visible=true").locator(f'[id$="{k}"]').fill(v)
 
         self.current_modal.get_by_role("button", name="Enregistrer").click()
-        self.current_modal.wait_for(state="hidden", timeout=2_000)
+        self.current_modal.wait_for(state="hidden")
 
     @property
     def nb_veterinaire(self):
@@ -341,6 +342,9 @@ class WithEspecesConcerneesMixin:
         for field_name, value in fields.items():
             row.locator(f'[id$="-{field_name}"]').fill(str(value))
 
+    def espece_concernee_identifiant(self, index=0):
+        return self.get_espece_concernee_row(index).locator('[id$="-identifiant"]')
+
     def delete_espece_concernee(self, index):
         self.get_espece_concernee_row(index).get_by_role("button", name="Supprimer").click()
 
@@ -368,12 +372,12 @@ class WithEspecesConcerneesMixin:
     def save_situation_unite(self, index=0):
         modal = self.current_situation_unite_modal
         modal.get_by_test_id("save-situation-unite").click()
-        modal.wait_for(state="hidden", timeout=2_000)
+        modal.wait_for(state="hidden")
 
     def cancel_situation_unite(self, index=0):
         modal = self.current_situation_unite_modal
         modal.get_by_role("button", name="Annuler").click()
-        modal.wait_for(state="hidden", timeout=2_000)
+        modal.wait_for(state="hidden")
 
     def add_situation_unite(self, index=0, **fields):
         self.open_situation_unite_modal(index)
@@ -407,9 +411,10 @@ class WithPreCreationFormPage:
         self.page.get_by_role("button", name="Créer un évènement", exact=True).click()
 
     def set_statut_animal(self, value):
-        self.page.locator("#radio-id_pre_creation_statut_animal").locator(
+        radio = self.page.locator("#radio-id_pre_creation_statut_animal").locator(
             f"input[type='radio'][value='{str(value).lower()}' i]"
-        ).check(force=True)
+        )
+        radio.locator("xpath=following-sibling::label").click()
 
     def fill_maladie(self, evenement):
         group = "Les plus fréquentes" if evenement.maladie.is_highlighted else "Autre"
@@ -522,11 +527,12 @@ class EvenementListPage(WithPreCreationFormPage, WithMassActionsPage):
         group = "Les plus fréquentes" if maladie.is_highlighted else "Autre"
         self.maladie_treeselect.check_option(group, maladie.name_with_acronym)
 
-    def select_espece(self, espece):
-        group = "Les plus fréquentes" if espece.is_highlighted else "Autres"
+    def select_especes(self, *especes):
         with self.espece_treeselect.opened_treeselect():
-            self.espece_treeselect.search(espece.name)
-            self.espece_treeselect.check_option(group, espece.name)
+            for espece in especes:
+                group = "Les plus fréquentes" if espece.is_highlighted else "Autres"
+                self.espece_treeselect.search(espece.name)
+                self.espece_treeselect.check_option(group, espece.name, close_after=False)
 
     def select_departement(self, departement):
         self.departement_treeselect.check_option(departement.region.nom, str(departement))
@@ -545,6 +551,10 @@ class EvenementListPage(WithPreCreationFormPage, WithMassActionsPage):
 
     def row(self, numero):
         return self.page.locator(".evenements__list-row").filter(has_text=numero)
+
+    def submit_export(self, nb_evenements=None):
+        name = "Extraire" if nb_evenements is None else f"Extraire ({nb_evenements})"
+        return self.page.get_by_role("button", name=name, exact=nb_evenements is not None).click()
 
 
 class EvenementAnimalFormPage(
@@ -730,8 +740,9 @@ class EvenementAnimalFormPage(
         self.effectif_retenu.fill(str(evenement.effectif_retenu))
         self.origine_infection.select_option(evenement.origine_infection)
 
-        for value in evenement.mesures_controle_labels.split(", "):
-            choice_js_fill(self.page, "#adis .choices__list", value, value)
+        for value in evenement.mesures_controle:
+            label = MesureDeControle(value).label
+            choice_js_fill(self.page, "#adis .choices__list", label, label)
 
     def fill_detenteur_etablissement_block(self, evenement):
         self.numero_identifiant_etablissement.fill(evenement.numero_identifiant_etablissement)
@@ -856,17 +867,19 @@ class ImportPage:
         return self.page.locator("[data-import-target='errorText']")
 
     @property
-    def eligible_count(self):
-        return self.page.locator("[data-import-target='eligible']")
+    def skipped_deletions_warning(self):
+        return self.page.locator("[data-import-target='skippedDeletionsWarning']")
 
     @property
-    def ignored_count(self):
-        return self.page.locator("[data-import-target='ignored']")
+    def error_details(self):
+        return self.page.locator("[data-import-target='errorDetails']")
 
     @property
-    def done_count(self):
-        return self.page.locator("[data-import-target='done']")
+    def nothing_to_import_message(self):
+        return self.page.locator("[data-import-target='nothingToImport']")
 
-    @property
-    def error_count(self):
-        return self.page.locator("[data-import-target='errorCount']")
+    def analysis_count(self, field):
+        return self.analysis_result.locator(f"[data-import-target='count'][data-field='{field}']")
+
+    def import_count(self, field):
+        return self.import_result.locator(f"[data-import-target='count'][data-field='{field}']")

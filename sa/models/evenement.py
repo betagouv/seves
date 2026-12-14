@@ -2,6 +2,7 @@ import datetime
 from enum import auto
 import functools
 
+from django.conf import settings
 from django.contrib.gis.db.models import PointField
 from django.contrib.postgres.fields import ArrayField
 from django.core.validators import RegexValidator
@@ -15,7 +16,7 @@ from reversion.models import Version
 
 from core.mixins import AllowModificationMixin, WithFreeLinkIdsMixin, WithNumeroMixin, normalize
 from core.model_mixins import WithBlocCommunFieldsMixin, WithContactPermissionMixin, WithFicheDocumentPermissionMixin
-from core.models import Document, Structure
+from core.models import Document, LienLibre, Structure
 from core.soft_delete_mixins import AllowsSoftDeleteMixin
 from core.widgets import TreeselectGroup, TreeselectItem
 from sa.managers import EvenementAnimalManager
@@ -24,11 +25,24 @@ from sa.models.maladie import Maladie
 
 
 class Espece(models.Model):
+    IDENTIFIANT_PLACEHOLDER_DETENU = "Numéro détenteur"
+    IDENTIFIANT_PLACEHOLDER_SAUVAGE = "Numéro SAGIR"
+
     name = models.CharField(max_length=255, verbose_name="Nom", unique=True)
     is_highlighted = models.BooleanField(default=False, verbose_name="Espèce courante")
+    identifiant_placeholder = models.CharField(blank=True, null=True, verbose_name="Exemple d'identifiant")
 
     def __str__(self):
         return self.name
+
+    @staticmethod
+    def identifiant_placeholders():
+        return {
+            str(pk): placeholder
+            for pk, placeholder in Espece.objects.exclude(identifiant_placeholder__isnull=True)
+            .exclude(identifiant_placeholder="")
+            .values_list("pk", "identifiant_placeholder")
+        }
 
     @property
     def _treeselect_item(self):
@@ -120,18 +134,40 @@ class Foyer(models.TextChoices):
 
 
 class OrigineInfection(models.TextChoices):
-    CONTACT_DIRECT = auto(), "Contact direct"
-    IMPORTATION = auto(), "Importation"
-    INCONNUE = auto(), "Inconnue"
-    INTERVENTION_HUMAINE = auto(), "Intervention humaine"
-    VECTEUR = auto(), "Vecteur"
+    ALIMENTATION_DECHETS_ALIMENTAIRES = auto(), "Alimentation à base de déchets alimentaires"
+    ALIMENTATION_PRODUITS_CRUS_AQUATIQUES = auto(), "Alimentation à base de produits crus d'origine aquatique"
+    ANIMAUX_EN_TRANSIT = auto(), "Animaux en transit"
+    CONTACT_ESPECES_SAUVAGES = auto(), "Contact avec des espèces sauvages"
+    CONTACT_ETABLISSEMENT_VOISIN_INFECTE = auto(), "Contact avec un établissement voisin infecté"
+    CONTACT_ANIMAUX_INFECTES_PATURAGE_ABREUVEMENT = (
+        auto(),
+        "Contact avec un ou des animaux infectés sur des lieux de pâturage ou d’abreuvement",
+    )
+    DEPLACEMENT_ILLEGAL_ANIMAUX = auto(), "Déplacement illégal d’animaux"
+    DEPLACEMENT_LEGAL_ANIMAUX = auto(), "Déplacement légal d’animaux"
+    INCONNU_OU_NON_CONCLUANT = auto(), "Inconnu ou non concluant"
+    INTRODUCTION_ANIMAUX_VIVANTS = auto(), "Introduction de nouveaux animaux vivants"
+    INTRODUCTION_PRODUITS_ANIMAUX_NON_VIABLES = (
+        auto(),
+        "Introduction de nouveaux produits d’origine animale non viables",
+    )
+    PROPAGATION_HORIZONTALE_EAU = auto(), "Propagation horizontale par l’eau"
+    PROPAGATION_AERIENNE = auto(), "Propagation par voie aérienne"
+    TRANSMISSION_VERTICALE_APPARENTE = (
+        auto(),
+        "Transmission verticale apparente (via des œufs ou des gamètes contaminés)",
+    )
+    TRANSMISSION_VERTICALE_VRAIE = auto(), "Transmission verticale vraie (via des œufs ou des gamètes infectés)"
+    VECTEUR_PASSIF = auto(), "Vecteur passif de transmission (humains, véhicules, aliments, etc.)"
+    VECTEURS = auto(), "Vecteurs"
+    AUTRE = auto(), "Autre"
 
 
 class MesureDeControle(models.TextChoices):
     # Values in English to ease the integration with ADIS system
     ANTE_AND_POST_MORTEM_INSPECTIONS = (
         "Ante and post-mortem inspections",
-        "Inspections ante mortem et post mortem",
+        "Inspections ante et post-mortem",
     )
     COMPARTMENTALISATION = "Compartmentalisation", "Compartimentation"
     CONTROL_OF_VECTORS = "Control of vectors", "Contrôle des vecteurs"
@@ -145,9 +181,9 @@ class MesureDeControle(models.TextChoices):
     )
     DIPPING_SPRAYING_FOR_CONTROL_OF_VECTORS_OR_PARASITES = (
         "Dipping / Spraying for control of vectors or parasites",
-        "Bains / pulvérisations pour lutter contre les vecteurs ou les parasites",
+        "Trempage / pulvérisation pour la lutte contre les vecteurs ou les parasites",
     )
-    DISEASE_NOTIFICATION = "Disease notification", "Notification d’une maladie"
+    DISEASE_NOTIFICATION = "Disease notification", "Notification de maladie"
     DISINFECTION = "Disinfection", "Désinfection"
     DISINFECTION_DISINFESTATION = (
         "Disinfection / Disinfestation",
@@ -155,7 +191,7 @@ class MesureDeControle(models.TextChoices):
     )
     DISINFESTATION = "Disinfestation", "Désinfestation"
     EMERGENCY_HARVEST = "Emergency harvest", "Récolte d’urgence"
-    GENERAL_SURVEILLANCE = "General Surveillance", "Surveillance générale"
+    GENERAL_SURVEILLANCE = "General Surveillance", "Surveillance de routine"
     KILLING_FOR_COMMERCIAL_USE_OR_OWN_USE = (
         "Killing for commercial use or own use",
         "Abattage à des fins commerciales ou pour usage personnel",
@@ -168,12 +204,12 @@ class MesureDeControle(models.TextChoices):
     )
     OFFICIAL_DISPOSAL_OF_CARCASSES_BY_PRODUCTS_AND_WASTE = (
         "Official disposal of carcasses, by-products and waste",
-        "Élimination officielle des carcasses, sous-produits animaux et déchets",
+        "Élimination officielle des carcasses, des sous-produits animaux et des déchets",
     )
     OFFICIAL_VACCINATION = "Official vaccination", "Vaccination officielle"
     PRECAUTIONS_AT_THE_BORDERS = (
         "Precautions at the borders",
-        "Mesures de précaution aux frontières",
+        "Précautions aux frontières",
     )
     PROCESS_TO_INACTIVATE_THE_PATHOGENIC_AGENT = (
         "Process to inactivate the pathogenic agent in products or by-products",
@@ -183,19 +219,15 @@ class MesureDeControle(models.TextChoices):
     SCREENING = "Screening", "Dépistage"
     SELECTIVE_KILLING_AND_DISPOSAL = (
         "Selective killing and disposal",
-        "Abattage sélectif et élimination",
-    )
-    SLAUGHTER = (
-        "Slaughter",
-        "Abattage ciblé d’animaux infectés ou suspects",
+        "Abattage sanitaire sélectif (dépeuplement partiel)",
     )
     STAMPING_OUT = (
         "Stamping out",
-        "Abattage sanitaire total du foyer",
+        "Abattage sanitaire (dépeuplement)",
     )
     SURVEILLANCE_OUTSIDE_THE_RESTRICTED_ZONE = (
         "Surveillance outside the restricted zone",
-        "Surveillance hors de la zone de restriction",
+        "Surveillance en dehors de la zone de restriction",
     )
     SURVEILLANCE_WITHIN_THE_RESTRICTED_ZONE = (
         "Surveillance within the restricted zone",
@@ -210,8 +242,12 @@ class MesureDeControle(models.TextChoices):
         "Vaccination en réponse à un ou plusieurs foyers",
     )
     VACCINATION_PROHIBITED = "Vaccination prohibited", "Vaccination interdite"
-    VECTOR_SURVEILLANCE = "Vector surveillance", "Surveillance des vecteurs"
+    VECTOR_SURVEILLANCE = "Vector surveillance", "Surveillance vectorielle"
     ZONING = "Zoning", "Zonage"
+
+    @classproperty
+    def sorted_choices(cls):
+        return sorted(cls.choices, key=lambda choice: normalize(choice[1]))
 
 
 class TypeLieu(models.TextChoices):
@@ -285,6 +321,29 @@ class TypeDetenteur(models.TextChoices):
     PARTICULIER = "particulier", "Particulier"
 
 
+LIGHT_DISPLAY_HIDDEN_FIELDS = (
+    "context_suspicion",
+    "date_first_symptoms",
+    "human_involved",
+    "description",
+    "commentaire",
+    "date_apms",
+    "date_apdi",
+    "date_levee",
+    "date_d_zero",
+    "date_nd1",
+    "date_nd2",
+    "date_nd",
+    "foyer",
+    "numero_adis",
+    "date_notification_adis",
+    "date_cloture_adis",
+    "effectif_retenu",
+    "origine_infection",
+    "mesures_controle",
+)
+
+
 @reversion.register(follow=["analyses", "veterinaires", "especes_exposees"])
 class EvenementAnimal(
     AllowsSoftDeleteMixin,
@@ -309,8 +368,17 @@ class EvenementAnimal(
     createur = models.ForeignKey(Structure, on_delete=models.PROTECT, verbose_name="Structure créatrice")
     date_creation = models.DateTimeField(auto_now_add=True, verbose_name="Date de création")
     date_publication = models.DateTimeField(verbose_name="Date de publication", blank=True, null=True)
+    bsa_notified = models.BooleanField(default=False, verbose_name="Le BSA a reçu un email sur l'événement")
     decert_id = models.CharField(max_length=255, verbose_name="N° de la fiche dans DECERT", blank=True)
     import_id = models.CharField(max_length=255, verbose_name="N° identifiant unique dans l'import", blank=True)
+    csv_import = models.ForeignKey(
+        "sa.Import",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="evenements",
+        verbose_name="Import ayant créé l'événement",
+    )
 
     # Fields that determines the evenement global setup
     maladie = models.ForeignKey(Maladie, on_delete=models.PROTECT, related_name="cases", null=False)
@@ -347,7 +415,7 @@ class EvenementAnimal(
         verbose_name="Code INSEE",
         validators=[
             RegexValidator(
-                regex=r"^(?:\d{5}|2A\d{3}|2B\d{3})$",
+                regex=settings.RE_INSEE_CODE,
                 message="Le code INSEE doit contenir exactement 5 chiffres",
                 code="invalid_code_insee",
             ),
@@ -386,7 +454,7 @@ class EvenementAnimal(
         verbose_name="Code INSEE",
         validators=[
             RegexValidator(
-                regex=r"^(?:\d{5}|2A\d{3}|2B\d{3})$",
+                regex=settings.RE_INSEE_CODE,
                 message="Le code INSEE doit contenir exactement 5 chiffres",
                 code="invalid_code_insee",
             ),
@@ -404,7 +472,7 @@ class EvenementAnimal(
         verbose_name="Code INSEE de la commune",
         validators=[
             RegexValidator(
-                regex=r"^(?:\d{5}|2A\d{3}|2B\d{3})$",
+                regex=settings.RE_INSEE_CODE,
                 message="Le code INSEE doit contenir exactement 5 chiffres",
                 code="invalid_code_insee",
             ),
@@ -529,6 +597,12 @@ class EvenementAnimal(
         numero_evenement = last_fiche.numero_evenement + 1 if last_fiche else 1
         return annee_courante, numero_evenement
 
+    document_types_with_notifications = [
+        Document.TypeDocument.RAPPORT_ANALYSE,
+        Document.TypeDocument.RAPPORT_ENQUETE_EPIDEMIOLOGIQUE,
+        Document.TypeDocument.DOSSIER_INDEMNISATION,
+    ]
+
     @property
     def numero(self):
         return f"{self.maladie.acronym}-{self.numero_annee}.{self.numero_evenement}"
@@ -581,12 +655,18 @@ class EvenementAnimal(
             ("_prefetched_especes_exposees", self.especes_exposees.all()),
         ]
 
+    def publish(self):
+        from sa.notifications import notify_bsa
+
+        super().publish()
+        notify_bsa(self)
+
     def get_publish_success_message(self):
         return "Évènement publié avec succès"
 
     @property
     def mesures_controle_labels(self):
-        return ", ".join(sorted(MesureDeControle(d).label for d in self.mesures_controle))
+        return ", ".join(label for value, label in MesureDeControle.sorted_choices if value in self.mesures_controle)
 
     def get_allowed_document_types(self):
         return [
@@ -649,6 +729,18 @@ class EvenementAnimal(
     def get_cloture_confirm_message(self):
         return f"L'événement n°{self.numero} a bien été clôturé."
 
+    @functools.cached_property
+    def has_light_display(self):
+        # Falls back to the full display when a hidden block holds data
+        if not self.maladie.allows_light_display:
+            return False
+        return not (
+            any(getattr(self, field) not in (None, "", []) for field in LIGHT_DISPLAY_HIDDEN_FIELDS)
+            or self.especes_exposees.exists()
+            or self.veterinaires.exists()
+            or LienLibre.objects.for_object(self).exists()
+        )
+
     @property
     def show_detenteur_block(self):
         return self.statut_animal == StatutAnimal.DETENU
@@ -678,6 +770,14 @@ class EvenementAnimal(
     @property
     def typage_niveau_3_intitule(self):
         return self.maladie.intitule_typage_niveau_3
+
+    @property
+    def latitude(self):
+        return self.coordinates.y if self.coordinates else None
+
+    @property
+    def longitude(self):
+        return self.coordinates.x if self.coordinates else None
 
     @property
     def displayed_commune(self):

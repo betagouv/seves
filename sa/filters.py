@@ -13,7 +13,7 @@ from core.form_mixins import js_module
 from core.mixins import WithEtatMixin, normalize
 from core.models import Departement, Region
 from core.widgets import TreeselectCheckbox, TreeselectGroup, TreeselectItem
-from sa.forms.especes_concernees import EspeceTreeselectRadio
+from sa.forms.especes_concernees import EspeceTreeselectCheckbox
 from sa.models.analyse import Analyse, ResultatAnalyse
 from sa.models.evenement import ContexteSuspicion, StatutAnimal, StatutEvenement, TypeDetenteur, TypeLieu
 from sa.models.typage import TYPAGE_NIVEAU_2_VALUE_PREFIX, TYPAGE_NIVEAU_3_VALUE_PREFIX
@@ -90,12 +90,14 @@ class EvenementAnimalFilter(
         widget=TreeselectCheckbox(
             choices=Maladie.treeselect_choices_with_typages,
             attrs={"placeholder": "Rechercher", "min_search_length": 2},
+            auto_select_children=False,
         ),
     )
-    espece = django_filters.ModelChoiceFilter(
+    espece = django_filters.ModelMultipleChoiceFilter(
         label="Espèce",
         queryset=Espece.objects.all(),
-        widget=EspeceTreeselectRadio(attrs={"placeholder": "Rechercher"}),
+        distinct=False,
+        widget=EspeceTreeselectCheckbox(attrs={"placeholder": "Rechercher"}),
     )
     statut = django_filters.ChoiceFilter(
         label="Statut",

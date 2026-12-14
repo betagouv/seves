@@ -1,5 +1,8 @@
 {% load dsfr_tags widget_tweaks %}
 
+{% if form.espece_concernee %}
+    {% dsfr_form_field form.espece_concernee|set_data:"analyse-form-target:especeConcerneeSelect" %}
+{% endif %}
 {% dsfr_form_field form.maladie|set_data:"action:change->analyse-form#onMaladieChange" %}
 {% dsfr_form_field form.date_prelevement %}
 {% dsfr_form_field form.laboratoire|set_data:"analyse-form-target:laboratoireSelect"|set_data:"action:change->analyse-form#onLaboratoireChange" %}

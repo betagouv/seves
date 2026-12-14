@@ -16,6 +16,7 @@ from core.widgets import TreeselectRadio
 from sa.forms.fields import LatLonField
 from sa.models import Espece, Maladie
 from sa.models.evenement import (
+    LIGHT_DISPLAY_HIDDEN_FIELDS,
     ContexteSuspicion,
     EvenementAnimal,
     Foyer,
@@ -290,7 +291,7 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
         required=False, label="Origine de l'infection", choices=OrigineInfection.choices
     )
     mesures_controle = MultipleChoiceField(
-        choices=MesureDeControle.choices, label="Mesures de contrôle mises en œuvre", required=False
+        choices=MesureDeControle.sorted_choices, label="Mesures de contrôle mises en œuvre", required=False
     )
 
     typage_niveau_2 = forms.ChoiceField(required=False, choices=())
@@ -414,11 +415,13 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
         self.espece = kwargs.pop("espece")
         self.statut_animal = kwargs.pop("statut_animal")
         self.structure = kwargs.pop("structure")
+        self.has_light_display = kwargs.pop("has_light_display")
         super().__init__(*args, **kwargs)
         self._add_free_links(model=EvenementAnimal)
         self.fields["maladie"].initial = self.maladie_id
         self.maladie = Maladie.objects.get(id=self.maladie_id)
         self.maladie_object = self.maladie
+        self.espece_object = Espece.objects.get(id=self.espece)
         self._init_typage_fields()
         self.fields["espece"].initial = self.espece
         self.fields["statut_animal"].initial = self.statut_animal
@@ -463,6 +466,9 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
                 self.fields.pop(field)
 
         if self.show_detenteur_block is True:
+            self.fields["numero_identifiant_etablissement"].widget.attrs["placeholder"] = (
+                self.espece_object.identifiant_placeholder or Espece.IDENTIFIANT_PLACEHOLDER_DETENU
+            )
             if type_detenteur == TypeDetenteur.PARTICULIER:
                 self.fields["numero_identifiant_etablissement"].required = False
                 self.fields["nom_particulier"].required = True
@@ -473,6 +479,11 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
             self.fields.pop("type_detenteur")
             for field in self.Meta.detenteur_fields:
                 self.fields.pop(field)
+
+        if self.has_light_display:
+            # Fields of hidden blocks are left out so that their saved values are kept untouched
+            for field in (*LIGHT_DISPLAY_HIDDEN_FIELDS, "free_link"):
+                self.fields.pop(field, None)
 
         if not self.is_bound:
             for field in self.Meta.autocomplete_fields:
@@ -552,7 +563,8 @@ class EvenementAnimalForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionLoc
         if not self.instance.pk:
             self.instance.createur = self.user.agent.structure
         instance = super().save(commit)
-        self.save_free_links(instance)
+        if "free_link" in self.fields:
+            self.save_free_links(instance)
         return instance
 
     def clean(self):

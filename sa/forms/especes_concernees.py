@@ -2,16 +2,24 @@ from django import forms
 from dsfr.forms import DsfrBaseForm
 
 from core.fields import SEVESChoiceField
-from core.widgets import NumericTextInput, TreeselectRadio
+from core.widgets import NumericTextInput, TreeselectCheckbox, TreeselectRadio
 from sa.models import Espece
 from sa.models.especes_concernees import EspeceConcernee
 from sa.referentiels import situation_unite
 
 
-class EspeceTreeselectRadio(TreeselectRadio):
+class EspeceTreeselectMixin:
     def optgroups(self, name, values, attrs=None):
         self._choices = Espece.treeselect_choices_for_selection(values)
         return super().optgroups(name, values, attrs)
+
+
+class EspeceTreeselectRadio(EspeceTreeselectMixin, TreeselectRadio):
+    pass
+
+
+class EspeceTreeselectCheckbox(EspeceTreeselectMixin, TreeselectCheckbox):
+    pass
 
 
 class EspeceConcerneeForm(DsfrBaseForm, forms.ModelForm):
@@ -40,9 +48,20 @@ class EspeceConcerneeForm(DsfrBaseForm, forms.ModelForm):
         "type_elevage",
     )
 
-    def __init__(self, *args, situation_unite_rows=None, show_detenu_fields=True, **kwargs):
+    def __init__(
+        self,
+        *args,
+        situation_unite_rows=None,
+        show_detenu_fields=True,
+        identifiant_placeholders=None,
+        default_identifiant_placeholder=Espece.IDENTIFIANT_PLACEHOLDER_DETENU,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         self.show_detenu_fields = show_detenu_fields
+        self.identifiant_placeholders = identifiant_placeholders or {}
+        self.default_identifiant_placeholder = default_identifiant_placeholder
+        self.fields["identifiant"].widget.attrs["placeholder"] = self.identifiant_placeholder
         if not show_detenu_fields:
             for field_name in self.DETENU_FIELDS:
                 self.fields.pop(field_name)
@@ -59,6 +78,11 @@ class EspeceConcerneeForm(DsfrBaseForm, forms.ModelForm):
             self.initial.setdefault("mode_elevage", self.instance.mode_elevage)
             self.initial.setdefault("type_production", self.instance.type_production)
             self.initial.setdefault("type_elevage", self.instance.type_elevage)
+
+    @property
+    def identifiant_placeholder(self):
+        espece_id = str(self["espece"].value() or "")
+        return self.identifiant_placeholders.get(espece_id) or self.default_identifiant_placeholder
 
     def has_changed(self):
         return self.always_save or super().has_changed()

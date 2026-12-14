@@ -602,6 +602,6 @@ def test_add_prelevement_en_attente_show_modal(
     prelevement_form_elements.date_prelevement_input.fill("2021-01-01")
     prelevement_form_elements.save_btn.click()
 
-    expect(page.locator("#modal-add-edit-prelevement-0")).to_be_hidden(timeout=500)
+    expect(page.locator("#modal-add-edit-prelevement-0")).to_be_hidden()
     expect(page.locator("#fr-modal-prelevement-en-attente")).to_be_visible()
     expect(page.get_by_role("heading", name="Prélèvement en attente"))

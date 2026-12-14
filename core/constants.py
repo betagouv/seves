@@ -12,6 +12,7 @@ from dsfr.enums import ExtendedChoices, enum_property
 AC_STRUCTURE = "AC/DAC/DGAL"
 MUS_STRUCTURE = "MUS"
 BSV_STRUCTURE = "SAS/SDSPV/BSV"
+BSA_STRUCTURE = "SAS/SDSBEA/BSA"
 SEVES_STRUCTURE = "Seves"
 SERVICE_ACCOUNT_NAME = "service_account"
 SV_DOMAIN = "Santé des végétaux"
@@ -20,6 +21,8 @@ SA_DOMAIN = "Santé animale"
 SSA_STRUCTURES = [MUS_STRUCTURE, "BEAD", "BETD", "BPMED", "BAMRA", "BEPIAS", "BIB", "SIVEP", "BICMA", "BPRSE", "BSA"]
 TIAC_STRUCTURES = [MUS_STRUCTURE, "BEAD", "BETD", "BPMED", "BAMRA", "BEPIAS", "BIB", "SIVEP", "BICMA", "BPRSE", "BSA"]
 UNREAD_MESSAGES_TRACKING_START_DATE = datetime(2026, 10, 22, tzinfo=UTC)
+
+RECIPIENTS_TREESELECT_FLAG = "recipients_treeselect"
 
 REGIONS = [
     "Auvergne-Rhône-Alpes",

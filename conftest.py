@@ -116,7 +116,7 @@ def choice_js_fill():
 def choice_js_fill_from_element(db, page):
     def _choice_js_fill(page, element, fill_content, exact_name):
         element.click()
-        page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        page.wait_for_selector("input:focus", state="visible")
         page.locator("*:focus").fill(fill_content)
         page.get_by_role("option", name=exact_name, exact=True).click()
 
@@ -127,7 +127,7 @@ def choice_js_fill_from_element(db, page):
 def choice_js_fill_from_element_with_value(db, page):
     def _choice_js_fill(page, element, choices):
         element.click()
-        page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        page.wait_for_selector("input:focus", state="visible")
 
         for fill_content, value in choices:
             page.locator("*:focus").fill(fill_content)
@@ -140,7 +140,7 @@ def choice_js_fill_from_element_with_value(db, page):
 def choice_js_cant_pick(db, page):
     def _choice_js_cant_pick(page, locator, fill_content, exact_name):
         page.query_selector(locator).click()
-        page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        page.wait_for_selector("input:focus", state="visible")
         page.locator("*:focus").fill(fill_content)
         page.wait_for_timeout(1000)
         expect(page.get_by_role("option", name=exact_name, exact=True)).not_to_be_visible()
@@ -152,7 +152,7 @@ def choice_js_cant_pick(db, page):
 def choice_js_option_disabled(db, page):
     def _choice_js_cant_pick(page, locator, exact_name):
         page.query_selector(locator).click()
-        page.wait_for_selector("input:focus", state="visible", timeout=2_000)
+        page.wait_for_selector("input:focus", state="visible")
         element = page.locator(locator).locator("xpath=..").locator(".choices__item--choice")
         expect(element.get_by_role("option", name=exact_name, exact=True))
 

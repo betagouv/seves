@@ -179,7 +179,7 @@ def test_evenement_animal_list_filter_by_espece_courante(live_server, page: Page
 
     search_page = EvenementListPage(page, live_server.url)
     search_page.navigate()
-    search_page.select_espece(espece)
+    search_page.select_especes(espece)
     search_page.submit_search()
 
     expect(search_page.row(matching.numero)).to_be_visible()
@@ -193,12 +193,40 @@ def test_evenement_animal_list_filter_by_autre_espece(live_server, page: Page):
 
     search_page = EvenementListPage(page, live_server.url)
     search_page.navigate()
-    search_page.select_espece(espece)
+    search_page.select_especes(espece)
     search_page.submit_search()
 
     expect(search_page.row(matching.numero)).to_be_visible()
     expect(search_page.row(other.numero)).to_have_count(0)
     expect(search_page.espece_treeselect.main_button).to_have_text(espece.name)
+
+
+def test_evenement_animal_list_filter_by_several_especes(live_server, page: Page):
+    maladie = MaladieFactory()
+    espece_courante = EspeceFactory(is_highlighted=True)
+    autre_espece = EspeceFactory(is_highlighted=False)
+    matching_espece_courante = EvenementAnimalFactory(maladie=maladie, espece=espece_courante)
+    matching_autre_espece = EvenementAnimalFactory(maladie=maladie, espece=autre_espece)
+    other_espece = EvenementAnimalFactory(maladie=maladie)
+    other_maladie = EvenementAnimalFactory(maladie=MaladieFactory(), espece=espece_courante)
+
+    search_page = EvenementListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.select_maladie(maladie)
+    search_page.select_especes(espece_courante, autre_espece)
+    search_page.submit_search()
+
+    expect(search_page.row(matching_espece_courante.numero)).to_be_visible()
+    expect(search_page.row(matching_autre_espece.numero)).to_be_visible()
+    expect(search_page.row(other_espece.numero)).to_have_count(0)
+    expect(search_page.row(other_maladie.numero)).to_have_count(0)
+    expect(search_page.espece_treeselect.main_button).to_have_text("2 éléments")
+
+    search_page.espece_treeselect.uncheck_by_tag(autre_espece.name)
+    search_page.submit_search()
+
+    expect(search_page.row(matching_espece_courante.numero)).to_be_visible()
+    expect(search_page.row(matching_autre_espece.numero)).to_have_count(0)
 
 
 def test_evenement_animal_list_autres_especes_with_long_names_do_not_overlap(live_server, page: Page):
@@ -231,7 +259,7 @@ def test_evenement_animal_list_autres_especes_with_long_names_do_not_overlap(liv
     for box, next_box in pairwise(boxes):
         assert box["bottom"] <= next_box["top"]
 
-    search_page.select_espece(especes[1])
+    search_page.select_especes(especes[1])
     search_page.submit_search()
     expect(search_page.row(matching.numero)).to_be_visible()
     expect(search_page.espece_treeselect.main_button).to_have_text(especes[1].name)

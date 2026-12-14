@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 import functools
 from functools import cached_property
+import re
 
 from playwright.sync_api import Error as PlaywrightError, Locator, Page, expect
 
@@ -67,10 +68,14 @@ class ChoiceJSPage:
         self.click_zone.click()
         expect(self.dropdown).to_be_visible()
 
+    def css_text(self, val):
+        val = re.sub(r"\s+", " ", val.strip())
+        return '"' + val.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
     def _get_selected_option(self, exact_name):
         return self.choice_widget.locator(
             ".choices__list.choices__list--single,.choices__list.choices__list--multiple"
-        ).get_by_role("option", name=exact_name)
+        ).locator(f".choices__item:text-is({self.css_text(exact_name)})")
 
     def _check_selection(self, exact_name, check_selection):
         if callable(check_selection):
@@ -127,18 +132,26 @@ class TreeselectPage:
         self.page = page
         self.container = container
 
+    def _wait_for_display_updates(self):
+        # DSFR disclose/conceal are queued to the next frame rendering, wait for a couple of frames
+        self.page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+
     @playwright_repeatable
     def open_treeselect(self):
+        self._wait_for_display_updates()
         if self.options_container.is_visible():
             return
         self.main_button.click()
+        self._wait_for_display_updates()
         expect(self.options_container).to_be_visible()
 
     @playwright_repeatable
     def close_treeselect(self):
+        self._wait_for_display_updates()
         if not self.options_container.is_visible():
             return
         self.main_button.click()
+        self._wait_for_display_updates()
         expect(self.options_container).not_to_be_visible()
 
     @contextmanager
@@ -187,8 +200,10 @@ class TreeselectPage:
 
         @playwright_repeatable
         def do_close():
+            self._wait_for_display_updates()
             if collapse.is_visible():
                 button.click()
+                self._wait_for_display_updates()
                 expect(collapse).not_to_be_visible()
 
         do_close()

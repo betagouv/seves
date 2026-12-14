@@ -8,7 +8,7 @@ from playwright.sync_api import Locator, Page, expect
 import pytest
 
 from core.models import Agent, Structure
-from core.tests.pages import playwright_repeatable
+from core.tests.pages import TreeselectPage, playwright_repeatable
 
 
 class BaseDocumentPage(ABC):
@@ -74,11 +74,13 @@ class BaseDocumentPage(ABC):
         # There's a bug in Chrome where the event is never dispatched again if the field is not reset
         self.page.get_by_test_id("filechooser-link").set_input_files([])
 
-    def add_basic_document(self, suffix="", *, close=True, document: Path | str | None = None):
+    def add_basic_document(
+        self, suffix="", *, close=True, document: Path | str | None = None, document_type="Autre document"
+    ):
         self.open_document_modal()
 
         # Open file chooser and select file
-        self.set_global_document_type("Autre document")
+        self.set_global_document_type(document_type)
 
         document = Path(document or settings.BASE_DIR / "static/images/login.jpeg").resolve()
         document_name = document.name
@@ -94,7 +96,7 @@ class BaseDocumentPage(ABC):
 
         # Accordion title changed so we must reselect
         accordion = self.page.locator(".fr-accordion", has_text=document_name)
-        accordion.locator('[name$="document_type"]').last.select_option("Autre document")
+        accordion.locator('[name$="document_type"]').last.select_option(document_type)
         accordion.locator('[name$="description"]').last.fill(f"Ma description {suffix}")
         if close:
             self.validate_document_modal()
@@ -184,6 +186,10 @@ class BaseMessagePage(BaseDocumentPage, ListOfMessagesPage, ABC):
     def recipients_locator(self):
         return f'{self.container_id} label[for="id_recipients"] ~ div.choices'
 
+    @property
+    def recipients_treeselect(self):
+        return TreeselectPage(self.page, self.page.locator("#fr-treeselect-id_recipients"))
+
     def new_message(self):
         self.page.get_by_test_id("element-actions").click()
         self.page.locator(".fr-menu__list").get_by_role("link", name="Message", exact=True).click()
@@ -205,7 +211,7 @@ class BaseMessagePage(BaseDocumentPage, ListOfMessagesPage, ABC):
 
     def new_compte_rendu(self):
         self.page.get_by_test_id("element-actions").click()
-        self.page.get_by_role("link", name="Compte rendu sur demande d'intervention").click()
+        self.page.get_by_role("link", name="Compte-rendu d'intervention").click()
         self.page.wait_for_timeout(600)
 
     def new_demande_intervention(self):
@@ -501,32 +507,38 @@ class WithMassActionsPage:
         self.selection_banner.get_by_role("button", name="correspondant aux filtres").click()
 
     @property
-    def fin_de_suivi_modal(self):
-        return self.page.locator("#modal-fin-suivi")
+    def mass_action_modal(self):
+        return self.page.locator("#modal-mass-action")
 
     @property
-    def fin_de_suivi_modal_content(self):
-        return self.fin_de_suivi_modal.locator('[data-mass-actions-target="modalContent"]')
+    def mass_action_modal_content(self):
+        return self.mass_action_modal.locator('[data-mass-actions-target="modalContent"]')
 
     @property
-    def fin_de_suivi_submit_button(self):
-        return self.fin_de_suivi_modal.locator('[data-mass-actions-target="submit"]')
+    def mass_action_submit_button(self):
+        return self.mass_action_modal.locator('[data-mass-actions-target="submit"]')
 
     @property
-    def fin_de_suivi_cancel_button(self):
-        return self.fin_de_suivi_modal.locator('[data-mass-actions-target="cancel"]')
+    def mass_action_cancel_button(self):
+        return self.mass_action_modal.locator('[data-mass-actions-target="cancel"]')
 
     @property
-    def fin_de_suivi_close_button(self):
-        return self.fin_de_suivi_modal.locator('[data-mass-actions-target="close"]')
+    def mass_action_close_button(self):
+        return self.mass_action_modal.locator('[data-mass-actions-target="close"]')
+
+    def open_mass_action_modal(self, action_name):
+        self.open_mass_actions()
+        self.mass_actions_dropdown.get_by_role("button", name=action_name).click()
+        expect(self.mass_action_modal).to_be_visible()
 
     def open_fin_de_suivi_modal(self):
-        self.open_mass_actions()
-        self.mass_actions_dropdown.get_by_role("button", name="Signaler la fin de suivi").click()
-        expect(self.fin_de_suivi_modal).to_be_visible()
+        self.open_mass_action_modal("Signaler la fin de suivi")
 
-    def confirm_fin_de_suivi(self):
-        self.fin_de_suivi_submit_button.click()
+    def open_reprise_suivi_modal(self):
+        self.open_mass_action_modal("Reprendre le suivi")
+
+    def confirm_mass_action(self):
+        self.mass_action_submit_button.click()
 
     @property
     def cloture_modal(self):

@@ -15,6 +15,14 @@ class Analyse(models.Model):
     evenement = models.ForeignKey(
         "sa.EvenementAnimal", on_delete=models.CASCADE, verbose_name="Événement", related_name="analyses"
     )
+    espece_concernee = models.ForeignKey(
+        "sa.EspeceConcernee",
+        on_delete=models.SET_NULL,
+        verbose_name="Espèce concernée",
+        related_name="analyses",
+        null=True,
+        blank=True,
+    )
     maladie = models.ForeignKey("sa.Maladie", on_delete=models.PROTECT, verbose_name="Maladie", related_name="analyses")
     date_prelevement = models.DateField(verbose_name="Date du prélèvement")
     date_resultat = models.DateField(verbose_name="Date du résultat", blank=True, null=True)

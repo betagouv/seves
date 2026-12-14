@@ -1,7 +1,9 @@
 import datetime
 from functools import cached_property
 import io
+from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.contenttypes.models import ContentType
@@ -10,7 +12,6 @@ from django.forms.models import model_to_dict
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils.http import urlencode
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from django.views.generic.edit import ModelFormMixin, ProcessFormView
@@ -27,11 +28,14 @@ from core.mixins import (
     WithFormsetInvalidMixin,
     WithFreeLinksListInContextMixin,
 )
+from core.models import Export
 from sa.forms.evenement import EvenementAnimalForm, MassActionForm
 from sa.formsets import AnalyseFormSet, EspeceConcerneeFormSet, VeterinaireFormSet
 from sa.models import Espece, EvenementAnimal, Maladie
 from sa.models.evenement import StatutAnimal, TypeDetenteur
+from sa.notifications import notify_bsa
 
+from ..tasks import export_sa_task
 from .mixins import WithFilteredListMixin
 
 
@@ -51,6 +55,7 @@ class EvenementListView(WithFilteredListMixin, MediaDefiningMixin, ListView):
         context = super().get_context_data(**kwargs)
         context["filter"] = self.filter
         context["total_object_count"] = self.get_raw_queryset().count()
+        context["voluminous_extract_threshold"] = settings.VOLUMINOUS_EXTRACT_THRESHOLD
 
         for evenement in context["evenementanimal_list"]:
             etat_data = evenement.get_etat_data_from_fin_de_suivi(evenement.has_fin_de_suivi)
@@ -83,7 +88,12 @@ class EvenementAnimalBaseView(
         return AnalyseFormSet(**self.get_analyse_formset_kwargs())
 
     def get_analyse_formset_kwargs(self):
-        kwargs = {"form_kwargs": {"maladie_initial": self.request.GET.get("maladie")}}
+        kwargs = {
+            "form_kwargs": {
+                "maladie_initial": self.request.GET.get("maladie"),
+                "especes_concernees_formset": None if self.has_light_display else self.especes_concernees_formset,
+            }
+        }
         if self.object:
             kwargs["instance"] = self.object
         if self.request.POST:
@@ -132,19 +142,27 @@ class EvenementAnimalBaseView(
         except (ValueError, EvenementAnimal.DoesNotExist):
             raise Http404("Évènement animal non trouvé")
 
+    @cached_property
+    def has_light_display(self):
+        raise NotImplementedError
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["has_light_display"] = self.has_light_display
+        return kwargs
+
     def get_media(self, **context_data) -> Media:
-        return (
-            context_data["form"].media
-            + self.analyse_formset.media
-            + self.veterinaire_formset.media
-            + self.especes_concernees_formset.media
-        )
+        media = context_data["form"].media + self.analyse_formset.media
+        if not self.has_light_display:
+            media += self.veterinaire_formset.media + self.especes_concernees_formset.media
+        return media
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["analyse_formset"] = self.analyse_formset
-        context["veterinaire_formset"] = self.veterinaire_formset
-        context["especes_concernees_formset"] = self.especes_concernees_formset
+        if not self.has_light_display:
+            context["veterinaire_formset"] = self.veterinaire_formset
+            context["especes_concernees_formset"] = self.especes_concernees_formset
         return context
 
     def post(self, request, *args, **kwargs):
@@ -158,14 +176,14 @@ class EvenementAnimalBaseView(
                 "Erreur dans le formulaire analyse",
             )
 
-        if not self.veterinaire_formset.is_valid():
+        if not self.has_light_display and not self.veterinaire_formset.is_valid():
             return self.formset_invalid(
                 self.veterinaire_formset,
                 "Erreurs dans le(s) formulaire(s) Vétérinaire",
                 "Erreur dans le formulaire vétérinaire",
             )
 
-        if not self.especes_concernees_formset.is_valid():
+        if not self.has_light_display and not self.especes_concernees_formset.is_valid():
             return self.formset_invalid(
                 self.especes_concernees_formset,
                 "Erreurs dans le(s) formulaire(s) espèces concernées et exposées",
@@ -178,15 +196,19 @@ class EvenementAnimalBaseView(
         return self.form_valid(form)
 
     def form_valid(self, form):
+        was_draft = self.object is None or self.object.is_draft
         self.object = form.save()
+        if not self.has_light_display:
+            # Especes concernees must be saved first, as they may be linked to veterinaires and analyses
+            self.especes_concernees_formset.instance = self.object
+            self.especes_concernees_formset.save()
+            self.veterinaire_formset.instance = self.object
+            self.veterinaire_formset.save()
         self.analyse_formset.instance = self.object
         self.analyse_formset.save()
-        # Especes concernees must be saved first, as they may be linked to veterinaires
-        self.especes_concernees_formset.instance = self.object
-        self.especes_concernees_formset.save()
-        self.veterinaire_formset.instance = self.object
-        self.veterinaire_formset.save()
         self.add_user_contacts(self.object)
+        if was_draft or "statut_evenement" in form.changed_data:
+            notify_bsa(self.object)
         messages.success(self.request, self.get_success_message())
         return HttpResponseRedirect(self.object.get_absolute_url())
 
@@ -209,6 +231,14 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
     def should_copy_evenement_source(self):
         return self.evenement_source is not None and self.request.method == "GET"
 
+    @cached_property
+    def maladie(self):
+        return Maladie.objects.get(pk=self.request.GET.get("maladie"))
+
+    @cached_property
+    def has_light_display(self):
+        return self.maladie.allows_light_display
+
     def get_initial(self):
         initial = super().get_initial()
         if self.should_copy_evenement_source:
@@ -224,7 +254,13 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
         kwargs = super().get_analyse_formset_kwargs()
         if self.should_copy_evenement_source:
             analyses = self.evenement_source.analyses.exclude(maladie=self.evenement_source.maladie)
-            kwargs["initial"] = [model_to_dict(analyse, exclude=["id", "evenement"]) for analyse in analyses]
+            kwargs["initial"] = [
+                {
+                    **model_to_dict(analyse, exclude=["id", "evenement", "espece_concernee"]),
+                    "espece_concernee": self.especes_concernees_source_prefixes_by_pk.get(analyse.espece_concernee_id),
+                }
+                for analyse in analyses
+            ]
         return kwargs
 
     @cached_property
@@ -234,13 +270,17 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
             key=lambda espece_concernee: espece_concernee.espece_id != self.evenement_source.espece_id,
         )
 
+    @cached_property
+    def especes_concernees_source_prefixes_by_pk(self):
+        return {
+            espece_concernee.pk: self.especes_concernees_formset.add_prefix(index)
+            for index, espece_concernee in enumerate(self.especes_concernees_source)
+        }
+
     def get_veterinaire_formset_kwargs(self):
         kwargs = super().get_veterinaire_formset_kwargs()
         if self.should_copy_evenement_source:
-            prefixes_by_pk = {
-                espece_concernee.pk: self.especes_concernees_formset.add_prefix(index)
-                for index, espece_concernee in enumerate(self.especes_concernees_source)
-            }
+            prefixes_by_pk = self.especes_concernees_source_prefixes_by_pk
             kwargs["initial"] = [
                 {
                     **model_to_dict(veterinaire, exclude=["id", "evenement", "especes_concernees"]),
@@ -281,7 +321,7 @@ class EvenementAnimalCreationView(EvenementAnimalBaseView, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["maladie"] = Maladie.objects.get(pk=self.request.GET.get("maladie"))
+        context["maladie"] = self.maladie
         context["espece"] = Espece.objects.get(pk=self.request.GET.get("espece"))
         context["statut_animal"] = StatutAnimal(self.request.GET.get("statut_animal"))
         if self.evenement_source:
@@ -312,6 +352,10 @@ class EvenementAnimalUpdateView(UserPassesTestMixin, EvenementAnimalBaseView, Up
         if not hasattr(self, "object") or self.object is None:
             self.object = super().get_object(queryset)
         return self.object
+
+    @cached_property
+    def has_light_display(self):
+        return self.object.has_light_display
 
     def get_initial(self):
         initial = super().get_initial()
@@ -441,3 +485,24 @@ class EvenementAnimalDocumentExportView(WithDocumentExportContextMixin, UserPass
 
     def test_func(self):
         return self.object.can_user_access(self.request.user)
+
+
+class CSVExportView(WithFilteredListMixin, View):
+    http_method_names = ["post"]
+
+    def get_export_task(self):
+        return export_sa_task
+
+    def get_success_url(self):
+        return reverse("sa:evenement-liste")
+
+    def post(self, request):
+        queryset = self.get_queryset()
+        task = Export.objects.create(object_ids=list(queryset.values_list("id", flat=True)), user=request.user)
+        self.get_export_task().delay_on_commit(task.id)
+        messages.success(
+            request, "Votre demande d'export a bien été enregistrée, vous recevrez un mail quand le fichier sera prêt."
+        )
+        allowed_keys = list(self.filter.get_filters().keys()) + ["order_by", "order_dir"]
+        allowed_params = {k: v for k, v in request.GET.items() if k in allowed_keys}
+        return HttpResponseRedirect(f"{self.get_success_url()}?{urlencode(allowed_params)}")

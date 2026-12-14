@@ -1,0 +1,15 @@
+.truncated-text__hidden:not([hidden]) {
+    display: inline;
+}
+
+@media print {
+    .truncated-text__hidden {
+        display: inline !important;
+        content-visibility: visible !important;
+    }
+
+    .truncated-text__ellipsis,
+    .truncated-text__toggle {
+        display: none !important;
+    }
+}

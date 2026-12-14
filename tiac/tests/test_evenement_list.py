@@ -357,6 +357,36 @@ def test_can_filter_by_numero_rasff(live_server, mocked_authentification_user, p
     expect(page.get_by_text(not_to_be_found_2.numero, exact=True)).not_to_be_visible()
 
 
+def test_can_filter_by_with_numero_rasff(live_server, page: Page):
+    with_rasff_1 = InvestigationTiacFactory(numero_annee=2020, numero_rasff="111111")
+    with_rasff_2 = EvenementSimpleFactory(numero_annee=2021, numero_rasff="2024.1234")
+    without_rasff_1 = InvestigationTiacFactory(numero_annee=2022, numero_rasff="")
+    without_rasff_2 = EvenementSimpleFactory(numero_annee=2023, numero_rasff="")
+
+    search_page = EvenementListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.open_sidebar()
+    search_page.select_with_numero_rasff("oui")
+    expect(search_page.numero_rasff).to_be_disabled()
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(with_rasff_1.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(with_rasff_2.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rasff_1.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(without_rasff_2.numero, exact=True)).not_to_be_visible()
+
+    search_page.open_sidebar()
+    search_page.select_with_numero_rasff("non")
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(without_rasff_1.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rasff_2.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(with_rasff_1.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(with_rasff_2.numero, exact=True)).not_to_be_visible()
+
+
 def test_can_filter_by_numero_sivss(live_server, mocked_authentification_user, page: Page):
     to_be_found_1 = InvestigationTiacFactory(numero_annee=2020, numero_sivss="111111")
     not_to_be_found_1 = EvenementSimpleFactory(numero_annee=2021)

@@ -1,4 +1,4 @@
-{% load or_empty_value_tag dsfr_tags %}
+{% load or_empty_value_tag dsfr_tags truncated_text %}
 <div class="white-container detail-content">
   <h2 class="fr-h6">Le contexte</h2>
   <div class="fr-container--fluid">
@@ -43,7 +43,7 @@
         <div class="fr-container--fluid">
           <div class="fr-grid-row fr-grid-row--gutters">
             <div class="fr-col-5 bold">Contenu du signalement</div>
-            <div class="fr-col-7">{{ object.contenu|linebreaksbr }}</div>
+            <div class="fr-col-7">{% truncated_text object.contenu label="Contenu du signalement" %}</div>
           </div>
         </div>
       </div>

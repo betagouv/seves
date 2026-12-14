@@ -16,16 +16,16 @@ class ImportController extends Controller {
         "submit",
         "dropZone",
         "result",
-        "eligible",
-        "ignored",
         "submitCreate",
-        "done",
-        "errorCount",
         "resultCreation",
         "error",
         "errorText",
         "description",
-        "read",
+        "errorDetails",
+        "errorDetailsContent",
+        "count",
+        "skippedDeletionsWarning",
+        "nothingToImport",
     ]
     static values = {url: String}
 
@@ -54,6 +54,15 @@ class ImportController extends Controller {
         this.onFileSelect()
     }
 
+    reset() {
+        this.fileTarget.value = ""
+        this.onFileSelect()
+        this.dropZoneTarget.classList.remove("fr-hidden")
+        this.descriptionTarget.classList.add("fr-hidden")
+        this.errorDetailsTarget.classList.add("fr-hidden")
+        this.errorDetailsContentTarget.replaceChildren()
+    }
+
     onFileSelect() {
         const file = this.fileTarget.files[0]
         this.fileNameTarget.textContent = file?.name ?? ""
@@ -73,6 +82,26 @@ class ImportController extends Controller {
         this.errorTarget.classList.remove("fr-hidden")
     }
 
+    showErrorTable(errors) {
+        if (!errors?.length) return
+        this.errorDetailsTarget.classList.remove("fr-hidden")
+
+        for (const error of errors) {
+            const row = this.errorDetailsContentTarget.insertRow()
+
+            for (const key of ["line", "id", "field", "value", "message"]) {
+                row.insertCell().textContent = error[key] ?? ""
+            }
+        }
+    }
+
+    /** @param {Object<string, number>} data */
+    fillCounts(data) {
+        for (const count of this.countTargets) {
+            if (count.dataset.field in data) count.textContent = data[count.dataset.field]
+        }
+    }
+
     async onSubmit() {
         const body = new FormData()
         body.append("file", this.fileTarget.files[0])
@@ -89,14 +118,16 @@ class ImportController extends Controller {
         const data = await this.getData(response)
         if (!data) return
 
-        this.eligibleTarget.textContent = data.eligible
-        this.ignoredTarget.textContent = data.ignored
-        this.readTarget.textContent = data.read
+        const hasValidRows = data.to_create + data.to_update + data.unchanged > 0
+        this.fillCounts(data)
+        this.skippedDeletionsWarningTarget.classList.toggle("fr-hidden", !data.skipped_deletions)
+        this.nothingToImportTarget.classList.toggle("fr-hidden", hasValidRows)
         this.resultTarget.classList.remove("fr-hidden")
-        this.submitCreateTarget.classList.remove("fr-hidden")
+        this.submitCreateTarget.classList.toggle("fr-hidden", !hasValidRows)
         this.submitTarget.classList.add("fr-hidden")
         this.dropZoneTarget.classList.add("fr-hidden")
         this.descriptionTarget.classList.remove("fr-hidden")
+        this.showErrorTable(data.errors)
     }
 
     async onSubmitForCreation() {
@@ -117,8 +148,7 @@ class ImportController extends Controller {
             return
         }
 
-        this.doneTarget.textContent = data.done
-        this.errorCountTarget.textContent = data.errors
+        this.fillCounts(data)
         this.resultCreationTarget.classList.remove("fr-hidden")
         this.resultTarget.classList.add("fr-hidden")
     }

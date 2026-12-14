@@ -5,7 +5,9 @@ import pytest
 from core.factories import ContactAgentFactory, ContactStructureFactory
 from core.models import Message
 from core.pages import CreateMessagePage
+from core.tests.generic_tests.fin_suivi import generic_test_notify_fin_de_suivi_exclude_inactive_users
 from core.tests.generic_tests.messages import (
+    generic_test_can_add_all_structures_of_a_region_at_once,
     generic_test_can_add_and_see_demande_intervention_in_new_tab_without_document,
     generic_test_can_add_and_see_message_in_new_tab_without_document,
     generic_test_can_add_and_see_message_with_rich_text_editor,
@@ -48,6 +50,11 @@ from tiac.models import InvestigationTiac
 def test_can_add_and_see_message_without_document(live_server, page: Page, choice_js_fill):
     evenement = InvestigationTiacFactory(etat=InvestigationTiac.Etat.EN_COURS)
     generic_test_can_add_and_see_message_without_document(live_server, page, choice_js_fill, evenement)
+
+
+def test_can_add_all_structures_of_a_region_at_once(live_server, page: Page):
+    evenement = InvestigationTiacFactory(etat=InvestigationTiac.Etat.EN_COURS)
+    generic_test_can_add_all_structures_of_a_region_at_once(live_server, page, evenement)
 
 
 def test_can_add_and_see_message_with_rich_text_editor(live_server, page: Page, choice_js_fill):
@@ -123,7 +130,7 @@ def test_can_add_and_see_compte_rendu_in_new_tab(live_server, page: Page, choice
     page.goto(f"{live_server.url}{evenement.get_absolute_url()}")
     message_page = CreateMessagePage(page)
     message_page.new_compte_rendu()
-    expect(page.get_by_text("Nouveau compte rendu sur demande d'intervention")).to_be_visible()
+    expect(page.get_by_text("Nouveau compte-rendu d'intervention")).to_be_visible()
     message_page.add_basic_message_content()
     message_page.pick_recipient(mus_contact.structure, choice_js_fill)
     message_page.pick_recipient_copy(contact_copy_agent.agent, choice_js_fill)
@@ -135,7 +142,7 @@ def test_can_add_and_see_compte_rendu_in_new_tab(live_server, page: Page, choice
     assert message_page.message_sender_in_table() == "Structure Test"
     assert message_page.message_recipient_in_table() == "MUS"
     assert message_page.message_title_in_table() == "Title of the message"
-    assert message_page.message_type_in_table() == "Compte rendu sur demande d'intervention"
+    assert message_page.message_type_in_table() == "Compte-rendu d'intervention"
 
     message = evenement.messages.get()
     assert message.recipients_copy.all().count() == 2
@@ -301,3 +308,9 @@ def test_can_search_in_message_list(live_server, page: Page):
 def test_cant_see_messages_in_internal_state(live_server, page: Page, mocked_authentification_user):
     evenement = InvestigationTiacFactory(etat=InvestigationTiac.Etat.EN_COURS)
     generic_test_cant_see_messages_in_internal_state(live_server, page, mocked_authentification_user, evenement)
+
+
+@pytest.mark.django_db
+def test_notify_fin_de_suivi(mailoutbox):
+    evenement = InvestigationTiacFactory(etat=InvestigationTiac.Etat.EN_COURS)
+    generic_test_notify_fin_de_suivi_exclude_inactive_users(mailoutbox, evenement)

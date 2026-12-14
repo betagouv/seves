@@ -79,6 +79,8 @@ def test_can_cloturer_investigation_if_last_remaining_structure(
     ac_structure = mus_contact.structure
     evenement = InvestigationTiacFactory(etat=InvestigationTiac.Etat.EN_COURS, createur=ac_structure)
     mocked_authentification_user.agent.structure = ac_structure
+    mocked_authentification_user.is_active = True
+    mocked_authentification_user.save()
     evenement.contacts.add(mus_contact)
 
     details_page = InvestigationTiacDetailsPage(page, live_server.url)

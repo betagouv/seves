@@ -43,6 +43,32 @@ class DescriptionType(models.TextChoices):
     )
 
 
+LIGHT_DISPLAY_MALADIE_ACRONYMS = ("FCO", "MHE")
+BSA_NOTIFIED_ON_SUSPICION_MALADIE_ACRONYMS = (
+    "AIE",
+    "AIS",
+    "AVE",
+    "CVC",
+    "DNC",
+    "FA",
+    "CHAR",
+    "FVR",
+    "EBO",
+    "AUJ",
+    "MN",
+    "NHE",
+    "NHI",
+    "PPCB",
+    "PPR",
+    "PE",
+    "PPA",
+    "PPC",
+    "PPCC",
+    "RAG",
+    "SHV",
+)
+
+
 class Maladie(models.Model):
     name = models.CharField(max_length=255, verbose_name="Nom", unique=True)
     acronym = models.CharField(max_length=5, verbose_name="Acronyme")
@@ -173,6 +199,14 @@ class Maladie(models.Model):
     @classproperty
     def all_treeselect_choices(cls):
         return lazy(cls._build_all_treeselect_choices, tuple)()
+
+    @property
+    def allows_light_display(self):
+        return self.acronym in LIGHT_DISPLAY_MALADIE_ACRONYMS
+
+    @property
+    def is_bsa_notified_on_suspicion(self):
+        return self.acronym in BSA_NOTIFIED_ON_SUSPICION_MALADIE_ACRONYMS
 
     @property
     def show_mesures_first_row(self):

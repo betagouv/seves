@@ -112,10 +112,24 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
     def _situation_unite_rows(self):
         return situation_unite.fetch_rows()
 
+    @cached_property
+    def identifiant_placeholders(self):
+        if self.statut_animal == StatutAnimal.SAUVAGE:
+            return {}
+        return Espece.identifiant_placeholders()
+
+    @property
+    def default_identifiant_placeholder(self):
+        if self.statut_animal == StatutAnimal.SAUVAGE:
+            return Espece.IDENTIFIANT_PLACEHOLDER_SAUVAGE
+        return Espece.IDENTIFIANT_PLACEHOLDER_DETENU
+
     def get_form_kwargs(self, index):
         kwargs = super().get_form_kwargs(index)
         kwargs["situation_unite_rows"] = self._situation_unite_rows
         kwargs["show_detenu_fields"] = self.show_detenu_fields
+        kwargs["identifiant_placeholders"] = self.identifiant_placeholders
+        kwargs["default_identifiant_placeholder"] = self.default_identifiant_placeholder
         return kwargs
 
     @property
@@ -127,7 +141,7 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
         return Espece.autres_for_virtual_list()
 
     @cached_property
-    def veterinaire_choices(self):
+    def espece_concernee_choices(self):
         rows = [(form.prefix, str(form["espece"].value() or ""), form["identifiant"].value()) for form in self.forms]
         especes = Espece.objects.in_bulk([espece_id for _, espece_id, _ in rows if espece_id.isdigit()])
         return [
@@ -143,6 +157,10 @@ class EspeceConcerneeBaseFormSet(WithExtraFormsForInitialMixin, BaseInlineFormSe
     @property
     def saved_instances_by_prefix(self):
         return {form.prefix: form.instance for form in self.forms if form.instance.pk}
+
+    @property
+    def deleted_prefixes(self):
+        return {form.prefix for form in self.deleted_forms}
 
 
 EspeceConcerneeFormSet = inlineformset_factory(

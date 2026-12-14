@@ -11,6 +11,7 @@ from ssa.factories import EtablissementFactory, EvenementProduitFactory, Investi
 from ssa.models import EvenementProduit, TemperatureConservation
 from ssa.models.evenement_produit import ActionEngagees
 from ssa.tests.pages import EvenementProduitListPage
+from ssa.views import EvenementsListView
 
 
 def test_old_url_redirects(client):
@@ -267,13 +268,15 @@ def test_list_can_reset_form_after_search(live_server, mocked_authentification_u
     expect(search_page.numero_field).to_have_value("")
 
 
-def test_compteur_fiche(live_server, page: Page):
-    EvenementProduitFactory.create_batch(101)
+def test_compteur_fiche(live_server, page: Page, monkeypatch):
+    monkeypatch.setattr(EvenementsListView, "paginate_by", 2)
+    nb_evenements = 3
+    EvenementProduitFactory.create_batch(nb_evenements)
     search_page = EvenementProduitListPage(page, live_server.url)
     search_page.navigate()
-    expect(page.get_by_text("101 sur un total de 101", exact=True)).to_be_visible()
+    expect(page.get_by_text(f"{nb_evenements} sur un total de {nb_evenements}", exact=True)).to_be_visible()
     page.get_by_role("link", name="Dernière page").click()
-    expect(page.get_by_text("101 sur un total de 101", exact=True)).to_be_visible()
+    expect(page.get_by_text(f"{nb_evenements} sur un total de {nb_evenements}", exact=True)).to_be_visible()
 
 
 def test_list_can_filter_with_free_search(live_server, mocked_authentification_user, page: Page):
@@ -350,7 +353,20 @@ def test_more_filters_interactions(live_server, page: Page):
     expect(search_page.filter_counter).to_have_text("3")
 
     search_page.open_sidebar()
+    search_page.set_rappel_conso_option("oui")
+    expect(search_page.numeros_rappel_conso).to_be_empty()
+    expect(search_page.numeros_rappel_conso).to_be_disabled()
+    search_page.set_rappel_conso_option("numero")
+    expect(search_page.numeros_rappel_conso).to_be_enabled()
+    search_page.set_rappel_conso_option("non")
+    search_page.add_filters()
+
+    expect(search_page.filter_counter).to_have_text("3")
+
+    search_page.open_sidebar()
     search_page.reset_more_filters()
+    expect(search_page.rappel_conso_option("numero")).to_be_checked()
+    expect(search_page.numeros_rappel_conso).to_be_enabled()
     search_page.close_sidebar()
     expect(search_page.filter_counter).not_to_be_visible()
 
@@ -533,6 +549,35 @@ def test_can_filter_by_numeros_rappel_conso(live_server, mocked_authentification
     expect(page.get_by_text(not_to_be_found_1.numero, exact=True)).not_to_be_visible()
     expect(page.get_by_text(not_to_be_found_2.numero, exact=True)).not_to_be_visible()
     expect(page.get_by_text(not_to_be_found_3.numero, exact=True)).not_to_be_visible()
+
+
+def test_can_filter_by_presence_of_rappel_conso(live_server, page: Page):
+    with_rappel_conso = EvenementProduitFactory(numeros_rappel_conso=["2024-10-1000"])
+    without_rappel_conso_1 = EvenementProduitFactory(numeros_rappel_conso=[])
+    without_rappel_conso_2 = EvenementProduitFactory(numeros_rappel_conso=None)
+    investigation_cas_humain = InvestigationCasHumainFactory()
+
+    search_page = EvenementProduitListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.open_sidebar()
+    search_page.set_rappel_conso_option("oui")
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(with_rappel_conso.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_1.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_2.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(investigation_cas_humain.numero, exact=True)).not_to_be_visible()
+
+    search_page.open_sidebar()
+    search_page.set_rappel_conso_option("non")
+    search_page.add_filters()
+    search_page.submit_search()
+
+    expect(page.get_by_text(with_rappel_conso.numero, exact=True)).not_to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_1.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(without_rappel_conso_2.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(investigation_cas_humain.numero, exact=True)).not_to_be_visible()
 
 
 def test_can_filter_by_numero_agrement(live_server, mocked_authentification_user, page: Page):

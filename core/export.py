@@ -11,6 +11,9 @@ class BaseExport:
     blank_value = None
 
     def get_field_value(self, instance, field):
+        if field.startswith("__") and field.endswith("__"):
+            return getattr(instance, field)()
+
         attrs = field.split("__")
         for i, attr in enumerate(attrs):
             is_last = i == len(attrs) - 1

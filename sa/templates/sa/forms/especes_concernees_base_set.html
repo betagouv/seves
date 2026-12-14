@@ -6,7 +6,9 @@
         data-controller="especes-concernees-row{% if formset.show_detenu_fields %} situation-unite{% endif %}"
         {% if formset.show_detenu_fields %}data-situation-unite-form-prefix-value="{{ form.prefix }}"{% endif %}
         data-espece-concernee-prefix="{{ form.prefix }}"
-        data-action="change->especes-concernees-row#notifyChanged{% if is_first %} detenteur-form:numeroIdentifiantChanged@window->especes-concernees-row#onNumeroIdentifiantDetenteurChanged{% endif %}"
+        data-especes-concernees-row-treeselect-outlet="#fr-treeselect-{{ form.espece.auto_id }}"
+        data-especes-concernees-row-default-placeholder-value="{{ form.default_identifiant_placeholder }}"
+        data-action="change->especes-concernees-row#notifyChanged analyse-form:changed@window->especes-concernees-row#refreshAnalyseLock{% if is_first %} detenteur-form:numeroIdentifiantChanged@window->especes-concernees-row#onNumeroIdentifiantDetenteurChanged{% endif %}"
     >
         {{ form.id }}
         {{ form.DELETE|set_data:"especes-concernees-row-target:deleteInput" }}
@@ -17,10 +19,19 @@
                 data-espece-autres-source-value="especes-concernees-autres"
                 data-situation-unite-target="especeField"
                 data-especes-concernees-row-target="especeField"
-                data-action="click->espece-autres#loadAutres change->situation-unite#onEspeceChange"
+                data-action="click->espece-autres#loadAutres change->situation-unite#onEspeceChange change->especes-concernees-row#onEspeceChange"
+                {% if not is_first %}aria-describedby="tooltip-espece-{{ form.prefix }}"{% endif %}
             >
                 {% dsfr_form_field form.espece %}
             </div>
+            {% if not is_first %}
+                <span
+                    class="fr-tooltip fr-placement"
+                    id="tooltip-espece-{{ form.prefix }}"
+                    role="tooltip"
+                    aria-hidden="true"
+                >Modification impossible : espèce concernée par une analyse.</span>
+            {% endif %}
         </td>
         <td>{% dsfr_form_field form.identifiant|set_data:"especes-concernees-row-target:identifiantInput" %}</td>
         {% if formset.show_detenu_fields %}
@@ -106,12 +117,24 @@
         {% endif %}
         <td>
             {% if not is_first %}
-                <button
-                    type="button"
-                    class="fr-btn fr-btn--tertiary fr-icon-delete-bin-line"
-                    data-action="especes-concernees-row#onDelete"
-                    data-testid="delete-espece-concernee"
-                >Supprimer</button>
+                <div
+                    data-especes-concernees-row-target="deleteWrapper"
+                    aria-describedby="tooltip-delete-{{ form.prefix }}"
+                >
+                    <button
+                        type="button"
+                        class="fr-btn fr-btn--tertiary fr-icon-delete-bin-line"
+                        data-especes-concernees-row-target="deleteButton"
+                        data-action="especes-concernees-row#onDelete"
+                        data-testid="delete-espece-concernee"
+                    >Supprimer</button>
+                </div>
+                <span
+                    class="fr-tooltip fr-placement"
+                    id="tooltip-delete-{{ form.prefix }}"
+                    role="tooltip"
+                    aria-hidden="true"
+                >Suppression impossible : espèce concernée par une analyse.</span>
             {% endif %}
         </td>
     </tr>
@@ -133,17 +156,17 @@
                         </h2>
                         {% if formset.show_detenu_fields %}
                             <h6 class="fr-h6 fr-mb-1v">Présents</h6>
-                            <p class="fr-ml-4v">Nombre d'animaux sensibles présents dans l'unité au moment de la suspicion</p>
+                            <p class="fr-ml-4v">Nombre total d'animaux sensibles présents dans l'unité au moment de la suspicion (vivants, malades ou morts)</p>
                         {% endif %}
                         <h6 class="fr-h6 fr-mb-1v">Morts</h6>
                         <p class="fr-ml-4v">Nombre d'animaux morts, hors abattage ou euthanasie</p>
-                        <h6 class="fr-h6 fr-mb-1v">Cas</h6>
-                        <p class="fr-ml-4v">Nombre d'animaux cliniquement atteints ou confirmés positifs</p>
+                        <h6 class="fr-h6 fr-mb-1v">Suspects</h6>
+                        <p class="fr-ml-4v">Nombre d'animaux encore vivants présentant des signes cliniques. En cas de suspicion analytique, inclure aussi les animaux dont le résultat d'analyse est non négatif.</p>
                         {% if formset.show_detenu_fields %}
                             <h6 class="fr-h6 fr-mb-1v">Abattus</h6>
-                            <p class="fr-ml-4v">Animaux mis à mort à l'abattoir</p>
+                            <p class="fr-ml-4v">Animaux mis à mort à l'abattoir pour consommation</p>
                             <h6 class="fr-h6 fr-mb-1v">Dépeuplés/euthanasiés</h6>
-                            <p class="fr-ml-4v">Animaux mis à mort sur place</p>
+                            <p class="fr-ml-4v">Animaux mis à mort pour destruction</p>
                             <h6 class="fr-h6 fr-mb-1v">Vaccinés</h6>
                             <p class="fr-ml-4v">Nombre d'animaux vaccinés dans l'unité</p>
                         {% endif %}
@@ -184,6 +207,7 @@
     {{ formset.non_form_errors }}
     {{ formset.situation_unite_tree_json|json_script:"situation-unite-tree" }}
     {{ formset.autres_especes|json_script:"especes-concernees-autres" }}
+    {{ formset.identifiant_placeholders|json_script:"espece-identifiant-placeholders" }}
     {% for field in formset.management_form %}
         {% with data_target=field.name|strfmt:"especes-concernees-formset-target:{0}" %}
             {{ field|set_data:data_target }}
@@ -203,7 +227,7 @@
                                     <th scope="col" class="effectif-col">Présents</th>
                                 {% endif %}
                                 <th scope="col" class="effectif-col">Morts</th>
-                                <th scope="col" class="effectif-col">Cas</th>
+                                <th scope="col" class="effectif-col">Suspects</th>
                                 {% if formset.show_detenu_fields %}
                                     <th scope="col" class="effectif-col">Abattus</th>
                                     <th scope="col" class="effectif-col">Dépeuplés/<wbr>euthanasiés</th>
