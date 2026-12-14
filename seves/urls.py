@@ -20,8 +20,11 @@ from django.urls import include, path
 from django.views.generic.base import RedirectView
 from mozilla_django_oidc.urls import OIDCCallbackClass
 
+from core.views import robots_txt
+
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="sv:evenement-liste"), name="index"),
+    path("robots.txt", robots_txt, name="robots-txt"),
     path("login-eap-callback", OIDCCallbackClass.as_view(), name="custom_oidc_authentication_callback"),
     path("sv/", include("sv.urls", namespace="sv")),
     path("ssa/", include("ssa.urls", namespace="ssa")),
