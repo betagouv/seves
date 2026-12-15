@@ -144,7 +144,10 @@ class SaExport(BaseExport):
             result = self.add_data(result, espece_concernee, self.espece_concernee_fields)
         result = self.add_data(result, instance, self.contexte_fields)
 
-        for i, analyse in enumerate(instance.analyses.all()[:3]):
+        analyses = instance.analyses.all()
+        if espece_concernee:
+            analyses = [analyse for analyse in analyses if analyse.espece_concernee_id == espece_concernee.pk]
+        for i, analyse in enumerate(analyses[:3]):
             analyse_fields = [(value, header.replace(" - ", f" {i + 1} - ")) for value, header in self.analyse_fields]
             result = self.add_data(result, analyse, analyse_fields)
 

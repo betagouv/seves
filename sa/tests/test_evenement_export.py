@@ -95,18 +95,24 @@ def test_export_sa_shows_modal_when_above_threshold(live_server, page: Page, set
 
 def test_export_sa_number_of_lines_and_content(live_server, page: Page, django_assert_num_queries):
     evenement_1 = EvenementAnimalFactory(statut_animal=StatutAnimal.DETENU)
-    EspeceConcerneeFactory(evenement=evenement_1, identifiant="Espece 1")
+    espece_1 = EspeceConcerneeFactory(evenement=evenement_1, identifiant="Espece 1")
     EspeceConcerneeFactory(evenement=evenement_1, identifiant="Espece 2")
-    AnalyseFactory(evenement=evenement_1, laboratoire=LaboratoireFactory(name="Laboratoire 1"))
+    AnalyseFactory(
+        evenement=evenement_1, espece_concernee=espece_1, laboratoire=LaboratoireFactory(name="Laboratoire 1")
+    )
 
     evenement_2 = EvenementAnimalFactory()
     espece_concernee = EspeceConcerneeFactory(evenement=evenement_2, identifiant="Espece 3")
     VeterinaireFactory(evenement=evenement_2, nom_structure="Veterinaire 1", especes_concernees=[espece_concernee])
 
     evenement_3 = EvenementAnimalFactory()
-    EspeceConcerneeFactory(evenement=evenement_3, identifiant="Espece 4")
-    AnalyseFactory(evenement=evenement_3, laboratoire=LaboratoireFactory(name="Laboratoire 2"))
-    AnalyseFactory(evenement=evenement_3, laboratoire=LaboratoireFactory(name="Laboratoire 3"))
+    espece_4 = EspeceConcerneeFactory(evenement=evenement_3, identifiant="Espece 4")
+    AnalyseFactory(
+        evenement=evenement_3, espece_concernee=espece_4, laboratoire=LaboratoireFactory(name="Laboratoire 2")
+    )
+    AnalyseFactory(
+        evenement=evenement_3, espece_concernee=espece_4, laboratoire=LaboratoireFactory(name="Laboratoire 3")
+    )
 
     evenement_4 = EvenementAnimalFactory()
     EspeceConcerneeFactory(evenement=evenement_4, identifiant="Espece 5")
@@ -127,7 +133,7 @@ def test_export_sa_number_of_lines_and_content(live_server, page: Page, django_a
         [
             "Headers",
             "Evenement 1 + Espece 1 + Laboratoire 1",
-            "Evenement 1 + Espece 2 + Laboratoire 1",
+            "Evenement 1 + Espece 2",
             "Evenement 2 + Espece 3 + Veterinaire 1",
             "Evenement 3 + Espece 4 + Laboratoire 2 + Laboratoire 3",
             "Evenement 4 + Espece 5",
@@ -183,6 +189,7 @@ def test_export_sa_content_of_a_line(live_server, page: Page):
     )
     AnalyseFactory(
         evenement=evenement,
+        espece_concernee=espece_concernee,
         date_prelevement=date(2025, 1, 2),
         laboratoire=LaboratoireFactory(name="Labo de test"),
         methode=MethodeAnalyseFactory(libelle="PCR"),
