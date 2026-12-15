@@ -24,6 +24,7 @@ class SaExport(BaseExport):
         ("statut_animal", "Statut de l’animal"),
         ("date_creation", "Date de création"),
         ("statut_evenement", "Statut de l’événement"),
+        ("date_statut_changed", "Date d’effet du statut"),
         ("date_publication", "Date de publication"),
         ("numero_identifiant_etablissement", "Établissement - N° identifiant"),
         ("autre_identifiant_etablissement", "Établissement - Autre identifiant / Numagrit"),
