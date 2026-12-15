@@ -1,5 +1,7 @@
 {% extends 'core/base.html' %}
 {% load static waffle_tags %}
+{% block title %}{{ message.title }} - {{ message.content_object.numero }} - Sèves{% endblock title %}
+
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'core/message_detail.css' %}">
     <link rel="stylesheet" href="{% static 'core/message_colors.css' %}">

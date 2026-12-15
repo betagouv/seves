@@ -1,5 +1,13 @@
 {% extends "tiac/base.html" %}
 {% load dsfr_tags widget_tweaks static render_field_with_inline_label %}
+{% block title %}
+    {% if form.instance.pk %}
+        Modification de l’investigation de TIAC {{ form.instance.numero }}
+    {% else %}
+        Création d’une Investigation de TIAC
+    {% endif %}
+    - Sèves
+{% endblock title %}
 
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'core/_etablissement_card.css' %}">
