@@ -169,6 +169,7 @@ def test_import_analyses_then_creates_evenements_with_one_row_in_error(
     assert csv_import.createur_agent == mocked_authentification_user.agent
     assert csv_import.nom_fichier == "import.csv"
     assert csv_import.results == {"created": 2, "deleted": 0, "failed": 0, "unchanged": 0, "updated": 0}
+    assert [(error["stage"], error["line"]) for error in csv_import.errors] == [("validation", 3)]
     assert csv_import.maladies.get() == maladie
     assert evenement.csv_import == csv_import
 
