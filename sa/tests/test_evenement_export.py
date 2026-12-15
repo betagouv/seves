@@ -157,6 +157,7 @@ def test_export_sa_content_of_a_line(live_server, page: Page):
         maladie=typage.maladie,
         statut_animal=StatutAnimal.DETENU,
         decert_id="DECERT-123",
+        date_statut_changed=date(2026, 3, 15),
         commune_etablissement="Lille",
         typage=typage,
         typage_champ_libre="Champ libre",
@@ -209,6 +210,7 @@ def test_export_sa_content_of_a_line(live_server, page: Page):
 
     assert row["Identifiant fiche Sèves"] == str(evenement)
     assert row["Identifiant fiche DECERT"] == "DECERT-123"
+    assert row["Date d’effet du statut"] == "15/03/2026"
     assert row["Structure créatrice"] == "Structure Test"
     assert row["Maladie suspectée"] == typage.maladie.name
     assert row["Statut de l’animal"] == StatutAnimal.DETENU.label
