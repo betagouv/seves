@@ -1,5 +1,13 @@
 {% extends "ssa/base.html" %}
 {% load dsfr_tags render_field static widget_tweaks %}
+{% block title %}
+    {% if form.instance.pk %}
+        Modification de l’évènement Produit {{ form.instance.numero }}
+    {% else %}
+        Création d’un évènement Produit
+    {% endif %}
+    - Sèves
+{% endblock title %}
 
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'ssa/evenement_produit_form.css' %}">

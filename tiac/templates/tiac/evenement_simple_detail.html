@@ -2,6 +2,7 @@
 {% load static %}
 {% load etat_tags %}
 {% load or_empty_value_tag %}
+{% block title %}Évènement simple {{ object.numero }} - Sèves{% endblock title %}
 
 {% block extrahead %}
   <link rel="stylesheet" href="{% static 'core/_etablissement_card.css' %}">

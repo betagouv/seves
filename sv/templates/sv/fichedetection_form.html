@@ -1,7 +1,12 @@
-
 {% extends 'sv/base.html' %}
 {% load etat_tags static widget_tweaks %}
-
+{% block title %}
+    {% if is_creation %}
+        Création d'une fiche détection - Sèves
+    {% else %}
+        Modification de la fiche détection {{ form.instance.numero }} - Sèves
+    {% endif %}
+{% endblock title %}
 
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'sv/common.css' %}">

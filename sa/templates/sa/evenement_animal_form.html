@@ -1,5 +1,12 @@
 {% extends "sa/base.html" %}
 {% load dsfr_tags widget_tweaks static render_field_with_inline_label %}
+{% block title %}
+    {% if form.instance.pk %}
+        Modification de l’évènement {{ form.instance.numero }} - Sèves
+    {% else %}
+        Création d’un évènement {{ maladie.name }} - Sèves
+    {% endif %}
+{% endblock title %}
 
 
 {% block extrahead %}

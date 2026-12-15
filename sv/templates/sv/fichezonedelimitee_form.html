@@ -1,5 +1,13 @@
 {% extends 'sv/base.html' %}
 {% load widget_tweaks %}
+{% block title %}
+    {% if fiche.id %}
+        Modification d'une zone - Sèves
+    {% else %}
+        Création d’une zone - Sèves
+    {% endif %}
+
+{% endblock title %}
 
 {% block content %}
     <form action="{% if fiche.id %}{{ fiche.get_update_url }}{% else %}{% url 'sv:fiche-zone-delimitee-creation' %}?evenement={{ request.GET.evenement }}{% endif %}" id="fiche-zone-delimitee-form" method="post" class="fr-container--fluid fr-m-4w">

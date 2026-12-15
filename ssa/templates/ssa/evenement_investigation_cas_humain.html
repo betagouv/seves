@@ -1,5 +1,13 @@
 {% extends "ssa/base.html" %}
 {% load static %}
+{% block title %}
+    {% if form.instance.pk %}
+        Modification de l’investigation de cas humain {{ form.instance.numero }}
+    {% else %}
+        Création d’une investigation de cas humain
+    {% endif %}
+    - Sèves
+{% endblock title %}
 
 {% block extrahead %}
     <link rel="stylesheet" href="{% static 'ssa/evenement_produit_form.css' %}">
@@ -11,15 +19,13 @@
         <main class="main-container">
             <div class="evenement-produit-form-header">
                 <div>
-                    {% block title %}
-                        <h1 class="fr-mb-1w">
-                            {% if form.instance.pk %}
-                                Modification l'investigation de cas humain {{ form.instance.numero }}
-                            {% else %}
-                                Créer une investigation de cas humain
-                            {% endif %}
-                        </h1>
-                    {% endblock %}
+                    <h1 class="fr-mb-1w">
+                        {% if form.instance.pk %}
+                            Modification l'investigation de cas humain {{ form.instance.numero }}
+                        {% else %}
+                            Créer une investigation de cas humain
+                        {% endif %}
+                    </h1>
                     <p class="fr-hint-text">* Champs obligatoires</p>
                 </div>
                 <div class="action-buttons">
