@@ -27,4 +27,5 @@ importmaps = {
     "SvLieux": static("sv/lieux.mjs"),
     "SaEspecesConcernees": static("sa/especes_concernees.mjs"),
     "VirtualOptionList": static("core/form/widgets/virtual_option_list.mjs"),
+    "BaseDragAndDropController": static("core/drag_and_drop.mjs"),
 }

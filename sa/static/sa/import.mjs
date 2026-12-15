@@ -1,7 +1,5 @@
 import {applicationReady} from "Application"
-import {Controller} from "Stimulus"
-
-const DRAGGING_CLASS = "document-upload-drag-drop--dragging"
+import {BaseDragAndDropController} from "BaseDragAndDropController"
 
 function getCookie(name) {
     const value = `; ${document.cookie}`
@@ -9,12 +7,11 @@ function getCookie(name) {
     if (parts.length === 2) return parts.pop().split(";").shift()
 }
 
-class ImportController extends Controller {
+class ImportController extends BaseDragAndDropController {
     static targets = [
         "file",
         "fileName",
         "submit",
-        "dropZone",
         "result",
         "submitCreate",
         "resultCreation",
@@ -29,24 +26,6 @@ class ImportController extends Controller {
     ]
     static values = {url: String}
 
-    /**
-     * Do not remove; this is needed to allow the controller to receive `drop` events
-     * https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dragover_event#examples
-     * @param {DragEvent} evt
-     */
-    onDragOver(evt) {
-        evt.preventDefault()
-        evt.stopPropagation()
-    }
-
-    onDragEnter() {
-        this.dropZoneTarget.classList.add(DRAGGING_CLASS)
-    }
-
-    onDragLeave() {
-        this.dropZoneTarget.classList.remove(DRAGGING_CLASS)
-    }
-
     /** @param {DragEvent} evt */
     onDrop({dataTransfer: {files}}) {
         this.onDragLeave()
@@ -57,7 +36,7 @@ class ImportController extends Controller {
     reset() {
         this.fileTarget.value = ""
         this.onFileSelect()
-        this.dropZoneTarget.classList.remove("fr-hidden")
+        this.documentModalDragDropContainerTarget.classList.remove("fr-hidden")
         this.descriptionTarget.classList.add("fr-hidden")
         this.errorDetailsTarget.classList.add("fr-hidden")
         this.errorDetailsContentTarget.replaceChildren()
@@ -127,7 +106,7 @@ class ImportController extends Controller {
         this.resultTarget.classList.remove("fr-hidden")
         this.submitCreateTarget.classList.toggle("fr-hidden", !hasValidRows)
         this.submitTarget.classList.add("fr-hidden")
-        this.dropZoneTarget.classList.add("fr-hidden")
+        this.documentModalDragDropContainerTarget.classList.add("fr-hidden")
         this.descriptionTarget.classList.remove("fr-hidden")
         this.showErrorTable(data.errors)
     }

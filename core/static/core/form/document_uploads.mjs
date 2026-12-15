@@ -1,4 +1,5 @@
 import {COMMON_EVENTS, dsfrDisclosePromise, escapeHTML, fetchPool} from "Application"
+import {BaseDragAndDropController} from "BaseDragAndDropController"
 import {Controller} from "Stimulus"
 import {createStore, useStore} from "StimulusStore"
 
@@ -79,7 +80,6 @@ class ServerError extends Error {
  * @property {HTMLElement} formsetContainerTarget
  * @property {HTMLElement} allowedExtensionsTarget
  * @property {HTMLSelectElement} fileTypeTarget
- * @property {HTMLElement} documentModalDragDropContainerTarget
  * @property {HTMLButtonElement} submitBtnTarget
  *
  * @property {String[]} draggingClasses
@@ -88,7 +88,7 @@ class ServerError extends Error {
  *
  * @property {DocumentForm[]} documentFormOutlets
  */
-class BaseDocumentFormset extends Controller {
+class BaseDocumentFormset extends BaseDragAndDropController {
     static stores = [fileStore, globalFileTypeIndexStore, allowedExtensionsStore]
 
     static values = {
@@ -106,7 +106,6 @@ class BaseDocumentFormset extends Controller {
         "fileType",
         "allowedExtensions",
         "submitBtn",
-        "documentModalDragDropContainer",
     ]
     static classes = ["uploadDisabled", "dragging", "loading"]
     static outlets = ["document-form"]
@@ -164,24 +163,6 @@ class BaseDocumentFormset extends Controller {
             0,
         )
         this.setGlobalFileTypeIndexValue(optionIdx)
-    }
-
-    onDragEnter() {
-        this.documentModalDragDropContainerTarget.classList.add(...this.draggingClasses)
-    }
-
-    onDragLeave() {
-        this.documentModalDragDropContainerTarget.classList.remove(...this.draggingClasses)
-    }
-
-    /**
-     * Do not remove; this is needed to allow the controller to receive `drop` events
-     * https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dragover_event#examples
-     * @param {DragEvent} evt
-     */
-    onDragOver(evt) {
-        evt.preventDefault()
-        evt.stopPropagation()
     }
 
     /** @param {FileList} files */
