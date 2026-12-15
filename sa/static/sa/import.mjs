@@ -77,7 +77,11 @@ class ImportController extends Controller {
 
     async getData(response) {
         const data = await response.json().catch(() => ({}))
-        if (response.ok) return data
+        if (response.ok) {
+            this.submitTarget.disabled = false
+            return data
+        }
+
         this.errorTextTarget.textContent = data.error ?? "Une erreur est survenue lors du traitement du fichier."
         this.errorTarget.classList.remove("fr-hidden")
     }
@@ -113,8 +117,6 @@ class ImportController extends Controller {
             headers: {"X-CSRFToken": getCookie("csrftoken")},
             body,
         })
-        this.submitTarget.disabled = false
-
         const data = await this.getData(response)
         if (!data) return
 
