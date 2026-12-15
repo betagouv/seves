@@ -16,6 +16,7 @@ class Import(models.Model):
     date_creation = models.DateTimeField(auto_now_add=True, verbose_name="Date de création")
     maladies = models.ManyToManyField("sa.Maladie", related_name="imports")
     results = models.JSONField(default=dict)
+    errors = models.JSONField(default=list)
 
     class Meta:
         verbose_name = "Import"

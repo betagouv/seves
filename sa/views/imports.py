@@ -49,9 +49,10 @@ class ImportView(TemplateView):
 
             # Apply needs an already saved object
             csv_import.save()
-            results = plan.apply(csv_import, request.user)
+            results, errors = plan.apply(csv_import, request.user)
 
             csv_import.results = results
+            csv_import.errors = errors
             csv_import.save()
             csv_import.maladies.set(plan.maladies)
 

@@ -305,12 +305,22 @@ def _create(evenement):
     return evenement
 
 
-def _run(operation, evenement):
+def _run(operation, evenement, errors, action, line=None):
     try:
         with transaction.atomic():
             result = operation()
     except Exception as e:
-        logger.warning(f"Could not import row {evenement.import_id}: {e}")
+        logger.warning(f"Could not {action} imported row {evenement.import_id} (line {line}): {e}")
+        errors.append(
+            {
+                "stage": "execution",
+                "line": line,
+                "id": evenement.import_id,
+                "operation": action,
+                "type": type(e).__name__,
+                "message": str(e),
+            }
+        )
         return False, None
     return True, result
 
@@ -358,22 +368,23 @@ class ImportPlan:
 
     def apply(self, csv_import, user):
         result = {"created": 0, "updated": 0, "unchanged": self.unchanged, "deleted": 0, "failed": 0}
+        errors = [{"stage": "validation", **error} for error in self.errors]
         objects = []
-        for evenement in self.to_create:
+        for line, evenement in self.to_create:
             evenement.csv_import = csv_import
-            done, obj = _run(partial(_create, evenement), evenement)
+            done, obj = _run(partial(_create, evenement), evenement, errors, "create", line)
             result["created" if done else "failed"] += 1
             if done:
                 objects.append(obj)
-        for evenement, changed_fields in self.to_update:
-            done, _obj = _run(partial(evenement.save, update_fields=changed_fields), evenement)
+        for line, evenement, changed_fields in self.to_update:
+            done, _obj = _run(partial(evenement.save, update_fields=changed_fields), evenement, errors, "update", line)
             result["updated" if done else "failed"] += 1
         for evenement in self.to_delete:
-            done, _obj = _run(partial(evenement.soft_delete, user), evenement)
+            done, _obj = _run(partial(evenement.soft_delete, user), evenement, errors, "delete")
             result["deleted" if done else "failed"] += 1
 
         add_user_contacts_bulk(objects, user)
-        return result
+        return result, errors
 
 
 def _get_previously_imported_evenements(structure, file_name):
@@ -432,10 +443,10 @@ def parse_csv(file, user):
 
         if not previous:
             plan.maladies.add(evenement.maladie)
-            plan.to_create.append(evenement)
+            plan.to_create.append((plan.read, evenement))
         elif changed_fields := _apply_changes(previous, evenement):
             plan.maladies.add(evenement.maladie)
-            plan.to_update.append((previous, changed_fields))
+            plan.to_update.append((plan.read, previous, changed_fields))
         else:
             plan.unchanged += 1
 
