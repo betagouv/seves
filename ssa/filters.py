@@ -124,6 +124,7 @@ class EvenementFilter(
         field_name="numeros_rappel_conso",
         lookup_expr="overlap",
         distinct=True,
+        help_text="",
         label="Numéro Rappel Conso",
     )
     categorie_produit = MultipleChoiceFilter(
