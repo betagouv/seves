@@ -232,7 +232,7 @@ def _parse_row(row, especes, maladies, user, line_number, typages, previous):
 
     serotype = _clean(row.get(SEROTYPE_COLUMN, ""))
     typage = None
-    if serotype:
+    if serotype and maladie:
         try:
             typage = typages[maladie.pk][serotype]
         except KeyError:
