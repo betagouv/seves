@@ -1,5 +1,6 @@
 {% extends "ssa/base.html" %}
 {% load static %}
+{% block title %}{{ page_title }}{% endblock %}
 {% block scripts %}
     <script type="module" src="{% static 'ssa/stats.mjs' %}"></script>
     <link rel="stylesheet" href="{% static 'ssa/stats.css' %}">
