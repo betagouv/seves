@@ -42,7 +42,7 @@
 
             <div id="risques" class="fr-col-12 fr-col-lg">
                 <div class="white-container">
-                    <p class="fr-h6">Risques</p>
+                    <h2 class="fr-h6">Risques</h2>
                     <div class="fr-grid-row fr-mb-2w">
                         <div id="organisme-nuisible-label" class="fr-col-5">Organisme nuisible</div>
                         <div class="fr-col">{{ evenement.organisme_nuisible }}</div>
@@ -56,7 +56,7 @@
 
             <div id="infos" class="fr-col-12 fr-col-lg-3">
                 <div class="white-container fr-pb-6w">
-                    <p class="fr-h6">Informations</p>
+                    <h2 class="fr-h6">Informations</h2>
                     <div class="fr-grid-row fichezone_form__informations">
                         <div class="fr-col">{{ form.date_creation.label_tag }}</div>
                         <div class="fr-col">{{ form.date_creation }}</div>
@@ -66,7 +66,7 @@
 
             <div id="commentaire" class="fr-col-12 fr-col-lg">
                 <div class="white-container">
-                    <p class="fr-h6">{{ form.commentaire.label_tag }}</p>
+                    <h2 class="fr-h6">{{ form.commentaire.label_tag }}</h2>
                     {{ form.commentaire }}
                 </div>
             </div>
@@ -74,7 +74,7 @@
         </div>
 
         <div class="fichezoneform__detections-hors-zone-infestee white-container fr-mt-4w">
-            <p class="fr-h6">Détections hors zone infestée</p>
+            <h2 class="fr-h6">Détections hors zone infestée</h2>
             <p class="fr-mb-1v info-text">Rattacher ici les détections ne nécessitant pas de zone infestée.</p>
             <p class="info-text">Si le statut de la détection change, veuillez la supprimer afin de pouvoir l’affecter à une nouvelle ZI ou une ZI existante.</p>
             <div class="fr-mb-1w">{{ form.detections_hors_zone.label_tag }}</div>
@@ -88,7 +88,7 @@
         {{ zone_infestee_formset }}
 
         <div class="fichezoneform__zone-tampon white-container fr-mt-4w">
-            <p class="fr-h6">Zone tampon</p>
+            <h2 class="fr-h6">Zone tampon</h2>
 
             {{ form.rayon_zone_tampon.label_tag }}
             <div class="fr-grid-row fr-mt-1w">

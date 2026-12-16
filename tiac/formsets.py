@@ -20,12 +20,17 @@ class EtablissementBaseFormSet(WithCommonContextVars, BaseInlineFormSet):
         )
 
     def __init__(self, *args, title_level=None, title_classes=None, **kwargs):
-        self.title_level = title_level or "h3"
-        self.title_classes = title_classes or ""
+        self.title_level = title_level or "h2"
+        self.title_classes = title_classes or "fr-h3"
         super().__init__(*args, **kwargs)
 
     def get_context(self):
-        return {**super().get_context(), "title_level": self.title_level, "title_classes": self.title_classes}
+        return {
+            **super().get_context(),
+            "title_level": self.title_level,
+            "title_classes": self.title_classes,
+            "card_title_level": f"h{int(self.title_level[1]) + 1}",
+        }
 
 
 class RepasSuspectBaseFormSet(BaseInlineFormSet):

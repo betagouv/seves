@@ -188,11 +188,13 @@
     data-controller="especes-concernees-formset"
 >
     <div class="fieldset-header">
-        <legend class="fr-fieldset__legend fr-h3">Espèces concernées et exposées
-
-            <button class="fr-btn--tooltip fr-btn" type="button"  data-fr-opened="false" aria-controls="modal-aide">
-                Information contextuelle
-            </button>
+        <legend class="fr-fieldset__legend">
+            <h2 class="fr-h3">
+                Espèces concernées et exposées
+                <button class="fr-btn--tooltip fr-btn" type="button"  data-fr-opened="false" aria-controls="modal-aide">
+                    Information contextuelle
+                </button>
+            </h2>
         </legend>
 
         {% if formset.can_add_especes %}

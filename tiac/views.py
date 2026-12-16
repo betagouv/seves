@@ -366,7 +366,7 @@ class InvestigationTiacBaseView(
 
     @cached_property
     def etablissement_formset(self):
-        return InvestigationTiacEtablissementFormSet(**self.get_formset_kwargs(title_level="h4", title_classes="fr-h5"))
+        return InvestigationTiacEtablissementFormSet(**self.get_formset_kwargs(title_level="h3", title_classes="fr-h5"))
 
     @cached_property
     def analyse_alimentaire_formset(self):
@@ -394,7 +394,7 @@ class InvestigationTiacBaseView(
         return kwargs
 
     def get_etablissement_formset(self):
-        kwargs = {"title_level": "h4", "title_classes": "fr-h5"}
+        kwargs = {"title_level": "h3", "title_classes": "fr-h5"}
         if hasattr(self, "object"):
             kwargs.update({"instance": self.object})
         if self.request.POST:
