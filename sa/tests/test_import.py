@@ -593,3 +593,28 @@ def test_import_list_page_content(
     )
 
     expect(import_page.page.get_by_text("Voir l'historique des imports (2)", exact=True)).to_be_visible()
+
+
+def test_import_with_serotype_and_unknown_maladie(live_server, page: Page, tmp_path, mocked_authentification_user):
+    EspeceFactory(name="Bovin (Bos taurus)")
+    maladie = FCOFactory()
+    maladie.typages.all().delete()
+    TypageFactory(maladie=maladie, valeur_niveau_2="8")
+    file = _csv_file(
+        tmp_path,
+        "TEST-SA-2026-0001;bovin;Ma maladie inconnue;05/04/2026;67482;00210939;8",
+    )
+
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+
+    with mock_geo_api():
+        import_page.analyse(file)
+        expect(import_page.analysis_count("ignored")).to_have_text("1")
+        import_page.page.get_by_text("Voir le détail des erreurs").click()
+        expect(
+            import_page.page.get_by_text(
+                "Maladie non reconnue ou non compatible avec l'import CSV (Seules FCO et MHE sont acceptées)",
+                exact=True,
+            )
+        ).to_be_visible()
