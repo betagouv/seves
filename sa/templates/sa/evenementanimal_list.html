@@ -15,10 +15,9 @@
 
 {% block content %}
     <form id="search-form" method="get" data-controller="evenement-animal-search-form">
-        {% include "sa/_evenement_animal_advanced_filters.html" %}
         <div class="fr-p-4v evenements_liste__header" id="recherche">
             <div class="evenements_liste__header--title">
-                <h2 class="fr-h3">Rechercher un événement</h2>
+                <h1 class="fr-h3">Rechercher un événement</h1>
                 <button
                     type="button"
                     class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-filter-line"
@@ -58,6 +57,7 @@
             </div>
             {{ filter.form.autres_especes|json_script:"search-autres-especes" }}
         </div>
+        {% include "sa/_evenement_animal_advanced_filters.html" %}
     </form>
 
     <div

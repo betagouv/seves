@@ -102,6 +102,12 @@
     text-transform: uppercase;
 }
 
+.advanced-filters__group-title h3 {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
 .advanced-filters__group-title + * {
     clear: both;
     margin-top: 0;

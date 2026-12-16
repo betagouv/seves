@@ -11,7 +11,7 @@
     justify-content: space-between;
     margin-bottom: 1rem;
 }
-.evenements_liste__header--title h2 {
+.evenements_liste__header--title h1 {
     margin-bottom: 0;
 }
 .evenements_liste__header--actions {
@@ -25,7 +25,7 @@
     justify-content: space-between;
     margin-bottom: 1.5rem;
 }
-.more-filters-title h4 {
+.more-filters-title h2 {
     margin-bottom: 0;
 }
 .evenements_liste__table--header {

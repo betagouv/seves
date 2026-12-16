@@ -17,10 +17,9 @@
 {% block skiplinks %}{% include "core/_skiplinks_liste_evenements.html" %}{% endblock %}
 {% block content %}
     <form id="search-form" method="get" >
-        {% include "ssa/_evenement_produit_more_filters.html" %}
         <div class="fr-p-4v evenements_liste__header" id="recherche">
             <div class="evenements_liste__header--title">
-                <h2 class="fr-h3">Rechercher un événement</h2>
+                <h1 class="fr-h3">Rechercher un événement</h1>
                 <button type="button" class="open-sidebar fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-filter-line" disabled>
                     Filtres avancés
                     <p id="more-filters-btn-counter" class="fr-tag fr-tag--sm fr-hidden fr-ml-2v"></p>
@@ -73,6 +72,7 @@
                 </div>
             </div>
         </div>
+        {% include "ssa/_evenement_produit_more_filters.html" %}
     </form>
     <main class="main-container" id="liste-evenements">
 
