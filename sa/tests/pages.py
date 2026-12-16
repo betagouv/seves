@@ -635,6 +635,18 @@ class EvenementAnimalFormPage(
                 status=200, content_type="application/json", body=json.dumps(self.communes_from_coordinates)
             ),
         )
+        self.addresses_from_coordinates = []
+        self.page.route(
+            re.compile(r"/geocodage/reverse\?"),
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({"type": "FeatureCollection", "features": self.addresses_from_coordinates}),
+            ),
+        )
+
+    def expect_address_from_coordinates(self):
+        return self.page.expect_response(re.compile(r"/geocodage/reverse\?"))
 
     def url(self, maladie, espece, statut):
         return (
