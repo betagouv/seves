@@ -19,7 +19,7 @@
         {% include "sa/_date_range_filter.html" with start=filter.form.start_date_first_symptoms end=filter.form.end_date_first_symptoms %}
 
         <fieldset class="advanced-filters__group">
-            <legend class="advanced-filters__group-title">Détenteur</legend>
+            <legend class="advanced-filters__group-title"><h3>Détenteur</h3></legend>
             {% dsfr_form_field filter.form.type_detenteur %}
             {% dsfr_form_field filter.form.numero_identifiant_detenteur %}
             {% dsfr_form_field filter.form.commune_detenteur %}
@@ -27,18 +27,18 @@
         </fieldset>
 
         <fieldset class="advanced-filters__group">
-            <legend class="advanced-filters__group-title">Foyer</legend>
+            <legend class="advanced-filters__group-title"><h3>Foyer</h3></legend>
             {% dsfr_form_field filter.form.type_lieu %}
         </fieldset>
 
         <fieldset class="advanced-filters__group">
-            <legend class="advanced-filters__group-title">Vétérinaire</legend>
+            <legend class="advanced-filters__group-title"><h3>Vétérinaire</h3></legend>
             {% dsfr_form_field filter.form.veterinaire %}
             {% dsfr_form_field filter.form.numero_dpe %}
         </fieldset>
 
         <fieldset class="advanced-filters__group">
-            <legend class="advanced-filters__group-title">Mesures de gestion</legend>
+            <legend class="advanced-filters__group-title"><h3>Mesures de gestion</h3></legend>
             {% include "sa/_date_range_filter.html" with start=filter.form.start_date_apdi end=filter.form.end_date_apdi %}
             {% include "sa/_date_range_filter.html" with start=filter.form.start_date_apms end=filter.form.end_date_apms %}
             {% include "sa/_date_range_filter.html" with start=filter.form.start_date_levee end=filter.form.end_date_levee %}

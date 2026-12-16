@@ -1,7 +1,7 @@
 {% load render_field dsfr_tags widget_tweaks %}
 <aside id="sidebar" class="sidebar white-container--lite" data-search-form-target="sidebar">
     <div class="more-filters-title">
-        <h4 class="fr-h4">Filtres avancés</h4>
+        <h2 class="fr-h4">Filtres avancés</h2>
         <a href="#" class="fr-link close-sidebar fr-mb-2v">Fermer</a>
     </div>
     <div>
@@ -11,7 +11,7 @@
         <div class="fr-fieldset__element">
             <div class="fr-p-2v numero-rasff-filter" data-search-form-target="numeroRasffFilter" data-action="change->search-form#disableNumeroRasffIfNeeded">
                 <fieldset class="fr-fieldset fr-mb-0" aria-labelledby="numero-rasff-legend">
-                    <legend class="fr-fieldset__legend fr-h5 fr-mb-2v" id="numero-rasff-legend">{{ filter.form.with_numero_rasff.label }}</legend>
+                    <legend class="fr-fieldset__legend fr-mb-2v" id="numero-rasff-legend"><h3 class="fr-h5 fr-mb-0">{{ filter.form.with_numero_rasff.label }}</h3></legend>
                     {% for radio in filter.form.with_numero_rasff %}
                         <div class="fr-fieldset__element">
                             <div class="fr-radio-group fr-radio-group--sm">
@@ -41,7 +41,7 @@
 
         <div class="fr-fieldset__element">
             <div class="fr-p-2v etablissment-filters ">
-                <h5 class="fr-h5 fr-mb-2v">Établissements</h5>
+                <h3 class="fr-h5 fr-mb-2v">Établissements</h3>
                 <div class="fr-fieldset__element">{% dsfr_form_field filter.form.siret %}</div>
                 <div class="fr-fieldset__element">{% dsfr_form_field filter.form.numero_agrement %}</div>
                 <div class="fr-fieldset__element">{% dsfr_form_field filter.form.numero_resytal %}</div>
