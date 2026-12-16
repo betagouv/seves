@@ -53,7 +53,7 @@
             </div>
 
             <div class="white-container--lite">
-                <h3>Informations</h3>
+                <h2 class="fr-h3">Informations</h2>
                 <div class="fr-container--fluid">
                     <div class="fr-grid-row fr-grid-row--gutters ">
                         <div class="fr-col-12 fr-col-lg-4 flex-column ">
@@ -91,7 +91,7 @@
                 <div class="fr-grid-row fr-grid-row--gutters">
                     <div class="fr-col-12 fr-col-lg-6">
                         <div class="white-container--lite tall-column">
-                            <h3>Produit</h3>
+                            <h2 class="fr-h3">Produit</h2>
                             <div class="fr-mb-2w" data-controller="treeselect-categorie-messages">
                                 {% dsfr_form_field form.categorie_produit|set_data:"action:change->treeselect-categorie-messages#onCategorieDangerSelected"|set_data:"treeselect-categorie-messages-target:categorieDangerInput" %}
                                 {% include "ssa/_treeselect_categorie_messages_notice.html" with id="notice-container-produit" %}
@@ -114,7 +114,7 @@
                             class="white-container--lite tall-column risk-column"
                             data-controller="treeselect-categorie-messages"
                         >
-                            <h3>Risque</h3>
+                            <h2 class="fr-h3">Risque</h2>
                             <div>
                                 {% dsfr_form_field form.categorie_danger|set_data:"action:change->treeselect-categorie-messages#onCategorieDangerSelected"|set_data:"treeselect-categorie-messages-target:categorieDangerInput" %}
                                 {{ form.CategorieDanger.dangers_bacteriens|json_script:"dangers-bacteriens" }}
@@ -160,7 +160,7 @@
             </div>
 
             <div class="white-container--lite fr-mt-4w">
-                <h3>Actions engagées</h3>
+                <h2 class="fr-h3">Actions engagées</h2>
                 <span class="helptext fr-hint-text fr-mb-1w">{{ form.actions_engagees.help_text }}</span>
                 <div class="fr-container--fluid">
                     <div class="fr-grid-row fr-grid-row--gutters">
@@ -176,7 +176,7 @@
                     <div class="fr-grid-row fr-grid-row--gutters ">
                         <div class="fr-col-12 fr-col-lg-4">
                             {{ form.numeros_rappel_conso }}
-                            <h3>Rappel conso</h3>
+                            <h2 class="fr-h3">Rappel conso</h2>
                             <label>Numéro des fiches rappel conso</label>
                             <div class="rappel-conso-container">
                                 <input class="fr-input to-next-input" type="text" id="rappel-1" pattern="^\d{4}$" maxlength="4" placeholder="AAAA" title="Le nombre doit être exactement 4 chiffres">
@@ -194,7 +194,7 @@
             </div>
 
             <div class="white-container--lite fr-mt-4w">
-                <h3>Établissements</h3>
+                <h2 class="fr-h3">Établissements</h2>
                 <button
                     type="button"
                     id="add-etablissement"
@@ -205,7 +205,7 @@
             </div>
 
             <div id="liens-libre" class="white-container fr-mt-2w">
-                <h3>Événements liés</h3>
+                <h2 class="fr-h3">Événements liés</h2>
                 {% include "ssa/_free_links_block.html" %}
             </div>
 

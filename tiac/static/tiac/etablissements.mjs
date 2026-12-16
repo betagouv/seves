@@ -43,6 +43,7 @@ import {setUpSiretChoices} from "siret"
  * @property {String} communesApiValue
  * @property {String} formPrefixValue
  * @property {Boolean} shouldImmediatelyShowValue
+ * @property {String} cardTitleLevelValue
  */
 class EtablissementFormController extends BaseFormInModal {
     static targets = [
@@ -60,7 +61,11 @@ class EtablissementFormController extends BaseFormInModal {
         "hasInspection",
         "inspectionFields",
     ]
-    static values = {communesApi: String, shouldImmediatelyShow: {type: Boolean, default: false}}
+    static values = {
+        communesApi: String,
+        shouldImmediatelyShow: {type: Boolean, default: false},
+        cardTitleLevel: {type: String, default: "h3"},
+    }
 
     connect() {
         this.raisonSocialeInputTarget.required = true
@@ -126,7 +131,7 @@ class EtablissementFormController extends BaseFormInModal {
                 }
             })
 
-        if (!!code_commune && !!this.communesApiValue) {
+        if (code_commune && this.communesApiValue) {
             fetch(`${this.communesApiValue}/${code_commune}?fields=departement`).then(
                 async response => {
                     const json = await response.json()
@@ -182,11 +187,11 @@ class EtablissementFormController extends BaseFormInModal {
         return `<div class="etablissement-card fr-card" data-${this.identifier}-target="cardContainer">
             <div class="fr-card__body">
                 <div class="fr-card__content">
-                    <h3 class="fr-card__title">
+                    <${this.cardTitleLevelValue} class="fr-card__title">
                         <a href="#${etablissement.raison_sociale}" id="${etablissement.raison_sociale}" data-action="${this.identifier}#onModify:prevent:default" >
                             ${title}
                         </a>
-                    </h3>
+                    </${this.cardTitleLevelValue}>
                     ${this.optionalText(subTitle, `<p class="fr-text--sm card-subtitle">${subTitle}</p>`)}
                     <div class="fr-card__desc">
                         <address class="fr-card__detail fr-icon-map-pin-2-line fr-my-2v adresse">
