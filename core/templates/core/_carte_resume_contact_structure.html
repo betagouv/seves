@@ -13,7 +13,9 @@
 
 {% if can_delete_contact %}
     <div class="fr-col">
-        <a href="#" class="fr-icon-delete-line fr-btn fr-btn--sm fr-btn--tertiary" data-fr-opened="false" aria-controls="fr-modal-contact-{{ contact.pk }}"></a>
+        <a href="#" class="fr-icon-delete-line fr-btn fr-btn--sm fr-btn--tertiary" data-fr-opened="false" aria-controls="fr-modal-contact-{{ contact.pk }}">
+            <span class="sr-only">Supprimer le contact de la structure de la fiche</span>
+        </a>
     </div>
 {% endif %}
 
