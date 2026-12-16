@@ -56,6 +56,7 @@ class StatsEvenementsView(TemplateView):
         )
         context["METABASE_URL"] = settings.METABASE_URL
         context["title"] = "Analyse des événements"
+        context["page_title"] = "Statistiques évènements Alimentaire - Sèves"
         return context
 
 
@@ -77,4 +78,5 @@ class StatsActiviteView(TemplateView):
         )
         context["METABASE_URL"] = settings.METABASE_URL
         context["title"] = "Mesure d’activité"
+        context["page_title"] = "Statistiques d’activités Alimentaire - Sèves"
         return context
