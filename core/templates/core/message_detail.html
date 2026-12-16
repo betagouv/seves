@@ -50,8 +50,19 @@
                     <div class="fr-flex fr-flex--space-between fr-flex--row">
                         <h1 class="fr-mt-2w">{{ message.title }}</h1>
                         {% if can_reply_to %}
-                            <div class="fr-my-auto">
+                            <div class="fr-my-auto reply-actions">
                                 <a href="{% url 'message-add' message.content_type.id message.object_id %}?type=message&reply_id={{ message.id }}" class="fr-btn">Répondre</a>
+                                <nav role="navigation" class="fr-translate fr-nav">
+                                    <div class="fr-nav__item">
+                                        <button class="fr-translate__btn fr-btn" aria-controls="reply-menu"
+                                                aria-expanded="false" title="Autres options de réponse"><span class="ri-more-2-fill ri-lg" aria-hidden="true"></span></button>
+                                        <div class="fr-collapse fr-translate__menu fr-menu" id="reply-menu">
+                                            <ul class="fr-menu__list">
+                                                <li><a class="fr-translate__language fr-nav__link" href="{% url 'message-add' message.content_type.id message.object_id %}?type=message&reply_id={{ message.id }}&reply_all=1">Répondre à tous</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </nav>
                             </div>
                         {% endif %}
                     </div>

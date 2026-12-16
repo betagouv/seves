@@ -889,6 +889,33 @@ def generic_test_can_reply_to_message(live_server, page: Page, choice_js_fill, o
     assert sender in recipients
 
 
+def generic_test_can_reply_all_to_message(live_server, page: Page, object, mocked_authentification_user):
+    groups = (settings.SSA_GROUP, settings.SV_GROUP, settings.SA_GROUP)
+    sender = ContactAgentFactory(with_active_agent__with_groups=groups)
+    recipient_agent = ContactAgentFactory(with_active_agent__with_groups=groups)
+    recipient_structure = ContactStructureFactory(structure=recipient_agent.agent.structure)
+    copy_agent = ContactAgentFactory(with_active_agent__with_groups=groups)
+    message = MessageFactory(
+        content_object=object,
+        message_type=Message.MESSAGE,
+        sender=sender,
+        recipients=[recipient_structure, recipient_agent, mocked_authentification_user.agent.contact_set.get()],
+        recipients_copy=[copy_agent],
+    )
+    sender_structure = ContactStructureFactory(structure=message.sender_structure)
+
+    page.goto(f"{live_server.url}{message.get_absolute_url()}")
+    page.get_by_title("Autres options de réponse").click()
+    page.get_by_role("link", name="Répondre à tous").click()
+    page.wait_for_url("**/message-add/**")
+    CreateMessagePage(page, container_id="#message-form").submit_message()
+    page.wait_for_url(f"**{object.get_absolute_url()}**")
+
+    reply = Message.objects.exclude(pk=message.pk).get()
+    assert set(reply.recipients.all()) == {sender_structure, recipient_structure, recipient_agent}
+    assert set(reply.recipients_copy.all()) == {sender, copy_agent}
+
+
 def generic_test_contact_shorcut_excludes_agent_and_structures_in_fin_suivi(
     live_server, page: Page, choice_js_get_values, object
 ):

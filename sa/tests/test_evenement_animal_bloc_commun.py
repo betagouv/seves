@@ -48,6 +48,7 @@ from core.tests.generic_tests.messages import (
     generic_test_can_download_zip_attachments_of_message,
     generic_test_can_only_see_own_document_types_in_message_form,
     generic_test_can_preview_image_from_message_details,
+    generic_test_can_reply_all_to_message,
     generic_test_can_reply_to_message,
     generic_test_can_search_in_message_list,
     generic_test_can_see_delete_and_modify_documents_from_draft_message_in_new_tab,
@@ -346,6 +347,12 @@ def test_can_delete_my_own_draft_message(live_server, page, mocked_authentificat
 def test_can_reply_to_message(live_server, page, choice_js_fill, type_message):
     object = EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS)
     generic_test_can_reply_to_message(live_server, page, choice_js_fill, object, type_message)
+
+
+def test_can_reply_all_to_message(live_server, page, mocked_authentification_user):
+    generic_test_can_reply_all_to_message(
+        live_server, page, EvenementAnimalFactory(etat=WithEtatMixin.Etat.EN_COURS), mocked_authentification_user
+    )
 
 
 def test_contact_shorcut_excludes_agent_and_structures_in_fin_suivi(live_server, page, choice_js_get_values):
