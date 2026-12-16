@@ -9,7 +9,7 @@
                         {{ add_contact_structure_form.content_id }}
                         {{ add_contact_structure_form.content_type_id }}
                         <p class="fr-mb-3v">{{ add_contact_structure_form.contacts_structures.label_tag }}</p>
-                        <p class="fr-mb-3v">{{ add_contact_structure_form.contacts_structures.help_text }}</p>
+                        <p class="fr-mb-3v" id="id_contacts_structures_helptext">{{ add_contact_structure_form.contacts_structures.help_text }}</p>
                         <div class="contact-form-container">
                             <div class="contact-form-input">{{ add_contact_structure_form.contacts_structures }}</div>
                             <input type="submit" value="Ajouter" class="contact-form-btn fr-btn fr-btn--secondary">
@@ -24,7 +24,7 @@
                         {{ add_contact_agent_form.content_id }}
                         {{ add_contact_agent_form.content_type_id }}
                         <p class="fr-mb-3v">{{ add_contact_agent_form.contacts_agents.label_tag }}</p>
-                        <p class="fr-mb-3v">{{ add_contact_agent_form.contacts_agents.help_text }}</p>
+                        <p class="fr-mb-3v" id="id_contacts_agents_helptext">{{ add_contact_agent_form.contacts_agents.help_text }}</p>
                         <div class="contact-form-container">
                             <div class="contact-form-input">{{ add_contact_agent_form.contacts_agents }}</div>
                             <input type="submit" value="Ajouter" class="contact-form-btn fr-btn fr-btn--secondary">

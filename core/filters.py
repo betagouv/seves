@@ -48,7 +48,7 @@ class DocumentFilter(django_filters.FilterSet):
 class MessageFilter(django_filters.FilterSet):
     full_text_search = django_filters.CharFilter(
         method="filter_full_text_search",
-        label="",
+        label="Rechercher dans les messages",
         widget=TextInput(attrs={"placeholder": "Tapez un terme pour chercher dans les messages"}),
     )
 
