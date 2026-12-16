@@ -244,17 +244,17 @@ class EvenementListPage:
         self.page = page
         self.base_url = base_url
         self.follow_up_treeselect = TreeselectPage(
-            self.page, self.page.locator("label", has_text="Type d'événement/suites").locator("..")
+            self.page, self.page.locator("legend", has_text="Type d'événement/suites").locator("..")
         )
         self.conclusion_field_treeselect = TreeselectPage(
-            self.page, self.page.locator("label", has_text="Conclusion").locator("..")
+            self.page, self.page.locator("legend", has_text="Conclusion").locator("..")
         )
         self.selected_hazard_treeselect = TreeselectPage(self.page, self.page.locator("#danger-retenu"))
-        locator = self.page.locator("label", has_text="Agent pathogène confirmé par l'ARS").locator("..")
+        locator = self.page.locator("legend", has_text="Agent pathogène confirmé par l'ARS").locator("..")
         self.agents_pathogenes_treeselect = TreeselectPage(self.page, locator)
-        locator = self.page.locator("label", has_text="Analyse - Danger détecté").locator("..")
+        locator = self.page.locator("legend", has_text="Analyse - Danger détecté").locator("..")
         self.analyse_danger_treeselect = TreeselectPage(self.page, locator)
-        locator = self.page.locator("label", has_text=" Aliment - Catégorie de produit").locator("..")
+        locator = self.page.locator("legend", has_text=" Aliment - Catégorie de produit").locator("..")
         self.categorie_produit_treeselect = TreeselectPage(self.page, locator)
 
     def navigate(self):
@@ -293,11 +293,11 @@ class EvenementListPage:
         return self.page.locator("#id_full_text_search")
 
     def set_agent_filter(self, value):
-        element = self.page.locator("label", has_text="Agent en contact").locator("..")
+        element = self.page.locator("legend", has_text="Agent en contact").locator("..")
         TreeselectPage(self.page, element).check_option(value)
 
     def set_structure_filter(self, value):
-        element = self.page.locator("label", has_text="Structure en contact").locator("..")
+        element = self.page.locator("legend", has_text="Structure en contact").locator("..")
         TreeselectPage(self.page, element).check_option(value)
 
     def submit_search(self):
@@ -800,7 +800,7 @@ class InvestigationTiacDetailsPage(WithEtablissementMixin, WithActionsPage, With
 
     @property
     def selected_hazard_label(self):
-        return self.page.locator("label", has_text="Dangers retenus").filter(visible=True)
+        return self.page.locator("legend", has_text="Dangers retenus").filter(visible=True)
 
     @property
     def delete_conclusion_button(self):

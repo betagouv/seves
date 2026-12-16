@@ -1,0 +1,17 @@
+{% load dsfr_tags %}
+<fieldset class="fr-fieldset {% if field.errors %} fr-fieldset--error{% endif %}"
+          aria-labelledby="{{ field.auto_id }}-legend{% if field.errors %} {{ field.auto_id }}-desc-error{% endif %}">
+  <legend class="fr-fieldset__legend fr-fieldset__legend--regular fr-pb-2v" id="{{ field.auto_id }}-legend">
+    {{ field.label }}{% dsfr_mark_optionnal_fields field %}
+    {% if field.help_text %}
+      <span class="fr-hint-text" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</span>
+    {% endif %}
+  </legend>
+  <div class="fr-fieldset__element">
+    {{ field.field.widget.shortcuts }}
+    {{ field }}
+  </div>
+  {% if field.errors %}
+    <div class="fr-messages-group" id="{{ field.auto_id }}-desc-error">{{ field.errors }}</div>
+  {% endif %}
+</fieldset>
