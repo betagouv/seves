@@ -44,43 +44,37 @@
                         <div class="fr-alert fr-alert--error fr-mt-2w fr-hidden" data-import-target="error">
                             <p data-import-target="errorText"></p>
                         </div>
-                        <div class="fr-hidden" data-import-target="result">
+                        <div class="fr-hidden import-results" data-import-target="result">
                             <div class="fr-container--fluid">
                                 <div class="fr-grid-row fr-grid-row--gutters">
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pb-2v">
                                         <div class="fr-alert fr-alert--info fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="read"></h3>
-                                            <p>Ligne(s) lue(s)</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="read" class="bold"></span> Ligne(s) lue(s)</h3>
                                         </div>
                                     </div>
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pb-2v">
                                         <div class="fr-alert fr-alert--success fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="to_create"></h3>
-                                            <p>Événement(s) à créer</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="to_create" class="bold"></span> Événement(s) à créer</h3>
                                         </div>
                                     </div>
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pb-2v fr-pt-0 ">
                                         <div class="fr-alert fr-alert--success fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="to_update"></h3>
-                                            <p>Événement(s) à mettre à jour</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="to_update" class="bold"></span> Événement(s) à mettre à jour</h3>
                                         </div>
                                     </div>
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pb-2v fr-pt-0 ">
                                         <div class="fr-alert fr-alert--info fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="unchanged"></h3>
-                                            <p>Événement(s) inchangé(s)</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="unchanged" class="bold"></span> Événement(s) inchangé(s)</h3>
                                         </div>
                                     </div>
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pt-0">
                                         <div class="fr-alert fr-alert--warning fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="to_delete"></h3>
-                                            <p>Événement(s) à supprimer</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="to_delete" class="bold"></span> Événement(s) à supprimer</h3>
                                         </div>
                                     </div>
-                                    <div class="fr-col-4">
+                                    <div class="fr-col-6 fr-pt-0">
                                         <div class="fr-alert fr-alert--error fr-alert--sm">
-                                            <h3 class="fr-alert__title" data-import-target="count" data-field="ignored"></h3>
-                                            <p>Ligne(s) en erreur</p>
+                                            <h3 class="fr-text--md"><span data-import-target="count" data-field="ignored" class="bold"></span> Ligne(s) en erreur</h3>
                                         </div>
                                     </div>
                                 </div>
@@ -105,7 +99,7 @@
                             </h3>
                             <div class="fr-collapse" id="accordion-id" >
                                 <p>Certaines lignes contiennent des erreurs et ne pourront pas être importées. Retrouvez les informations concernées ci-dessous, corrigez-les dans votre tableur de suivi initial, puis générez un nouveau fichier pour Sèves. </p>
-                                <div class="fr-table" id="table-0-component">
+                                <div class="fr-table fr-table--no-scroll" id="table-0-component">
                                     <div class="fr-table__wrapper">
                                         <div class="fr-table__container">
                                             <div class="fr-table__content">
