@@ -13,3 +13,28 @@
 p {
     margin: 0;
 }
+
+.reply-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+.reply-actions .fr-translate__btn {
+    --hover: var(--background-contrast-grey-hover);
+    --active: var(--background-contrast-grey-active);
+    justify-content: center;
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    color: var(--text-default-grey);
+    background-color: var(--background-contrast-grey);
+}
+.reply-actions .fr-translate__btn::before,
+.reply-actions .fr-translate__btn::after {
+    display: none;
+}
+.reply-actions .fr-translate__menu {
+    right: 0;
+}
+.reply-actions .fr-nav__link {
+    white-space: nowrap;
+}

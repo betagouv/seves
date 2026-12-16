@@ -230,17 +230,25 @@ class MessageCreateView(PreventActionIfVisibiliteBrouillonMixin, UserPassesTestM
                 title = reply_message.title
                 if not reply_message.title.startswith(settings.REPLY_PREFIX):
                     title = f"{settings.REPLY_PREFIX} {reply_message.title}"
+                recipients = [reply_message.sender_structure.contact_set.get()]
+                recipients_copy = [reply_message.sender] if reply_message.sender else []
+                if self.request.GET.get("reply_all"):
+                    excluded = {self.request.user.agent.contact_set.get(), *recipients, *recipients_copy}
+                    recipients += [c for c in reply_message.recipients.all() if c not in excluded]
+                    recipients_copy += [
+                        c for c in reply_message.recipients_copy.all() if c not in excluded and c not in recipients
+                    ]
                 kwargs.update(
                     {
                         "initial": {
                             "title": title,
-                            "recipients": reply_message.sender_structure.contact_set.get(),
+                            "recipients": recipients,
                             "content": reply_message.get_reply_intro_text(),
                         }
                     }
                 )
-                if reply_message.sender:
-                    kwargs["initial"]["recipients_copy"] = reply_message.sender
+                if recipients_copy:
+                    kwargs["initial"]["recipients_copy"] = recipients_copy
         return kwargs
 
     def get_context_data(self, **kwargs):
