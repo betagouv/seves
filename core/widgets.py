@@ -168,6 +168,7 @@ class TreeselectGroupWidget(widgets.ChoiceWidget):
 class TreeselectMixin(widgets.ChoiceWidget):
     template_name = "core/form/widgets/treeselect.html"
     option_template_name = "core/form/widgets/treeselect.html#option"
+    field_template_name = "core/form/fields/treeselect.html"
     has_search_bar = True
     auto_select_children = False
 
