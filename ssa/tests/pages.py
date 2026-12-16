@@ -308,9 +308,9 @@ class EvenementProduitListPage:
         self.page = page
         self.base_url = base_url
         self.type_evenement_treeselect = TreeselectPage(
-            self.page, self.page.locator("label", has_text="Type d'événement").locator("..")
+            self.page, self.page.locator("legend", has_text="Type d'événement").locator("..")
         )
-        self.source_treeselect = TreeselectPage(self.page, self.page.locator("label", has_text="Source").locator(".."))
+        self.source_treeselect = TreeselectPage(self.page, self.page.locator("legend", has_text="Source").locator(".."))
         self._categorie_danger_treeselect = TreeselectPage(
             self.page, self.page.locator("#search-form #fr-treeselect-id_categorie_danger")
         )
@@ -478,11 +478,11 @@ class EvenementProduitListPage:
         return self.page.locator("#more-filters-btn-counter")
 
     def set_agent_filter(self, value):
-        element = self.page.locator("label", has_text="Agent en contact").locator("..")
+        element = self.page.locator("legend", has_text="Agent en contact").locator("..")
         TreeselectPage(self.page, element).check_option(value)
 
     def set_structure_filter(self, value):
-        element = self.page.locator("label", has_text="Structure en contact").locator("..")
+        element = self.page.locator("legend", has_text="Structure en contact").locator("..")
         TreeselectPage(self.page, element).check_option(value)
 
 
