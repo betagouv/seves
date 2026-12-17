@@ -32,11 +32,11 @@ def scan_document(document) -> bool | None:
     try:
         response = requests.post(settings.ANTIVIRUS_URL + "/sync_submit", headers=headers, files=files, timeout=30)
     except Exception as e:
-        logger.info(f"Cannot contact antivirus, got {e}")
+        logger.exception(f"Cannot contact antivirus, got {e}")
         return None
 
     if response.status_code != 200:
-        logger.info(f"Could not send document to antivirus got code {response.status_code}")
+        logger.error(f"Could not send document to antivirus got code {response.status_code}")
         return None
 
     os.remove(file_path)
