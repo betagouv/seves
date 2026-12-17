@@ -1,10 +1,11 @@
 <div data-controller="free-link-via-api"
      data-free-link-via-api-api-url-value="{% url 'ssa:find-free-link'  %}"
      class="free-links">
+    <label class="fr-sr-only" id="free-links-label" for="id_free_link">Événements liés</label>
     <span class="fr-hint-text fr-mb-1w">Saisissez au moins 3 caractères du numéro d'événement pour afficher des suggestions</span>
     <div>
         <select class="fr-hidden" id="id_free_link"data-free-link-via-api-target="input"  name="free_link" multiple></select>
-        <select data-free-link-via-api-target="select" multiple="true">
+        <select data-free-link-via-api-target="select" multiple="true" aria-labelledby="free-links-label">
             {% for existing_link in form.instance.free_links_values_and_labels %}
                 <option value="{{ existing_link.value }}" selected>{{ existing_link.label }}</option>
             {% endfor %}
