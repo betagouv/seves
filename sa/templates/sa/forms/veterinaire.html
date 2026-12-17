@@ -7,6 +7,7 @@
 </fieldset>
 
 <fieldset class="fr-fieldset" data-controller="address-search-autocomplete">
+    <legend class="fr-sr-only">Structure</legend>
 
     <section class="fr-accordion fr-w-100">
         <h3 class="fr-accordion__title">
@@ -67,7 +68,10 @@
         {% dsfr_form_field form.courriel %}
     </div>
     <div class="fr-fieldset__element" data-veterinaire-form-target="especesConcernees">
-        {% dsfr_form_field form.especes_concernees %}
+        <fieldset class="fr-input-group plain-fieldset">
+            <legend class="fr-label">{{ form.especes_concernees.label }}</legend>
+            {{ form.especes_concernees }}
+        </fieldset>
     </div>
 </fieldset>
 

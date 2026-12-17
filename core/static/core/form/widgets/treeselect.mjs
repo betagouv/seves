@@ -309,6 +309,7 @@ class TreeselectSelectedBadge extends TreeselectChoicesListener {
  * *** Targets ***
  * @property {HTMLElement} bodyTarget
  * @property {HTMLButtonElement} buttonTarget
+ * @property {HTMLElement} buttonTextTarget
  * @property {HTMLElement} collapseTarget
  * @property {HTMLElement} emptyTarget
  * @property {HTMLInputElement} searchbarTarget
@@ -322,6 +323,7 @@ class Treeselect extends Controller {
     static targets = [
         "body",
         "button",
+        "buttonText",
         "collapse",
         "empty",
         "searchbar",
@@ -359,7 +361,7 @@ class Treeselect extends Controller {
         this.buttonTarget.form?.removeEventListener("submit", this.onValidate)
     }
 
-    buttonTargetConnected(el) {
+    buttonTextTargetConnected(el) {
         this.originalButtonLabel = el.textContent.trim()
     }
 
@@ -466,11 +468,11 @@ class Treeselect extends Controller {
     onChoicesChange() {
         const size = this.choices.size
         if (size === 0) {
-            this.buttonTarget.textContent = this.originalButtonLabel
+            this.buttonTextTarget.textContent = this.originalButtonLabel
         } else if (size === 1) {
-            this.buttonTarget.textContent = `${this.choices.values().next().value}`
+            this.buttonTextTarget.textContent = `${this.choices.values().next().value}`
         } else {
-            this.buttonTarget.textContent = `${this.choices.size} éléments`
+            this.buttonTextTarget.textContent = `${this.choices.size} éléments`
         }
         this.resetValidity()
         this.unselectAllBtnTargets.forEach(it => it.classList.toggle("fr-hidden", size === 0))

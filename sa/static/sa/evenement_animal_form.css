@@ -40,6 +40,10 @@
     margin-right: 2rem;
 }
 
+.plain-fieldset > legend {
+    padding: 0;
+}
+
 #especes-concernees-table {
     width: 100%;
 }

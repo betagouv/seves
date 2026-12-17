@@ -161,7 +161,7 @@ export class BaseFormInModal extends Controller {
     renderDeleteConfirmationDialog(data) {
         // This can be a generic template or a method to be overridden.
         // languague=HTML
-        return `<button class="fr-btn fr-hidden" data-fr-opened="false" aria-controls="${this.formPrefixValue}-delete-modal"></button>
+        return `<button class="fr-btn fr-hidden" data-fr-opened="false" aria-controls="${this.formPrefixValue}-delete-modal">Confirmer la suppression</button>
             <dialog
                 id="${this.formPrefixValue}-delete-modal"
                 class="fr-modal delete-modal"

@@ -11,7 +11,7 @@
         data-analyse-form-laboratoires-frequents-par-maladie-value="{{ form.laboratoires_frequents_par_maladie_json }}"
         data-action="especes-concernees-row:changed@window->analyse-form#syncEspecesConcernees"
     >
-        <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-{{ form.prefix }}"></button>
+        <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-{{ form.prefix }}">Modifier l'analyse</button>
         <dialog
             id="fr-modal-{{ form.prefix }}"
             class="fr-modal analyse-modal"
@@ -31,12 +31,13 @@
                                 >Fermer</button>
                             </div>
                             <div class="fr-modal__content">
-                                <h1 id="fr-modal-title-modal--{{ form.prefix }}" class="fr-modal__title">
+                                <h1 id="fr-modal-title-modal-{{ form.prefix }}" class="fr-modal__title">
                                     <span class="fr-icon-arrow-right-line fr-icon--lg"></span>
                                     Ajouter une analyse
                                 </h1>
                                 <p class="fr-hint-text">* Champs obligatoires</p>
                                 <fieldset data-analyse-form-target="fieldset">
+                                    <legend class="fr-sr-only">Analyse</legend>
                                     {{ form }}
                                 </fieldset>
                                 <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg fr-mt-4w">
