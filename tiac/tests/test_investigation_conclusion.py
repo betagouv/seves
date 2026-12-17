@@ -159,7 +159,7 @@ def test_edit_investigation_show_previous_danger_value(live_server, page: Page):
     detail_page.navigate(evenement)
     detail_page.edit_conclusion_button.click()
     expect(
-        detail_page.current_modal.get_by_role("button", name="Allergène - composition ou étiquetage > Allergène - Lait")
+        detail_page.current_modal.get_by_text("Allergène - composition ou étiquetage > Allergène - Lait")
     ).to_be_visible()
 
 

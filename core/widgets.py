@@ -212,6 +212,9 @@ class TreeselectMixin(widgets.ChoiceWidget):
             self._id_stream = itertools.count(start=1)
         return next(self._id_stream)
 
+    def id_for_label(self, id_, index=None):
+        return id_
+
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         context["widget"]["has_search_bar"] = self.has_search_bar

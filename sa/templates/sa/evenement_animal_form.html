@@ -62,6 +62,7 @@
             {% endif %}
 
             <fieldset class="fr-fieldset form-fieldset">
+                <legend class="fr-sr-only">Maladie, espèce et statut de l'animal</legend>
                 <div class="fr-grid-row fr-grid-row--gutters fr-col" data-controller="ars-informee">
                     {{ form.maladie }}
                     {{ form.espece }}
@@ -140,7 +141,8 @@
 
                     <div class="fr-grid-row fr-grid-row--gutters fr-col">
                         <div class="fr-col-12">
-                            <fieldset class="fr-segmented">
+                            <fieldset class="fr-segmented fr-segmented--no-legend">
+                                <legend class="fr-segmented__legend">Type de détenteur</legend>
                                 <div class="fr-segmented__elements">
                                     <div class="fr-segmented__element">
                                         <input value="etablissement" {% if form.type_detenteur.value != "particulier" %}checked{% endif %} type="radio" id="etablissement-btn" name="type_detenteur" data-detenteur-form-target="etablissementRadio">
@@ -283,7 +285,12 @@
                         {% dsfr_form_field form.departement|set_data:"map-target:departementInput"|set_data:"address-search-autocomplete-target:departement" %}
                         {% dsfr_form_field form.numero_identifiant|set_data:"map-target:numeroIdentifiantInput"|append_attr:"data-action:input->map#handleNumeroIdentifiantInput" %}
                         {% dsfr_form_field form.type_lieu %}
-                        {% dsfr_form_field form.coordinates %}
+                        <div class="fr-input-group{% if form.coordinates.errors %} fr-input-group--error{% endif %}">
+                            {{ form.coordinates|dsfr_input_class_attr }}
+                            {% if form.coordinates.errors %}
+                                <div id="{{ form.coordinates.auto_id }}-desc-error">{{ form.coordinates.errors }}</div>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </fieldset>
@@ -297,15 +304,19 @@
                     </div>
                     <div class="fr-grid-row fr-grid-row--gutters fr-col">
                         <div class="fr-col-12 fr-col-lg-6">
-                            {{ form.context_suspicion.label_tag }}
-                            <div class="fr-flex-only radio-inline-container--wrap fr-mb-4v">
-                                {{ form.context_suspicion }}
-                            </div>
+                            <fieldset class="plain-fieldset">
+                                <legend>{{ form.context_suspicion.label }}</legend>
+                                <div class="fr-flex-only radio-inline-container--wrap fr-mb-4v">
+                                    {{ form.context_suspicion }}
+                                </div>
+                            </fieldset>
                             {% dsfr_form_field form.date_first_symptoms %}
-                            {{ form.human_involved.label_tag }}
-                            <div class="fr-flex-only radio-inline-container--wrap">
-                                {{ form.human_involved }}
-                            </div>
+                            <fieldset class="plain-fieldset">
+                                <legend>{{ form.human_involved.label }}</legend>
+                                <div class="fr-flex-only radio-inline-container--wrap">
+                                    {{ form.human_involved }}
+                                </div>
+                            </fieldset>
                         </div>
                         <div class="fr-col-12 fr-col-lg-6">
                             {% dsfr_form_field form.description %}
@@ -357,10 +368,10 @@
                             <div class="fr-col-12 fr-col-lg-6">
                                 <div data-controller="free-link-via-api" data-free-link-via-api-api-url-value="{% url 'sa:find-free-link'  %}" class="free-links">
                                     <div>
-                                        <label for="id_free_link" class="fr-label">Événements liés</label>
+                                        <label for="id_free_link" class="fr-label" id="free-links-label">Événements liés</label>
                                         <span class="fr-hint-text fr-mb-2v">Saisissez au moins 3 caractères du numéro d'événement pour afficher des suggestions</span>
                                         <select class="fr-hidden" id="id_free_link" data-free-link-via-api-target="input"  name="free_link" multiple></select>
-                                        <select data-free-link-via-api-target="select" multiple="true">
+                                        <select data-free-link-via-api-target="select" multiple="true" aria-labelledby="free-links-label">
                                             {% for existing_link in form.instance.free_links_values_and_labels %}
                                                 <option value="{{ existing_link.value }}" selected>{{ existing_link.label }}</option>
                                             {% endfor %}
@@ -420,10 +431,12 @@
                         <div class="fr-w-100">
                             <div class="fr-grid-row fr-grid-row--gutters">
                                 <div class="fr-col-12 fr-col-lg-2">
-                                    {{ form.foyer.label_tag }}
-                                    <div class="fr-flex-only radio-inline-container--wrap fr-mb-4v">
-                                        {{ form.foyer }}
-                                    </div>
+                                    <fieldset class="plain-fieldset">
+                                        <legend>{{ form.foyer.label }}</legend>
+                                        <div class="fr-flex-only radio-inline-container--wrap fr-mb-4v">
+                                            {{ form.foyer }}
+                                        </div>
+                                    </fieldset>
                                 </div>
                             </div>
                             <div class="fr-w-100 fr-mt-4v">
