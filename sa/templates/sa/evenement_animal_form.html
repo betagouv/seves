@@ -20,7 +20,7 @@
     <form class="fr-container--fluid fr-background-alt--grey" method="post">
         {% csrf_token %}
         {{ form.latest_version }}
-        <main class="main-container" {% if form.show_detenteur_block %}data-controller="localisation-from-detenteur"{% endif %}>
+        <main class="main-container" id="contenu" {% if form.show_detenteur_block %}data-controller="localisation-from-detenteur"{% endif %}>
             <div class="fr-grid-row" data-testid="top-action-btns">
                 <div class="fr-col-6">
                     <h1 class="fr-mb-1w">

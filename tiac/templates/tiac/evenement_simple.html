@@ -18,7 +18,7 @@
     <form class="fr-container--fluid fr-background-alt--grey" method="post" data-controller="evenement-simple-form">
         {% csrf_token %}
         {{ form.latest_version }}
-        <main class="main-container">
+        <main class="main-container" id="contenu">
             <div class="evenement-produit-form-header fr-grid-row">
                 <div class="fr-col-6">
                     {% block h1_title %}<h1 class="fr-mb-1w">Création d'un enregistrement simple</h1>{% endblock %}

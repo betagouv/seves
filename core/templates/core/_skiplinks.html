@@ -1,0 +1,11 @@
+<div class="fr-skiplinks">
+    <nav role="navigation" class="fr-container" aria-label="Accès rapide">
+        <ul class="fr-skiplinks__list">
+            {% if user.is_authenticated %}
+                <li><a class="fr-link" href="#header-navigation">Menu</a></li>
+            {% endif %}
+            <li><a class="fr-link" href="#contenu">Contenu</a></li>
+            <li><a class="fr-link" href="#footer">Pied de page</a></li>
+        </ul>
+    </nav>
+</div>

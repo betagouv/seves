@@ -23,7 +23,7 @@
 {% endblock %}
 
 {% block content %}
-    <main class="fr-container--fluid fr-p-6v">
+    <main class="fr-container--fluid fr-p-6v" id="contenu">
         {% if is_creation %}
             {{ status_to_organisme_nuisible|json_script:"status-to-organisme-nuisible-id" }}
         {% endif %}

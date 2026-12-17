@@ -4,7 +4,7 @@
 {% load static or_empty_value_tag %}
 
 {% block content %}
-    <main class="main-container">
+    <main class="main-container" id="contenu">
         <a href="{{ object.get_absolute_url }}" class="fr-btn fr-btn--sm fr-btn--secondary fr-mb-2w" target="_blank">Ouvrir la fiche {{ object.numero }}</a>
         <h1 class="fr-mb-0-5v">Historique de la fiche {{ object.numero }}</h1>
         {% if patches %}
