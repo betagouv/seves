@@ -69,6 +69,7 @@
         </div>
         <div
             id="{{ widget.aria_controls_prefix }}-{{ widget.group_index }}"
+            role="group"
             {% if widget.can_expand %}
                 class="fr-collapse"
                 data-treeselect-group-target="collapse"
@@ -112,11 +113,10 @@
                 {% if widget.has_search_bar %}
                     <div class="fr-treeselect__head">
                         <div class="fr-search-bar" role="search">
-                            <label class="fr-label" for="search-input">Rechercher</label>
+                            <label class="fr-label" for="search-input-{{ widget.attrs.id }}">Rechercher</label>
                             <input
-                                id="search-input"
+                                id="search-input-{{ widget.attrs.id }}"
                                 class="fr-input"
-                                aria-describedby="search-input-messages"
                                 placeholder="{{ widget.attrs.placeholder|default:'Rechercher… (tapez au moins 3 caractères)' }}"
                                 type="search"
                                 data-treeselect-target="searchbar"
