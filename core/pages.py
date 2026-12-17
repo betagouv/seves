@@ -146,7 +146,7 @@ class ListOfMessagesPage:
         return self.page.text_content(f"#table-sm-row-key-{index} td:nth-child(2) a")
 
     def message_recipient_in_table(self, index=1):
-        return self.page.text_content(f"#table-sm-row-key-{index} td:nth-child(3) a")
+        return self.page.text_content(f"#table-sm-row-key-{index} td:nth-child(3) a").strip()
 
     def message_title_in_table(self, index=1):
         return self.page.text_content(f"#table-sm-row-key-{index} td:nth-child(4) a")

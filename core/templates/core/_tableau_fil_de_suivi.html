@@ -42,7 +42,9 @@
                 </td>
                 <td>
                     {% if message.recipients.all|length == 0 %}
-                        <a href="{{ message.get_message_url }}" {% if not message.is_draft %}target="_blank"{% endif %} rel="noreferrer" class="cell-link"></a>
+                        <a href="{{ message.get_message_url }}" {% if not message.is_draft %}target="_blank"{% endif %} rel="noreferrer" class="cell-link">
+                            <span class="fr-sr-only">Pas de destinataire</span>
+                        </a>
                     {% elif message.recipients.all|length == 1 %}
                         <a href="{{ message.get_message_url }}" {% if not message.is_draft %}target="_blank"{% endif %} rel="noreferrer"><p class="fr-tag">{{ message.recipients.all.0 }}</p></a>
                     {%  elif message.recipients.all|length > 1 %}
@@ -75,12 +77,18 @@
                         {% if message.is_note %}
                             <a href="{{ message.get_update_url }}" class="fr-icon-edit-line fr-btn fr-btn--tertiary no-border" title="Modifier la note" data-testid="message-edit-{{ message.pk }}">Modifier la note</a>
                         {% else %}
-                            <button class="fr-icon-edit-line fr-btn fr-btn--tertiary no-border" disabled="true"></button>
+                            <button class="fr-icon-edit-line fr-btn fr-btn--tertiary no-border" disabled="true">
+                                <span class="fr-sr-only">Modifier la note est désactivé</span>
+                            </button>
                         {% endif %}
                         {% if message.can_be_deleted %}
-                            <button class="fr-icon-delete-bin-line fr-btn fr-btn--tertiary no-border" data-fr-opened="false" aria-controls="fr-modal-delete{{ message.pk }}"></button>
+                            <button class="fr-icon-delete-bin-line fr-btn fr-btn--tertiary no-border" data-fr-opened="false" aria-controls="fr-modal-delete{{ message.pk }}">
+                                <span class="fr-sr-only">Supprimer le message</span>
+                            </button>
                         {% else %}
-                            <button class="fr-icon-delete-bin-line fr-btn fr-btn--tertiary no-border" disabled="true"></button>
+                            <button class="fr-icon-delete-bin-line fr-btn fr-btn--tertiary no-border" disabled="true">
+                                <span class="fr-sr-only">Supprimer le message est désactivé</span>
+                            </button>
                         {% endif %}
                     </div>
                 </td>
