@@ -13,6 +13,14 @@
     </head>
 
     <body class="login">
+        <div class="fr-skiplinks">
+            <nav role="navigation" class="fr-container" aria-label="Accès rapide">
+                <ul class="fr-skiplinks__list">
+                    <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    <li><a class="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
         <div class="fr-grid-row">
             <div class="fr-col-12 fr-col-lg-6 login-image">
             </div>
@@ -35,7 +43,7 @@
                         </div>
                     </div>
                 </header>
-                <main>
+                <main id="contenu">
                     <div>
                         <h1 class="fr-h1">Connexion</h1>
                         <a href="{% url 'oidc_authentication_init' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="fr-btn">Me connecter via le portail EAP</a>
@@ -46,7 +54,7 @@
             </div>
         </div>
 
-        <div class="footer-links fr-my-2w">
+        <div class="footer-links fr-my-2w" id="footer">
             <a class="fr-link fr-mr-1w" href="{% url 'mentions-legales' %}">Mentions légales</a>
             <a class="fr-link fr-mr-1w" href="{% url 'politique-de-confidentialite' %}">Politique de confidentialité</a>
             <a class="fr-link fr-mr-1w" href="{% url 'accessibilite' %}">Accessibilité : non conforme</a>
