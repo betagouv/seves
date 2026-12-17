@@ -613,7 +613,7 @@ def generic_test_can_add_and_see_note_in_new_tab_without_document(live_server, p
     page.wait_for_url(f"**{object.get_absolute_url()}#tabpanel-messages-panel")
 
     assert message_page.message_sender_in_table() == "Structure Test"
-    assert message_page.message_recipient_in_table() == ""
+    assert message_page.message_recipient_in_table() == "Pas de destinataire"
     assert message_page.message_title_in_table() == "Title of the message"
     assert message_page.message_type_in_table() == "Note"
 
@@ -663,7 +663,7 @@ def generic_test_can_add_and_see_note_in_new_tab_with_specific_date(live_server,
 
     assert message_page.message_date_in_table() == "2 février 2026 11:33"
     assert message_page.message_sender_in_table() == "Structure Test"
-    assert message_page.message_recipient_in_table() == ""
+    assert message_page.message_recipient_in_table() == "Pas de destinataire"
     assert message_page.message_title_in_table() == "Title of the message"
     assert message_page.message_type_in_table() == "Note"
 
@@ -751,7 +751,7 @@ def generic_test_can_add_and_see_point_de_situation_in_new_tab_without_document(
     page.wait_for_url(f"**{object.get_absolute_url()}#tabpanel-messages-panel")
 
     assert message_page.message_sender_in_table() == "Structure Test"
-    assert message_page.message_recipient_in_table() == ""
+    assert message_page.message_recipient_in_table() == "Pas de destinataire"
     assert message_page.message_title_in_table() == "Title of the message"
     assert message_page.message_type_in_table() == "Point de situation"
 
