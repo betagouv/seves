@@ -12,7 +12,7 @@
 {% block content %}
     <form action="{% if fiche.id %}{{ fiche.get_update_url }}{% else %}{% url 'sv:fiche-zone-delimitee-creation' %}?evenement={{ request.GET.evenement }}{% endif %}" id="fiche-zone-delimitee-form" method="post" class="fr-container--fluid fr-m-4w">
 
-        <div class="fr-grid-row">
+        <div class="fr-grid-row" id="contenu">
             <div class="fr-col-8">
                 <h1 class="fr-mb-1w">
                     {% if fiche.id %}

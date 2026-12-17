@@ -29,7 +29,7 @@
     </head>
 
     <body class="{{ environment_class }}">
-        {% block skiplinks %}{% endblock %}
+        {% block skiplinks %}{% include "core/_skiplinks.html" %}{% endblock %}
         {% if notice %}
             {% include "core/_notice.html" %}
         {% endif %}
