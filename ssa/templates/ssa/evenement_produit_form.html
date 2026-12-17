@@ -71,10 +71,12 @@
                             {% if form.numero_rasff %}
                                 <div class="rasff">{% seves_render_field form.numero_rasff %}</div>
                             {% endif %}
-                            {{ form.aliments_animaux.label_tag }}
-                            <div class="radio-inline-container radio-inline-container--wrap">
-                                {{ form.aliments_animaux }}
-                            </div>
+                            <fieldset class="plain-fieldset">
+                                <legend>{{ form.aliments_animaux.label }}</legend>
+                                <div class="radio-inline-container radio-inline-container--wrap">
+                                    {{ form.aliments_animaux }}
+                                </div>
+                            </fieldset>
                         </div>
                         <div class="fr-col-12 fr-col-lg-4 flex-column">
                             <div>{% seves_render_field form.type_evenement %}</div>
@@ -103,10 +105,12 @@
                             {% seves_render_field form.marque %}
                             {% seves_render_field form.lots %}
                             {% seves_render_field form.description_complementaire %}
-                            {{ form.temperature_conservation.label_tag }}
-                            <div class="radio-inline-container radio-inline-container--wrap">
-                                {{ form.temperature_conservation }}
-                            </div>
+                            <fieldset class="plain-fieldset">
+                                <legend>{{ form.temperature_conservation.label }}</legend>
+                                <div class="radio-inline-container radio-inline-container--wrap">
+                                    {{ form.temperature_conservation }}
+                                </div>
+                            </fieldset>
                         </div>
                     </div>
                     <div class="fr-col-12 fr-col-lg-6">
@@ -136,12 +140,12 @@
                                     </div>
                                 </div>
                                 {% seves_render_field form.evaluation %}
-                                <div class="radio-inline-container fr-hidden" data-treeselect-categorie-messages-target="pamContainer">
-                                    {{ form.produit_pret_a_manger.label_tag }}
+                                <fieldset class="plain-fieldset radio-inline-container fr-hidden" data-treeselect-categorie-messages-target="pamContainer">
+                                    <legend>{{ form.produit_pret_a_manger.label }}</legend>
                                     <div class="radio-inline-container fr-ml-4w">
                                         {{ form.produit_pret_a_manger }}
                                     </div>
-                                </div>
+                                </fieldset>
                                 {% seves_render_field form.reference_souches %}
                                 {% seves_render_field form.reference_clusters %}
                                 <div class="fr-notice fr-notice--info">
@@ -161,10 +165,11 @@
 
             <div class="white-container--lite fr-mt-4w">
                 <h2 class="fr-h3">Actions engagées</h2>
-                <span class="helptext fr-hint-text fr-mb-1w">{{ form.actions_engagees.help_text }}</span>
+                <span class="helptext fr-hint-text fr-mb-1w" id="{{ form.actions_engagees.auto_id }}_helptext">{{ form.actions_engagees.help_text }}</span>
                 <div class="fr-container--fluid">
                     <div class="fr-grid-row fr-grid-row--gutters">
                         <div class="fr-col-lg-5">
+                            <label class="fr-sr-only" for="{{ form.actions_engagees.id_for_label }}">Actions engagées</label>
                             {{ form.actions_engagees }}
                         </div>
                     </div>
@@ -177,13 +182,15 @@
                         <div class="fr-col-12 fr-col-lg-4">
                             {{ form.numeros_rappel_conso }}
                             <h2 class="fr-h3">Rappel conso</h2>
-                            <label>Numéro des fiches rappel conso</label>
-                            <div class="rappel-conso-container">
-                                <input class="fr-input to-next-input" type="text" id="rappel-1" pattern="^\d{4}$" maxlength="4" placeholder="AAAA" title="Le nombre doit être exactement 4 chiffres">
-                                <input class="fr-input to-next-input" type="text" id="rappel-2" pattern="^\d{2}$" maxlength="2" placeholder="00" title="Le nombre doit être exactement 2 chiffres">
-                                <input class="fr-input to-next-input" type="text" id="rappel-3" pattern="^\d{4}$" maxlength="4" placeholder="0000" title="Le nombre doit être exactement 4 chiffres">
-                                <button class="fr-btn" id="rappel-submit" disabled>Ajouter</button>
-                            </div>
+                            <fieldset class="plain-fieldset">
+                                <legend>Numéro des fiches rappel conso</legend>
+                                <div class="rappel-conso-container">
+                                    <input class="fr-input to-next-input" type="text" id="rappel-1" pattern="^\d{4}$" maxlength="4" placeholder="AAAA" title="Le nombre doit être exactement 4 chiffres">
+                                    <input class="fr-input to-next-input" type="text" id="rappel-2" pattern="^\d{2}$" maxlength="2" placeholder="00" title="Le nombre doit être exactement 2 chiffres">
+                                    <input class="fr-input to-next-input" type="text" id="rappel-3" pattern="^\d{4}$" maxlength="4" placeholder="0000" title="Le nombre doit être exactement 4 chiffres">
+                                    <button class="fr-btn" id="rappel-submit" disabled>Ajouter</button>
+                                </div>
+                            </fieldset>
                         </div>
                         <div class="fr-col-12 fr-col-lg-8">
                             <p>Liste des fiches</p>

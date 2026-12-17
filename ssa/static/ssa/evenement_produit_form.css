@@ -41,6 +41,15 @@
     display: flex;
 }
 
+.plain-fieldset > legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+}
+
+.plain-fieldset.radio-inline-container > legend {
+    float: left;
+}
+
 .rappel-conso-container {
     display: flex;
     justify-content: space-between;
