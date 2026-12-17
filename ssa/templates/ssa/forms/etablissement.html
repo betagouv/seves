@@ -1,5 +1,6 @@
 {% load dsfr_tags %}
 <fieldset data-etablissement-fieldset>
+    <legend class="fr-sr-only" id="fr-modal-title-modal-etablissement-{{ form.prefix }}">Établissement</legend>
     {% for field in form %}
         {% if field.is_hidden %}
             {% dsfr_form_field field %}
