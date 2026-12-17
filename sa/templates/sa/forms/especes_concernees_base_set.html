@@ -45,7 +45,7 @@
                 >Préciser</button>
                 <div data-situation-unite-target="cardContainer"></div>
 
-                <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-situation-unite-{{ form.prefix }}"></button>
+                <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-situation-unite-{{ form.prefix }}">Préciser la situation de l'unité</button>
                 <dialog
                     id="fr-modal-situation-unite-{{ form.prefix }}"
                     class="fr-modal"
@@ -70,6 +70,7 @@
                                             Situation de l'unité
                                         </h1>
                                         <fieldset data-situation-unite-target="fieldset">
+                                            <legend class="fr-sr-only">Situation de l'unité</legend>
                                             {% dsfr_form_field form.type_lieu|set_data:"situation-unite-target:typeLieuSelect"|set_data:"action:change->situation-unite#onLevelChange" %}
                                             <div data-situation-unite-target="modeElevageWrapper" class="fr-mb-2w fr-hidden">
                                                 {% dsfr_form_field form.mode_elevage|set_data:"situation-unite-target:modeElevageSelect"|set_data:"action:change->situation-unite#onLevelChange" %}

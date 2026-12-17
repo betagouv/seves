@@ -115,7 +115,7 @@ class VeterinaireFormController extends BaseFormInModal {
                 <div class="fr-card__body">
                     <div class="fr-card__content">
                         <h3 class="fr-card__title">
-                            <a href="#${this.formPrefixValue}" data-action="${this.identifier}#onModify:prevent:default">
+                            <a href="#fr-modal-${this.formPrefixValue}" data-action="${this.identifier}#onModify:prevent:default">
                                 ${title}
                             </a>
                         </h3>

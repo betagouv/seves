@@ -8,7 +8,7 @@
         data-veterinaire-form-should-immediately-show-value="{{ should_immediately_show|default:False }}"
         data-action="especes-concernees-row:changed@window->veterinaire-form#onEspecesConcerneesChanged"
     >
-        <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-{{ form.prefix }}"></button>
+        <button class="fr-btn fr-hidden" type="button" data-fr-opened="false" aria-controls="fr-modal-{{ form.prefix }}">Modifier le vétérinaire</button>
         <dialog
             id="fr-modal-{{ form.prefix }}"
             class="fr-modal veterinaire-modal"
@@ -28,12 +28,13 @@
                                 >Fermer</button>
                             </div>
                             <div class="fr-modal__content">
-                                <h1 id="fr-modal-title-modal--{{ form.prefix }}" class="fr-modal__title">
+                                <h1 id="fr-modal-title-modal-{{ form.prefix }}" class="fr-modal__title">
                                     <span class="fr-icon-arrow-right-line fr-icon--lg"></span>
                                     Ajouter un vétérinaire
                                 </h1>
                                 <p class="fr-hint-text">* Champs obligatoires</p>
                                 <fieldset data-veterinaire-form-target="fieldset">
+                                    <legend class="fr-sr-only">Vétérinaire</legend>
                                     {{ form }}
                                 </fieldset>
                                 <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg fr-mt-4w">
