@@ -309,7 +309,10 @@ class InvestigationTiacForm(DsfrBaseForm, WithFreeLinksMixin, WithLatestVersionL
     )
 
     danger_syndromiques_suspectes_display = forms.ChoiceField(
-        choices=DangersSyndromiques.choices, widget=forms.RadioSelect, label="", required=False
+        choices=DangersSyndromiques.choices,
+        widget=forms.RadioSelect,
+        label=mark_safe('<span class="fr-sr-only">Danger syndromique suspecté</span>'),
+        required=False,
     )
     danger_syndromiques_suspectes = SimpleArrayField(
         forms.CharField(), delimiter="||", required=False, widget=forms.HiddenInput

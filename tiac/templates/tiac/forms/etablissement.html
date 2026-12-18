@@ -41,6 +41,7 @@
     {{ form.pays|set_data:"etablissement-form-target:paysInput" }}
 </div>
 <fieldset class="fr-fieldset fr-fieldset__content form-fieldset fr-background-alt--grey">
+    <legend class="fr-sr-only">Inspection de l'établissement</legend>
     <div class="fr-fieldset__element">
         <div class="fr-input-group">
             <div class="fr-toggle">
@@ -55,6 +56,7 @@
         </div>
     </div>
     <fieldset class="fr-col" data-etablissement-form-target="inspectionFields">
+        <legend class="fr-sr-only">Détails de l'inspection</legend>
         <div class="fr-fieldset__element">
             <div class="fr-input-group">
                 {{ form.numero_resytal.label_tag }}
