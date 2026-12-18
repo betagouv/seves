@@ -12,7 +12,7 @@
         <button
             class="fr-btn fr-hidden" type="button" data-fr-opened="false"
             aria-controls="fr-modal-{{ form.prefix }}"
-        ></button>
+        >Modifier l'établissement</button>
         <dialog
             id="fr-modal-{{ form.prefix }}"
             class="fr-modal modal-etablissement needs-required"
@@ -33,11 +33,12 @@
                                 >Fermer</button>
                             </div>
                             <div class="fr-modal__content">
-                                <h1 id="fr-modal-title-modal--{{ form.prefix }}" class="fr-modal__title">
+                                <h1 id="fr-modal-title-modal-{{ form.prefix }}" class="fr-modal__title">
                                     <span class="fr-icon-arrow-right-line fr-icon--lg"></span>
                                     Ajouter un établissement
                                 </h1>
                                 <fieldset data-etablissement-form-target="fieldset">
+                                    <legend class="fr-sr-only">Établissement</legend>
                                     {{ form }}
                                 </fieldset>
                                 <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg fr-mt-4w">
@@ -65,7 +66,7 @@
 
 <fieldset class="fr-fieldset form-fieldset etablissement-fieldset fr-mt-4v" data-controller="etablissement-formset">
     <div class="etablissement-header fieldset-header">
-        <{{ title_level }}{% if title_classes %} class="{{ title_classes }}"{% endif %}>Établissements</{{ title_level }}>
+        <legend class="fr-p-0"><{{ title_level }}{% if title_classes %} class="{{ title_classes }}"{% endif %}>Établissements</{{ title_level }}></legend>
     <button
         type="button"
         class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-add-line fr-mb-2w"

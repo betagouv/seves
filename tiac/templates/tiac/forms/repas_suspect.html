@@ -25,10 +25,10 @@
     {{ form.departement.label_tag }}
     {{ form.departement }}
 </div>
-<div class="fr-input-group">
-    {{ form.motif_suspicion.label_tag }}
+<fieldset class="fr-input-group plain-fieldset">
+    <legend>{{ form.motif_suspicion.label }}</legend>
     {{ form.motif_suspicion }}
-</div>
+</fieldset>
 {% dsfr_notice title="Ajoutez vos documents dans l'onglet documents après publication de la fiche." %}
 {{ form.DELETE|set_data:"repas-form-target:deleteInput" }}
 {{ form.id }}
