@@ -35,12 +35,12 @@ class EtiologieFormController extends Controller {
         this.selectedValuesValue = this.selectedValuesValue.filter(it => it !== choice)
     }
 
-    renderRecommendation = (choice, description) => {
+    renderRecommendation = (htmlId, description) => {
         if (!description) return '<div class="fr-col-12 fr-col-lg-3"></div>'
         return `
         <div class="fr-col-12 fr-col-lg-3">Recommandations
-            <button aria-describedby="tooltip-${choice}" type="button" class="fr-btn--tooltip fr-btn">infobulle</button>
-            <span class="fr-tooltip fr-placement" id="tooltip-${choice}" role="tooltip">${description}</span>
+            <button aria-describedby="tooltip-${htmlId}" type="button" class="fr-btn--tooltip fr-btn">infobulle</button>
+            <span class="fr-tooltip fr-placement" id="tooltip-${htmlId}" role="tooltip">${description}</span>
         </div>`
     }
 
@@ -50,7 +50,7 @@ class EtiologieFormController extends Controller {
             <div class="fr-grid-row fr-grid-row--gutters fr-col">
                 <div class="fr-col-12 fr-col-lg-4">${item.name}</div>
                 <div class="fr-col-12 fr-col-lg-4">${item.help_text}</div>
-                ${this.renderRecommendation(choice, item.description)}
+                ${this.renderRecommendation(item.html_id, item.description)}
                 <div class="fr-col-12 fr-col-lg-1">
                     <button
                         class="fr-btn fr-icon-delete-line fr-btn--secondary fr-btn--sm"
