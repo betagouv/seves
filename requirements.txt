@@ -258,7 +258,7 @@ six==1.16.0
     #   python-dateutil
 soupsieve==4.0
     # via beautifulsoup4
-sqlparse==0.6.0
+sqlparse==0.6.1
     # via
     #   django
     #   django-debug-toolbar
