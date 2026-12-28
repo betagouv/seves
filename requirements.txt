@@ -196,20 +196,17 @@ pyjwt==2.15.1
     #   mozilla-django-oidc
 pytest==9.0.3
     # via
-    #   pytest-base-url
     #   pytest-django
     #   pytest-env
     #   pytest-playwright
     #   pytest-rerunfailures
     #   pytest-split
     #   pytest-xdist
-pytest-base-url==2.1.0
-    # via pytest-playwright
 pytest-django==4.14.0
     # via -r requirements.in
 pytest-env==1.7.1
     # via -r requirements.in
-pytest-playwright==0.9.0
+pytest-playwright==0.10.0
     # via -r requirements.in
 pytest-rerunfailures==16.7
     # via -r requirements.in
@@ -240,7 +237,6 @@ redis==8.1.0
 requests==2.33.0
     # via
     #   mozilla-django-oidc
-    #   pytest-base-url
     #   requests-mock
 requests-mock==1.12.1
     # via -r requirements.in
