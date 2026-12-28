@@ -23,6 +23,7 @@ class ImportController extends BaseDragAndDropController {
         "count",
         "skippedDeletionsWarning",
         "nothingToImport",
+        "errorSummaryContent",
     ]
     static values = {url: String}
 
@@ -103,6 +104,7 @@ class ImportController extends BaseDragAndDropController {
         this.fillCounts(data)
         this.skippedDeletionsWarningTarget.classList.toggle("fr-hidden", !data.skipped_deletions)
         this.nothingToImportTarget.classList.toggle("fr-hidden", hasValidRows)
+        this.errorSummaryContentTarget.classList.toggle("fr-hidden", !hasValidRows)
         this.resultTarget.classList.remove("fr-hidden")
         this.submitCreateTarget.classList.toggle("fr-hidden", !hasValidRows)
         this.submitTarget.classList.add("fr-hidden")
