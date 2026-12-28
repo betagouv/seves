@@ -256,6 +256,8 @@ class EvenementListPage:
         self.analyse_danger_treeselect = TreeselectPage(self.page, locator)
         locator = self.page.locator("legend", has_text=" Aliment - Catégorie de produit").locator("..")
         self.categorie_produit_treeselect = TreeselectPage(self.page, locator)
+        locator = self.page.locator("legend", has_text="Nombre de malade total").locator("..")
+        self.nb_sick_persons_treeselect = TreeselectPage(self.page, locator)
 
     def navigate(self):
         self.page.goto(f"{self.base_url}{reverse('tiac:evenement-liste')}")
@@ -375,9 +377,9 @@ class EvenementListPage:
     def numero_sivss(self):
         return self.page.locator("#id_numero_sivss")
 
-    @property
-    def nb_sick_persons(self):
-        return self.page.locator("#id_nb_sick_persons")
+    def check_nb_sick_persons(self, *labels):
+        for label in labels:
+            self.nb_sick_persons_treeselect.check_option(label)
 
     @property
     def nb_dead_persons(self):
