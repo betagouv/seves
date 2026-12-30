@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from django.views.generic.edit import ModelFormMixin, ProcessFormView
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 
 from core.mixins import (
     MediaDefiningMixin,

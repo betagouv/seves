@@ -20,7 +20,7 @@ dj-importmap
 django-waffle
 django-querysetsequence
 django-reversion-compare
-docxtpl
+docform
 docxcompose3
 django-dirtyfields
 beautifulsoup4

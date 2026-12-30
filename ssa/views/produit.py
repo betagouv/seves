@@ -9,7 +9,7 @@ from django.forms import Media
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.views import View
 from django.views.generic import CreateView, DetailView, UpdateView
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from reversion.models import Version
 
 from core.audit import audit_log

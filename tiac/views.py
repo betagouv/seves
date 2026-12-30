@@ -16,7 +16,7 @@ from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from django.views.generic.edit import ModelFormMixin, ProcessFormView
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from reversion.models import Version
 
 from core.audit import audit_log
