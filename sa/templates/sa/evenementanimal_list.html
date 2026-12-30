@@ -14,52 +14,95 @@
 {% block skiplinks %}{% include "core/_skiplinks_liste_evenements.html" %}{% endblock %}
 
 {% block content %}
-    <form id="search-form" method="get" data-controller="evenement-animal-search-form">
-        <div class="fr-p-4v evenements_liste__header" id="recherche">
+    <div class="evenements_liste__container">
+        <div class="fr-p-4v evenements_liste__header" id="recherche" data-controller="evenement-animal-search-form">
             <div class="evenements_liste__header--title">
-                <h1 class="fr-h3">Rechercher un événement</h1>
-                <button
-                    type="button"
-                    class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-filter-line"
-                    aria-controls="advanced-filters"
-                    aria-expanded="false"
-                    data-evenement-animal-search-form-target="advancedFiltersButton"
-                    data-action="evenement-animal-search-form#openAdvancedFilters"
-                >
-                    Filtres avancés
-                    <span class="fr-tag fr-tag--sm fr-hidden fr-ml-2v" data-evenement-animal-search-form-target="counter"></span>
-                </button>
-            </div>
-            <div class="evenement-animal-search-form">
-                <div>{% dsfr_form_field filter.form.annee %}</div>
-                <div>{% dsfr_form_field filter.form.maladie %}</div>
-                <div>{% dsfr_form_field filter.form.numero %}</div>
-                <div
-                    data-controller="espece-autres"
-                    data-espece-autres-name-value="{{ filter.form.espece.html_name }}"
-                    data-espece-autres-source-value="search-autres-especes"
-                    data-espece-autres-input-type-value="checkbox"
-                    data-action="click->espece-autres#loadAutres"
-                >
-                    {% dsfr_form_field filter.form.espece %}
+                <div>
+                    <h1 class="fr-h3">Rechercher un événement</h1>
+                    {% if can_change_filter_mode %}
+                        <form
+                            method="get"
+                            id="search-mode-form"
+                            data-controller="search-mode"
+                            data-action="change->search-mode#onModeChange"
+                            class="fr-mt-4v"
+                        >
+                            <fieldset class="fr-segmented ">
+                                <legend class="fr-segmented__legend fr-segmented__legend--inline">
+                                    Rechercher dans
+                                </legend>
+                                <div class="fr-segmented__elements">
+                                    <div class="fr-segmented__element">
+                                        <input value="local" type="radio" id="segmented-1" name="mode" {% if not filter_full_mode %}checked{% endif %}>
+                                        <label class="fr-label" for="segmented-1">
+                                            Mon périmètre
+                                        </label>
+                                    </div>
+                                    <div class="fr-segmented__element">
+                                        <input value="full" type="radio" id="segmented-2" name="mode" {% if filter_full_mode %}checked{% endif %}>
+                                        <label class="fr-label" for="segmented-2">
+                                            Tous les événements
+                                        </label>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </form>
+                    {% endif %}
                 </div>
-                <div>{% dsfr_form_field filter.form.statut %}</div>
-                <div>{% dsfr_form_field filter.form.start_date %}</div>
-                <div>{% dsfr_form_field filter.form.end_date %}</div>
-                <div>{% dsfr_form_field filter.form.full_text_search %}</div>
-                <div>{% dsfr_form_field filter.form.departement %}</div>
-                <div>{% dsfr_form_field filter.form.numero_adis %}</div>
-                <div>{% dsfr_form_field filter.form.commune %}</div>
-                <div class="evenement-animal-search-form__actions">
-                    <button type="reset" class="fr-btn fr-btn--tertiary-no-outline fr-mr-2w" id="reset-btn" data-action="evenement-animal-search-form#onReset:stop:prevent">Effacer</button>
-                    <button type="submit" class="fr-btn" data-testid="submit-search">Rechercher</button>
-                </div>
+                {% if filter_full_mode %}
+                    <button
+                        type="button"
+                        class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-filter-line"
+                        aria-controls="advanced-filters"
+                        aria-expanded="false"
+                        data-evenement-animal-search-form-target="advancedFiltersButton"
+                        data-action="evenement-animal-search-form#openAdvancedFilters"
+                    >
+                        Filtres avancés
+                        <span class="fr-tag fr-tag--sm fr-hidden fr-ml-2v"
+                              data-evenement-animal-search-form-target="counter"></span>
+                    </button>
+                {% endif %}
             </div>
-            {{ filter.form.autres_especes|json_script:"search-autres-especes" }}
-        </div>
-        {% include "sa/_evenement_animal_advanced_filters.html" %}
-    </form>
+            <input type="hidden" name="mode" value="{{ filter.mode }}" form="search-form">
+            <form id="search-form" method="get" data-evenement-animal-search-form-target="form">
 
+                <div class="evenement-animal-search-form">
+                    <div>{% dsfr_form_field filter.form.annee %}</div>
+                    <div>{% dsfr_form_field filter.form.maladie %}</div>
+                    <div>{% dsfr_form_field filter.form.numero %}</div>
+                    <div
+                        data-controller="espece-autres"
+                        data-espece-autres-name-value="{{ filter.form.espece.html_name }}"
+                        data-espece-autres-source-value="search-autres-especes"
+                        data-espece-autres-input-type-value="checkbox"
+                        data-action="click->espece-autres#loadAutres"
+                    >
+                        {% dsfr_form_field filter.form.espece %}
+                    </div>
+                    <div>{% dsfr_form_field filter.form.statut %}</div>
+                    <div>{% dsfr_form_field filter.form.start_date %}</div>
+                    <div>{% dsfr_form_field filter.form.end_date %}</div>
+                    <div>{% dsfr_form_field filter.form.full_text_search %}</div>
+                    {% if filter_full_mode %}
+                        <div>{% dsfr_form_field filter.form.departement %}</div>
+                        <div>{% dsfr_form_field filter.form.numero_adis %}</div>
+                        <div>{% dsfr_form_field filter.form.commune %}</div>
+                    {% endif %}
+                    <div class="evenement-animal-search-form__actions">
+                        <button type="reset" class="fr-btn fr-btn--tertiary-no-outline fr-mr-2w" id="reset-btn"
+                                data-action="evenement-animal-search-form#onReset:stop:prevent">Effacer
+                        </button>
+                        <button type="submit" class="fr-btn" data-testid="submit-search">Rechercher</button>
+                    </div>
+                </div>
+                {{ filter.form.autres_especes|json_script:"search-autres-especes" }}
+                {% if filter_full_mode %}
+                    {% include "sa/_evenement_animal_advanced_filters.html" %}
+                {% endif %}
+            </form>
+        </div>
+    </div>
     <div
         class="main-container"
         id="liste-evenements"
@@ -81,31 +124,55 @@
         <div class="mass-actions-toolbar fr-mt-4v">
             <nav role="navigation" class="fr-translate fr-nav mass-actions">
                 <div class="fr-nav__item">
-                    <button class="fr-translate__btn fr-btn fr-btn--secondary fr-btn--lg" data-mass-actions-target="navigation" disabled aria-controls="action-1" aria-expanded="false" title="Sélectionner une action">Actions groupées</button>
+                    <button class="fr-translate__btn fr-btn fr-btn--secondary fr-btn--lg"
+                            data-mass-actions-target="navigation" disabled aria-controls="action-1"
+                            aria-expanded="false" title="Sélectionner une action">Actions groupées
+                    </button>
                     <div class="fr-collapse fr-translate__menu fr-menu" id="action-1">
                         <ul class="fr-menu__list">
                             <li>
-                                <button data-action="mass-actions#onMassAction:prevent" data-mass-actions-action-param="fin_suivi" class="fr-translate__language fr-nav__link"><span class="ri-notification-off-fill fr-mr-2v" aria-hidden="true"></span>Signaler la fin de suivi</button>
+                                <button data-action="mass-actions#onMassAction:prevent"
+                                        data-mass-actions-action-param="fin_suivi"
+                                        class="fr-translate__language fr-nav__link"><span
+                                    class="ri-notification-off-fill fr-mr-2v" aria-hidden="true"></span>Signaler la fin
+                                    de suivi
+                                </button>
                             </li>
                             <li>
-                                <button data-action="mass-actions#onMassAction:prevent" data-mass-actions-action-param="reprise_suivi" class="fr-translate__language fr-nav__link"><span class="ri-notification-2-fill fr-mr-2v" aria-hidden="true"></span>Reprendre le suivi</button>
+                                <button data-action="mass-actions#onMassAction:prevent"
+                                        data-mass-actions-action-param="reprise_suivi"
+                                        class="fr-translate__language fr-nav__link"><span
+                                    class="ri-notification-2-fill fr-mr-2v" aria-hidden="true"></span>Reprendre le suivi
+                                </button>
                             </li>
                             {% if can_mass_cloturer %}
                                 <li>
-                                    <button data-action="mass-actions#onCloture:prevent" class="fr-translate__language fr-nav__link"><span class="fr-icon-close-circle-fill fr-icon--sm fr-mr-2v" aria-hidden="true"></span>Clôturer</button>
+                                    <button data-action="mass-actions#onCloture:prevent"
+                                            class="fr-translate__language fr-nav__link"><span
+                                        class="fr-icon-close-circle-fill fr-icon--sm fr-mr-2v"
+                                        aria-hidden="true"></span>Clôturer
+                                    </button>
                                 </li>
                             {% endif %}
                         </ul>
                     </div>
                 </div>
             </nav>
-            <span class="fr-text--sm fr-mb-0" aria-live="polite" data-mass-actions-target="selectionCount" data-testid="mass-actions-selection-count"></span>
+            <span class="fr-text--sm fr-mb-0" aria-live="polite" data-mass-actions-target="selectionCount"
+                  data-testid="mass-actions-selection-count"></span>
         </div>
 
-        <p class="mass-actions-banner fr-background-default--grey fr-mt-2v fr-mb-0 fr-hidden" aria-live="polite" data-mass-actions-target="banner" data-testid="mass-actions-banner">
+        <p class="mass-actions-banner fr-background-default--grey fr-mt-2v fr-mb-0 fr-hidden" aria-live="polite"
+           data-mass-actions-target="banner" data-testid="mass-actions-banner">
             <span data-mass-actions-target="bannerText"></span>
-            <button type="button" class="fr-btn fr-btn--tertiary-no-outline" data-mass-actions-target="selectAllFilteredButton" data-action="mass-actions#selectAllFiltered">Sélectionner les {{ paginator.count }} événements correspondant aux filtres</button>
-            <button type="button" class="fr-btn fr-btn--tertiary-no-outline" data-mass-actions-target="clearSelectionButton" data-action="mass-actions#clearSelection">Effacer la sélection</button>
+            <button type="button" class="fr-btn fr-btn--tertiary-no-outline"
+                    data-mass-actions-target="selectAllFilteredButton" data-action="mass-actions#selectAllFiltered">
+                Sélectionner les {{ paginator.count }} événements correspondant aux filtres
+            </button>
+            <button type="button" class="fr-btn fr-btn--tertiary-no-outline"
+                    data-mass-actions-target="clearSelectionButton" data-action="mass-actions#clearSelection">Effacer la
+                sélection
+            </button>
         </p>
 
         {% if paginator.count > 0 %}
@@ -117,7 +184,9 @@
                             <tr>
                                 <th scope="col" class="mass-actions-col">
                                     <div class="fr-checkbox-group fr-mb-2w">
-                                        <input id="master-checkbox" type="checkbox" data-mass-actions-target="masterCheckbox" data-action="change->mass-actions#onMasterCheckboxChange">
+                                        <input id="master-checkbox" type="checkbox"
+                                               data-mass-actions-target="masterCheckbox"
+                                               data-action="change->mass-actions#onMasterCheckboxChange">
                                         <label for="master-checkbox" class="fr-label">
                                             <span class="fr-sr-only">Cocher toutes les cases du tableau</span>
                                         </label>
@@ -129,7 +198,7 @@
                                 <th scope="col">{% include 'core/_evenement_sort_link.html' with field='statut_evenement' display_name='Statut foyer' %}</th>
                                 <th scope="col">{% include 'core/_evenement_sort_link.html' with field='departement' display_name='Dpt' %}</th>
                                 <th scope="col">{% include 'core/_evenement_sort_link.html' with field='commune' display_name='Commune' %}</th>
-                                <th scope="col">Détenteur </th>
+                                <th scope="col">Détenteur</th>
                                 <th scope="col">Type de lieu</th>
                                 <th scope="col">Espèces présentes</th>
                                 <th scope="col">{% include 'core/_evenement_sort_link.html' with field='etat' display_name='État' %}</th>
@@ -144,7 +213,8 @@
                                         {% endwith %}
                                     </td>
                                     <td>
-                                        <a href="{{ evenement.get_absolute_url }}" class="fr-link">{{ evenement.numero }}</a>
+                                        <a href="{{ evenement.get_absolute_url }}"
+                                           class="fr-link">{{ evenement.numero }}</a>
                                     </td>
                                     <td>{{ evenement.date_creation|date:"d/m/Y" }}</td>
                                     <td>{{ evenement.maladie_str_with_typage|or_empty_value_tag:"table" }}</td>
@@ -158,7 +228,8 @@
                                     <td>{{ evenement.get_type_lieu_display }}</td>
                                     <td>{{ evenement.displayed_especes|or_empty_value_tag:"table" }}</td>
                                     <td>
-                                        <span class="fr-badge fr-badge--{{ evenement.etat|etat_color }} fr-badge--no-icon">{{ evenement.readable_etat }}</span>
+                                        <span
+                                            class="fr-badge fr-badge--{{ evenement.etat|etat_color }} fr-badge--no-icon">{{ evenement.readable_etat }}</span>
                                     </td>
                                 </tr>
                             {% endfor %}

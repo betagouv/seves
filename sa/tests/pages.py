@@ -442,7 +442,7 @@ class EvenementListPage(WithPreCreationFormPage, WithMassActionsPage):
         self.departement_treeselect = TreeselectPage(self.page, self.page.locator("#fr-treeselect-id_departement"))
 
     def navigate(self):
-        self.page.goto(f"{self.base_url}{reverse('sa:evenement-liste')}")
+        self.page.goto(f"{self.base_url}{reverse('sa:evenement-liste')}?mode=full")
 
     @property
     def search_form(self):
@@ -479,6 +479,21 @@ class EvenementListPage(WithPreCreationFormPage, WithMassActionsPage):
     @property
     def commune_field(self):
         return self.search_form.get_by_label("Commune du foyer")
+
+    @property
+    def search_mode_form(self):
+        return self.page.locator("#search-mode-form")
+
+    @property
+    def mon_perimetre_option(self):
+        return self.search_mode_form.get_by_label("Mon périmètre")
+
+    @property
+    def tous_les_evenements_option(self):
+        return self.search_mode_form.get_by_label("Tous les événements")
+
+    def select_search_mode(self, name):
+        self.search_mode_form.locator("label").filter(has_text=name).click()
 
     @property
     def advanced_filters_button(self):

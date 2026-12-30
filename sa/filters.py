@@ -195,7 +195,7 @@ class EvenementAnimalFilter(
 
     class Meta:
         model = EvenementAnimal
-        fields = [
+        local_fields = [
             "annee",
             "maladie",
             "numero",
@@ -204,6 +204,9 @@ class EvenementAnimalFilter(
             "start_date",
             "end_date",
             "full_text_search",
+        ]
+
+        extra_fields = [
             "departement",
             "numero_adis",
             "commune",
@@ -228,6 +231,8 @@ class EvenementAnimalFilter(
             "start_date_levee",
             "end_date_levee",
         ]
+
+        fields = local_fields + extra_fields
         form = EvenementAnimalFilterForm
 
     def filter_numero(self, queryset, name, value):
@@ -325,3 +330,10 @@ class EvenementAnimalFilter(
     def filter_numero_dpe(self, queryset, name, value):
         veterinaires = Veterinaire.objects.filter(numero_dpe__icontains=value.strip())
         return queryset.filter(pk__in=veterinaires.values("evenement"))
+
+    def __init__(self, mode, data=None, queryset=None, *, request=None, prefix=None):
+        super().__init__(data, queryset, request=request, prefix=prefix)
+        self.mode = mode
+        if mode == "local":
+            for field in self.Meta.extra_fields:
+                self.filters.pop(field)

@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from itertools import pairwise
+import re
 
 from django.urls import reverse
 from django.utils import timezone
@@ -46,6 +47,35 @@ def test_search_form_have_all_fields(live_server, page: Page):
     expect(search_page.advanced_filters).to_be_hidden()
     expect(page.get_by_role("button", name="Effacer", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Rechercher")).to_be_visible()
+
+
+def test_search_mode_switch_autosubmits_and_reduces_filters(live_server, page: Page):
+    search_page = EvenementListPage(page, live_server.url)
+    search_page.navigate()
+
+    expect(search_page.tous_les_evenements_option).to_be_checked()
+    expect(search_page.mon_perimetre_option).not_to_be_checked()
+    search_page.select_search_mode("Mon périmètre")
+
+    expect(page).to_have_url(re.compile(r"[?&]mode=local"))
+    expect(search_page.mon_perimetre_option).to_be_checked()
+    expect(search_page.commune_field).to_have_count(0)
+    expect(search_page.advanced_filters_button).to_have_count(0)
+    expect(search_page.annee_field).to_be_visible()
+
+
+def test_search_mode_switch_back_to_all_evenements_restores_filters(live_server, page: Page):
+    search_page = EvenementListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.select_search_mode("Mon périmètre")
+    expect(search_page.mon_perimetre_option).to_be_checked()
+
+    search_page.select_search_mode("Tous les événements")
+
+    expect(page).to_have_url(re.compile(r"[?&]mode=full"))
+    expect(search_page.tous_les_evenements_option).to_be_checked()
+    expect(search_page.commune_field).to_be_visible()
+    expect(search_page.advanced_filters_button).to_be_visible()
 
 
 def test_reset_button_clears_form_and_search(live_server, page: Page):
@@ -703,12 +733,39 @@ def test_reset_button_clears_advanced_filters(live_server, page: Page):
 def test_evenement_animal_list_performances(live_server, client, django_assert_num_queries):
     EvenementAnimalFactory.create_batch(3)
 
-    client.get(reverse("sa:evenement-liste"))
-    with django_assert_num_queries(18):
-        client.get(reverse("sa:evenement-liste"))
+    client.get(reverse("sa:evenement-liste") + "?mode=full")
+    with django_assert_num_queries(19):
+        client.get(reverse("sa:evenement-liste") + "?mode=full")
 
     evenement, *others = EvenementAnimalFactory.create_batch(3)
     EspeceConcerneeFactory.create_batch(3, evenement=evenement)
 
-    with django_assert_num_queries(19):
-        client.get(reverse("sa:evenement-liste"))
+    with django_assert_num_queries(20):
+        client.get(reverse("sa:evenement-liste") + "?mode=full")
+
+
+def test_mon_perimetre_for_a_regional_structure_covers_region(
+    live_server, page: Page, mocked_authentification_user, ensure_departements
+):
+    my_departement, other_departement = ensure_departements("Pyrénées-Atlantiques", "Nord")
+    structure = mocked_authentification_user.agent.structure
+    structure.region = my_departement.region
+    structure.save()
+
+    other_structure = StructureFactory()
+    to_be_found = EvenementAnimalFactory(
+        createur=other_structure, etat=WithEtatMixin.Etat.EN_COURS, departement=my_departement
+    )
+    not_to_be_found = EvenementAnimalFactory(
+        createur=other_structure,
+        etat=WithEtatMixin.Etat.EN_COURS,
+        departement=other_departement,
+        departement_etablissement=other_departement,
+    )
+
+    search_page = EvenementListPage(page, live_server.url)
+    search_page.navigate()
+    search_page.select_search_mode("Mon périmètre")
+
+    expect(search_page.row(to_be_found.numero)).to_be_visible()
+    expect(search_page.row(not_to_be_found.numero)).to_have_count(0)

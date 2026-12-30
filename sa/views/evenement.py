@@ -54,6 +54,8 @@ class EvenementListView(WithFilteredListMixin, MediaDefiningMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["filter"] = self.filter
+        context["filter_full_mode"] = self.filter.mode == "full"
+        context["can_change_filter_mode"] = not self.request.user.agent.structure.is_ac
         context["total_object_count"] = self.get_raw_queryset().count()
         context["voluminous_extract_threshold"] = settings.VOLUMINOUS_EXTRACT_THRESHOLD
 

@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import Q
 
 from core.managers import EvenementManagerMixin
+from core.models import Departement
 
 
 class EvenementAnimalManager(models.Manager):
@@ -22,6 +23,22 @@ class EvenementAnimalQuerySet(EvenementManagerMixin, models.QuerySet):
         from sa.models import EvenementAnimal
 
         return self.filter(Q(createur=user.agent.structure) | ~Q(etat=EvenementAnimal.Etat.BROUILLON))
+
+    def in_zone_of_structure(self, structure):
+        departements = Departement.objects.none()
+
+        if structure.departement_id:
+            departements = Departement.objects.filter(pk=structure.departement_id)
+        if structure.region_id:
+            departements = Departement.objects.filter(region_id=structure.region_id)
+
+        zone = (
+            Q(createur__departement__in=departements)
+            | Q(departement__in=departements)
+            | Q(departement_etablissement__in=departements)
+            | Q(departement_particulier__in=departements)
+        )
+        return self.filter(zone)
 
     def search(self, query):
         fields = [
