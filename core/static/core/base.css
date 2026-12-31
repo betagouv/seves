@@ -254,7 +254,15 @@ fieldset {
 }
 
 .empty-value {
-    color: var(--text-disabled-grey);
+    color: var(--grey-425-625);
+}
+
+.fr-input-group--disabled label {
+    color: var(--grey-425-625);
+}
+
+.fr-input:disabled {
+    color: var(--grey-425-625);
 }
 
 .fieldset-flex {
