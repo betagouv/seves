@@ -176,7 +176,7 @@ fileignoreconfig:
 - filename: sv/tests/test_evenement_list.py
   checksum: 62cf05363784a3ee62d99c99c1c196f958f223b7a7494394256b63b4397ac7c5
 - filename: sa/static/sa/import.mjs
-  checksum: 7e902718bf5a01642a0b7aa5116393fcb43da691e5639a0420d90a9303045227
+  checksum: a48a35759028816806164a43945409f679c75b89abbcce6b1cc9f702106efd7a
 - filename: core/cache.py
   checksum: 584ab0ef3c8f49b9e2be2ba5203136b9b6fb43cb569f4de141c96a7aa70afe7b
 - filename: core/tests/test_cache.py

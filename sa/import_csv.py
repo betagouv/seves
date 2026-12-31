@@ -42,6 +42,7 @@ CODE_INSEE_RE = re.compile(settings.RE_INSEE_CODE)
 UPDATABLE_FIELDS = ("espece_id", "typage_id", "numero_identifiant_etablissement", "date_statut_changed")
 LOCATION_FIELDS = ("commune", "code_insee", "departement_id", "coordinates")
 GEO_DATA_CACHE_TIMEOUT = 30 * 24 * 60 * 60
+PREVIEWED_ROWS = 5
 
 logger = logging.getLogger(__name__)
 
@@ -284,6 +285,19 @@ def _parse_row(row, especes, maladies, user, line_number, typages, previous):
     return evenement, []
 
 
+def _preview_row(line, evenement, row):
+    return {
+        "line": line,
+        "id": evenement.import_id,
+        "espece": evenement.espece.name,
+        "maladie": evenement.maladie.name,
+        "date": evenement.date_statut_changed.strftime("%d/%m/%Y"),
+        "code_insee": evenement.code_insee,
+        "ede": evenement.numero_identifiant_etablissement,
+        "serotype": row[SEROTYPE_COLUMN],
+    }
+
+
 def _apply_changes(evenement, parsed):
     fields = UPDATABLE_FIELDS
     if parsed.code_insee != evenement.code_insee:
@@ -353,6 +367,7 @@ class ImportPlan:
     to_delete: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     maladies: set = field(default_factory=set)
+    preview: list = field(default_factory=list)
 
     def summary(self):
         return {
@@ -364,6 +379,7 @@ class ImportPlan:
             "ignored": self.invalid + self.duplicates,
             "skipped_deletions": self.skipped_deletions,
             "errors": self.errors,
+            "preview": self.preview,
         }
 
     def apply(self, csv_import, user):
@@ -440,6 +456,8 @@ def parse_csv(file, user):
             plan.invalid += 1
             continue
         first_lines[identifiant] = plan.read
+        if len(plan.preview) < PREVIEWED_ROWS:
+            plan.preview.append(_preview_row(plan.read, evenement, cleaned_row))
 
         if not previous:
             plan.maladies.add(evenement.maladie)

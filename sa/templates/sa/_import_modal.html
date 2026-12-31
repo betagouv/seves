@@ -91,6 +91,43 @@
                                     Corrigez les erreurs ci-dessous dans votre tableur de suivi initial, puis générez un nouveau fichier pour Sèves.
                                 </p>
                             </div>
+
+                            <section class="fr-accordion fr-mt-2w fr-hidden" data-import-target="preview">
+                                <h3 class="fr-accordion__title">
+                                    <button type="button"
+                                            class="fr-accordion__btn"
+                                            aria-expanded="false"
+                                            aria-controls="import-preview-accordion"
+                                            data-import-target="previewLabel"></button>
+                                </h3>
+                                <div class="fr-collapse" id="import-preview-accordion">
+                                    <div class="fr-table" id="import-preview-table-component">
+                                        <div class="fr-table__wrapper">
+                                            <div class="fr-table__container">
+                                                <div class="fr-table__content">
+                                                    <table id="import-preview-table">
+                                                        <caption>Aperçu des premières lignes valides</caption>
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">Ligne</th>
+                                                                <th scope="col">Identifiant unique</th>
+                                                                <th scope="col">Espèce</th>
+                                                                <th scope="col">Maladie</th>
+                                                                <th scope="col">Date de confirmation</th>
+                                                                <th scope="col">Code INSEE commune</th>
+                                                                <th scope="col">N° EDE</th>
+                                                                <th scope="col">Sérotype</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody data-import-target="previewContent">
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
                         </div>
 
                         <section class="fr-accordion fr-hidden fr-mt-4v" data-import-target="errorDetails">

@@ -878,6 +878,25 @@ class ImportPage:
     def nothing_to_import_message(self):
         return self.page.locator("[data-import-target='nothingToImport']")
 
+    @property
+    def preview(self):
+        return self.page.locator("[data-import-target='preview']")
+
+    @property
+    def preview_toggle(self):
+        return self.page.locator("[data-import-target='previewLabel']")
+
+    @property
+    def preview_table(self):
+        return self.page.locator("#import-preview-table")
+
+    def preview_headers(self):
+        return [t.strip() for t in self.preview_table.locator("thead th").all_text_contents()]
+
+    def preview_rows(self):
+        rows = self.page.locator("[data-import-target='previewContent'] tr").all()
+        return [[t.strip() for t in row.locator("td").all_text_contents()] for row in rows]
+
     def analysis_count(self, field):
         return self.analysis_result.locator(f"[data-import-target='count'][data-field='{field}']")
 

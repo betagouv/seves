@@ -95,7 +95,7 @@ def _import_result(created=0, updated=0, unchanged=0, deleted=0, failed=0):
 
 
 def _analysis_result(
-    read, to_create=0, to_update=0, unchanged=0, to_delete=0, ignored=0, skipped_deletions=0, errors=()
+    read, to_create=0, to_update=0, unchanged=0, to_delete=0, ignored=0, skipped_deletions=0, errors=(), preview=()
 ):
     return {
         "read": read,
@@ -106,6 +106,20 @@ def _analysis_result(
         "ignored": ignored,
         "skipped_deletions": skipped_deletions,
         "errors": list(errors),
+        "preview": list(preview),
+    }
+
+
+def _preview(line, id, espece, maladie, date, code_insee, ede, serotype=""):
+    return {
+        "line": line,
+        "id": id,
+        "espece": espece,
+        "maladie": maladie,
+        "date": date,
+        "code_insee": code_insee,
+        "ede": ede,
+        "serotype": serotype,
     }
 
 
@@ -319,7 +333,7 @@ def test_import_errors_are_visible(live_server, page: Page, tmp_path):
         import_page.analyse(file)
         expect(import_page.analysis_count("ignored")).to_have_text("9")
         texts = []
-        for row in page.locator("table tr").all():
+        for row in page.locator("#table-0 tr").all():
             texts.append([t.strip() for t in row.locator("td").all_text_contents()])
         assert not EvenementAnimal.objects.exists()
         assert len(texts) == len(expected_rows)
@@ -344,9 +358,107 @@ def test_import_is_not_proposed_when_all_rows_are_in_error(live_server, page: Pa
 
     expect(import_page.nothing_to_import_message).to_be_visible()
     expect(import_page.error_details).to_be_visible()
+    expect(import_page.preview).to_be_hidden()
     expect(import_page.import_button).to_be_hidden()
     page.get_by_role("button", name="Annuler").click()
     expect(page.locator("#import-modal")).to_be_hidden()
+
+
+def test_import_preview_shows_at_most_five_first_valid_rows(live_server, page: Page, tmp_path):
+    EspeceFactory(name="Bovin (Bos taurus)")
+    maladie = FCOFactory()
+    maladie.typages.all().delete()
+    TypageFactory(maladie=maladie, valeur_niveau_2="8")
+    file = _csv_file(
+        tmp_path,
+        "TEST-SA-2026-0001;bovin;FCO;05/04/2026;67482;00210939;8",
+        "TEST-SA-2026-0002;meuh-meuh;FCO;06/04/2026;59350;00210940;",
+        "TEST-SA-2026-0003;bovin;FCO;07/04/2026;59350;00210941;",
+        "TEST-SA-2026-0004;bovin;FCO;08/04/2026;59350;00210942;",
+        "TEST-SA-2026-0005;bovin;FCO;09/04/2026;59350;00210943;",
+        "TEST-SA-2026-0006;bovin;FCO;10/04/2026;67482;00210944;",
+        "TEST-SA-2026-0007;bovin;FCO;11/04/2026;67482;00210945;",
+    )
+
+    import_page = ImportPage(page, live_server.url)
+    import_page.navigate()
+
+    with mock_geo_api():
+        import_page.analyse(file)
+        expect(import_page.analysis_count("to_create")).to_have_text("6")
+
+        expect(import_page.preview).to_be_visible()
+        expect(import_page.preview_toggle).to_have_text("Voir l'aperçu des 5 premières lignes valides")
+        expect(import_page.preview_table).to_be_hidden()
+
+        import_page.preview_toggle.click()
+        expect(import_page.preview_table).to_be_visible()
+        assert import_page.preview_headers() == [
+            "Ligne",
+            "Identifiant unique",
+            "Espèce",
+            "Maladie",
+            "Date de confirmation",
+            "Code INSEE commune",
+            "N° EDE",
+            "Sérotype",
+        ]
+        assert import_page.preview_rows() == [
+            [
+                "1",
+                "TEST-SA-2026-0001",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "05/04/2026",
+                "67482",
+                "00210939",
+                "8",
+            ],
+            [
+                "3",
+                "TEST-SA-2026-0003",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "07/04/2026",
+                "59350",
+                "00210941",
+                "",
+            ],
+            [
+                "4",
+                "TEST-SA-2026-0004",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "08/04/2026",
+                "59350",
+                "00210942",
+                "",
+            ],
+            [
+                "5",
+                "TEST-SA-2026-0005",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "09/04/2026",
+                "59350",
+                "00210943",
+                "",
+            ],
+            [
+                "6",
+                "TEST-SA-2026-0006",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "10/04/2026",
+                "67482",
+                "00210944",
+                "",
+            ],
+        ]
+
+        import_page.import_button.click()
+        expect(import_page.import_result).to_be_visible()
+        expect(import_page.preview).to_be_hidden()
 
 
 def test_import_with_serotype(live_server, page: Page, tmp_path, mocked_authentification_user):
@@ -422,7 +534,32 @@ def test_reimport_updates_changed_evenement_and_leaves_identical_one_untouched(c
         _post_import(client, ROW_1, ROW_2)
         first, second = EvenementAnimal.objects.order_by("import_id")
 
-        assert _post_import(client, changed_row, ROW_2, action="test") == _analysis_result(2, to_update=1, unchanged=1)
+        assert _post_import(client, changed_row, ROW_2, action="test") == _analysis_result(
+            2,
+            to_update=1,
+            unchanged=1,
+            preview=[
+                _preview(
+                    1,
+                    "TEST-SA-2026-0001",
+                    "Ovin (Ovis aries)",
+                    "Fièvre catarrhale ovine",
+                    "08/04/2026",
+                    "67482",
+                    "00999999",
+                    "8",
+                ),
+                _preview(
+                    2,
+                    "TEST-SA-2026-0002",
+                    "Bovin (Bos taurus)",
+                    "Fièvre catarrhale ovine",
+                    "06/04/2026",
+                    "59350",
+                    "00210940",
+                ),
+            ],
+        )
         assert _post_import(client, changed_row, ROW_2) == _import_result(updated=1, unchanged=1)
 
     assert EvenementAnimal.objects.count() == 2
@@ -504,6 +641,17 @@ def test_reimport_rejects_maladie_change_on_existing_evenement(client, bovin_and
         unchanged=1,
         ignored=1,
         skipped_deletions=1,
+        preview=[
+            _preview(
+                2,
+                "TEST-SA-2026-0002",
+                "Bovin (Bos taurus)",
+                "Fièvre catarrhale ovine",
+                "06/04/2026",
+                "59350",
+                "00210940",
+            )
+        ],
         errors=[
             {
                 "line": 1,
