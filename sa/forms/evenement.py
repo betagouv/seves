@@ -663,7 +663,13 @@ class MassActionForm(DsfrBaseForm):
         super().__init__(*args, **kwargs)
 
         for obj in self.queryset:
-            self.fields[str(obj.pk)] = forms.BooleanField(label="", widget=CheckboxInput, required=False)
+            self.fields[str(obj.pk)] = forms.BooleanField(
+                widget=CheckboxInput,
+                required=False,
+                label=mark_safe(
+                    f"<span class='fr-sr-only'>Ajouter ou retirer la fiche {obj.numero} à l'action en masse</span>"
+                ),
+            )
 
     def get_bound_field(self, pk):
         return self[str(pk)]
