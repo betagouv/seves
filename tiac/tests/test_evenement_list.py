@@ -407,18 +407,20 @@ def test_can_filter_by_numero_sivss(live_server, mocked_authentification_user, p
 def test_can_filter_by_nb_sick_persons(live_server, mocked_authentification_user, page: Page):
     to_be_found_1 = InvestigationTiacFactory(numero_annee=2020, nb_sick_persons=6)
     to_be_found_2 = EvenementSimpleFactory(numero_annee=2021, nb_sick_persons=8)
+    to_be_found_3 = EvenementSimpleFactory(numero_annee=2024, nb_sick_persons=1)
     not_to_be_found_1 = EvenementSimpleFactory(numero_annee=2022, nb_sick_persons=0)
     not_to_be_found_2 = InvestigationTiacFactory(numero_annee=2023, nb_sick_persons=50)
 
     search_page = EvenementListPage(page, live_server.url)
     search_page.navigate()
     search_page.open_sidebar()
-    search_page.nb_sick_persons.select_option("[6-10]")
+    search_page.check_nb_sick_persons("[6-10]", "[1]")
     search_page.add_filters()
     search_page.submit_search()
 
     expect(page.get_by_text(to_be_found_1.numero, exact=True)).to_be_visible()
     expect(page.get_by_text(to_be_found_2.numero, exact=True)).to_be_visible()
+    expect(page.get_by_text(to_be_found_3.numero, exact=True)).to_be_visible()
     expect(page.get_by_text(not_to_be_found_1.numero, exact=True)).not_to_be_visible()
     expect(page.get_by_text(not_to_be_found_2.numero, exact=True)).not_to_be_visible()
 

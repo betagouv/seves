@@ -162,16 +162,18 @@ class TiacFilter(
         ),
     )
 
-    nb_sick_persons = django_filters.ChoiceFilter(
+    nb_sick_persons = django_filters.MultipleChoiceFilter(
         choices=[
-            ("0-5", "[0-5]"),
+            ("0-0", "[0]"),
+            ("1-1", "[1]"),
+            ("2-5", "[2-5]"),
             ("6-10", "[6-10]"),
             ("11-50", "[11-50]"),
             ("51-+", "[51+]"),
         ],
         label="Nombre de malade total",
-        empty_label=settings.SELECT_EMPTY_CHOICE,
         method="filter_nb_sick_persons",
+        widget=TreeselectCheckbox(choices=(), has_search_bar=False),
     )
     nb_dead_persons = django_filters.ChoiceFilter(
         choices=[
@@ -358,8 +360,20 @@ class TiacFilter(
             queryset = queryset.filter(**{f"{field_name}__lte": high})
         return queryset
 
+    def _multiple_range_filter(self, values, field_name, queryset):
+        query = Q()
+        for value in values:
+            low, high = value.split("-")
+            condition = Q(**{f"{field_name}__gte": low})
+            if high != "+":
+                condition &= Q(**{f"{field_name}__lte": high})
+            query |= condition
+        return queryset.filter(query)
+
     def filter_nb_sick_persons(self, queryset, name, value):
-        return self._range_filter(value, "nb_sick_persons", queryset)
+        if not value:
+            return queryset
+        return self._multiple_range_filter(value, "nb_sick_persons", queryset)
 
     def filter_nb_dead_persons(self, queryset, name, value):
         return self._range_filter(value, "nb_dead_persons", queryset)
