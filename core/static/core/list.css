@@ -52,3 +52,9 @@
 .evenements_liste__search-form .single-checkbox-no-legend .fr-checkbox-group {
     margin: 2rem 0 0.5rem 0;
 }
+.evenements_liste__header .fr-fieldset__element {
+    margin-bottom: 0;
+}
+.evenements_liste__header .fr-fieldset {
+    margin-bottom: 0;
+}
