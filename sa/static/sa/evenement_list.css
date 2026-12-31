@@ -5,6 +5,15 @@
     align-items: start;
 }
 
+.evenements_liste__container {
+    background-color: var(--background-open-blue-france);
+}
+
+.evenements_liste__container .evenements_liste__header--title {
+    gap: 1rem;
+    align-items: flex-start;
+}
+
 .evenement-animal-search-form__actions {
     display: flex;
     grid-column: 1 / -1;

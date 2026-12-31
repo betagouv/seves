@@ -3,12 +3,13 @@ import {resetForm} from "Forms"
 import {Controller} from "Stimulus"
 
 /**
+ * @property {HTMLFormElement} formTarget
  * @property {HTMLElement} advancedFiltersTarget
  * @property {HTMLButtonElement} advancedFiltersButtonTarget
  * @property {HTMLElement} counterTarget
  */
 class EvenementAnimalSearchFormController extends Controller {
-    static targets = ["advancedFilters", "advancedFiltersButton", "counter"]
+    static targets = ["form", "advancedFilters", "advancedFiltersButton", "counter"]
 
     #savedAdvancedFilters = []
 
@@ -17,12 +18,14 @@ class EvenementAnimalSearchFormController extends Controller {
     }
 
     connect() {
-        this.updateCounter()
+        if (this.hasAdvancedFiltersTarget) {
+            this.updateCounter()
+        }
     }
 
     onReset() {
-        resetForm(this.element)
-        this.element.submit()
+        resetForm(this.formTarget)
+        this.formTarget.submit()
     }
 
     openAdvancedFilters() {
@@ -42,7 +45,7 @@ class EvenementAnimalSearchFormController extends Controller {
 
     applyAdvancedFilters() {
         if (this.advancedFiltersFields.every(field => field.reportValidity())) {
-            this.element.requestSubmit()
+            this.formTarget.requestSubmit()
         }
     }
 
@@ -62,3 +65,11 @@ class EvenementAnimalSearchFormController extends Controller {
 }
 
 applicationReady.then(app => app.register("evenement-animal-search-form", EvenementAnimalSearchFormController))
+
+class SearchModeController extends Controller {
+    onModeChange() {
+        this.element.requestSubmit()
+    }
+}
+
+applicationReady.then(app => app.register("search-mode", SearchModeController))

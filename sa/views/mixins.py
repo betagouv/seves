@@ -30,9 +30,16 @@ class WithFilteredListMixin(WithOrderingMixin):
                 default=F("nom_particulier"),
             )
         )
+        if self.get_filter_mode() == "local":
+            queryset = queryset.in_zone_of_structure(self.request.user.agent.structure)
         return queryset
+
+    def get_filter_mode(self):
+        if self.request.user.agent.structure.is_ac:
+            return "full"
+        return self.request.GET.get("mode") if self.request.GET.get("mode") else "local"
 
     def get_queryset(self):
         queryset = self.apply_ordering(self.get_raw_queryset())
-        self.filter = EvenementAnimalFilter(self.request.GET, queryset=queryset)
+        self.filter = EvenementAnimalFilter(self.get_filter_mode(), self.request.GET, queryset=queryset)
         return self.filter.qs
