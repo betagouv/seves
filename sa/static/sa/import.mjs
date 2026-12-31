@@ -23,6 +23,9 @@ class ImportController extends BaseDragAndDropController {
         "count",
         "skippedDeletionsWarning",
         "nothingToImport",
+        "preview",
+        "previewLabel",
+        "previewContent",
     ]
     static values = {url: String}
 
@@ -40,6 +43,8 @@ class ImportController extends BaseDragAndDropController {
         this.descriptionTarget.classList.add("fr-hidden")
         this.errorDetailsTarget.classList.add("fr-hidden")
         this.errorDetailsContentTarget.replaceChildren()
+        this.previewTarget.classList.add("fr-hidden")
+        this.previewContentTarget.replaceChildren()
     }
 
     onFileSelect() {
@@ -78,6 +83,25 @@ class ImportController extends BaseDragAndDropController {
         }
     }
 
+    showPreviewTable(preview) {
+        this.previewContentTarget.replaceChildren()
+        this.previewTarget.classList.toggle("fr-hidden", !preview?.length)
+        if (!preview?.length) return
+
+        this.previewLabelTarget.textContent =
+            preview.length === 1
+                ? "Voir l'aperçu de la première ligne valide"
+                : `Voir l'aperçu des ${preview.length} premières lignes valides`
+
+        for (const line of preview) {
+            const row = this.previewContentTarget.insertRow()
+
+            for (const key of ["line", "id", "espece", "maladie", "date", "code_insee", "ede", "serotype"]) {
+                row.insertCell().textContent = line[key] ?? ""
+            }
+        }
+    }
+
     /** @param {Object<string, number>} data */
     fillCounts(data) {
         for (const count of this.countTargets) {
@@ -108,6 +132,7 @@ class ImportController extends BaseDragAndDropController {
         this.submitTarget.classList.add("fr-hidden")
         this.documentModalDragDropContainerTarget.classList.add("fr-hidden")
         this.descriptionTarget.classList.remove("fr-hidden")
+        this.showPreviewTable(data.preview)
         this.showErrorTable(data.errors)
     }
 
