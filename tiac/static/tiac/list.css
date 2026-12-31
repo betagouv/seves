@@ -2,6 +2,9 @@
     margin-top: auto;
     margin-bottom: 0.5rem !important;
 }
+.evenements_liste__search-form .fr-fieldset__element {
+    max-width: unset;
+}
 
 .fr-input-group {
     padding-right: 1rem;
