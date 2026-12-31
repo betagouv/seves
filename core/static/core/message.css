@@ -45,7 +45,7 @@
 .message-draft,
 .message-draft .fr-tag {
     font-style: italic;
-    color: var(--text-disabled-grey);
+    color: var(--grey-425-625);
 }
 .message-unread,
 .message-unread .fr-tag {
